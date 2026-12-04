@@ -306,6 +306,10 @@
       "recommended": "Recomendados",
       "inheritedFromBaseGame": "Heredados del juego base",
       "staleNotice": "Estos requisitos pueden estar desactualizados",
+      "orAlternative": "o",
+      "unifiedMemory": "Unificada",
+      "dynamicStorage": "Dinámico",
+      "viewHardwareDetails": "Ver detalles del hardware",
       "fields": {
         "os": "SO",
         "cpu": "CPU",
@@ -314,11 +318,15 @@
         "graphics": "Gráficos",
         "memory": "Memoria",
         "ram": "Memoria",
+        "vram": "VRAM",
         "storage": "Almacenamiento",
         "disk": "Almacenamiento",
+        "graphicsApis": "APIs gráficas",
         "directx": "DirectX",
         "network": "Red",
         "soundCard": "Tarjeta de sonido",
+        "additionalNotes": "Notas adicionales",
+        "notes": "Notas",
         "additional": "Notas adicionales"
       }
     },
@@ -2124,6 +2132,81 @@
       "description": "Tu solicitud no se completó. Inténtalo de nuevo.",
       "retry": "Reintentar",
       "dismiss": "Descartar"
+    }
+  },
+  "hardware": {
+    "meta": {
+      "title": "{{name}} - Hardware | egdata.app",
+      "description": "Especificaciones normalizadas, ofertas de catálogo e ítems de catálogo que referencian a {{name}} en Epic Games Store."
+    },
+    "notFoundTitle": "Hardware no encontrado | egdata.app",
+    "notFoundDescription": "Ninguna entrada del catálogo de hardware coincide con este identificador.",
+    "errorTitle": "No se pudo cargar el hardware",
+    "errorDescription": "Ocurrió un error al obtener esta entrada de hardware. Inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "kinds": {
+      "cpu": "CPU",
+      "gpu": "GPU",
+      "other": "Hardware"
+    },
+    "verification": {
+      "verified": "Verificado",
+      "unverified": "Sin verificar"
+    },
+    "specsTitle": "Especificaciones normalizadas",
+    "aliasesTitle": "Alias conocidos",
+    "specs": {
+      "architecture": "Arquitectura",
+      "cores": "Núcleos",
+      "threads": "Hilos",
+      "appleSiliconGpuCores": "Núcleos de GPU",
+      "baseClock": "Frecuencia base",
+      "boostClock": "Frecuencia turbo",
+      "vram": "VRAM",
+      "memoryType": "Tipo de memoria",
+      "memoryBus": "Bus de memoria",
+      "socket": "Zócalo",
+      "interface": "Interfaz",
+      "gpuChip": "Chip de GPU",
+      "integratedGraphics": "Gráficos integrados",
+      "formFactor": "Factor de forma",
+      "launchYear": "Año de lanzamiento"
+    },
+    "tabs": {
+      "offers": "Ofertas",
+      "items": "Ítems"
+    },
+    "filters": {
+      "platform": "Plataforma",
+      "allPlatforms": "Todas",
+      "tier": "Nivel",
+      "allTiers": "Todos",
+      "offerType": "Tipo de oferta",
+      "allOfferTypes": "Todos los tipos",
+      "searchOffersPlaceholder": "Buscar ofertas...",
+      "reset": "Restablecer filtros"
+    },
+    "views": {
+      "cards": "Tarjetas",
+      "list": "Lista"
+    },
+    "offers": {
+      "empty": "Ninguna oferta de catálogo referencia aún este hardware.",
+      "noMatches": "Ninguna oferta de catálogo coincide con los filtros actuales.",
+      "error": "Error al cargar las ofertas de catálogo coincidentes."
+    },
+    "items": {
+      "empty": "No hay ítems de catálogo vinculados a ofertas que referencien este hardware.",
+      "noMatches": "Ningún ítem de catálogo coincide con los filtros actuales.",
+      "error": "Error al cargar los ítems de catálogo vinculados."
+    },
+    "pagination": {
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "pageOf": "Página {{page}} de {{pages}}",
+      "page": "Página {{page}}",
+      "perPage": "Por página",
+      "totalResults": "{{count}} resultados"
     }
   }
 }

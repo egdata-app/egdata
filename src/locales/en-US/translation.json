@@ -306,6 +306,10 @@
       "recommended": "Recommended",
       "inheritedFromBaseGame": "Inherited from the base game",
       "staleNotice": "These requirements may be outdated",
+      "orAlternative": "or",
+      "unifiedMemory": "Unified",
+      "dynamicStorage": "Dynamic",
+      "viewHardwareDetails": "View hardware details",
       "fields": {
         "os": "OS",
         "cpu": "CPU",
@@ -314,11 +318,15 @@
         "graphics": "Graphics",
         "memory": "Memory",
         "ram": "Memory",
+        "vram": "VRAM",
         "storage": "Storage",
         "disk": "Storage",
+        "graphicsApis": "Graphics APIs",
         "directx": "DirectX",
         "network": "Network",
         "soundCard": "Sound Card",
+        "additionalNotes": "Additional Notes",
+        "notes": "Notes",
         "additional": "Additional Notes"
       }
     },
@@ -2140,5 +2148,80 @@
     "resolvingSourceMaps": "Resolving source maps...",
     "sourceMapped": "Source-mapped",
     "noStack": "No stack trace available."
+  },
+  "hardware": {
+    "meta": {
+      "title": "{{name}} - Hardware | egdata.app",
+      "description": "Normalized specifications, offers, and catalog items referencing {{name}} on Epic Games Store."
+    },
+    "notFoundTitle": "Hardware not found | egdata.app",
+    "notFoundDescription": "No hardware catalog entry matches this identifier.",
+    "errorTitle": "Unable to load hardware",
+    "errorDescription": "Something went wrong while fetching this hardware entry. Please try again.",
+    "retry": "Retry",
+    "kinds": {
+      "cpu": "CPU",
+      "gpu": "GPU",
+      "other": "Hardware"
+    },
+    "verification": {
+      "verified": "Verified",
+      "unverified": "Unverified"
+    },
+    "specsTitle": "Normalized Specifications",
+    "aliasesTitle": "Known Aliases",
+    "specs": {
+      "architecture": "Architecture",
+      "cores": "Cores",
+      "threads": "Threads",
+      "appleSiliconGpuCores": "GPU Cores",
+      "baseClock": "Base Clock",
+      "boostClock": "Boost Clock",
+      "vram": "VRAM",
+      "memoryType": "Memory Type",
+      "memoryBus": "Memory Bus",
+      "socket": "Socket",
+      "interface": "Interface",
+      "gpuChip": "GPU Chip",
+      "integratedGraphics": "Integrated Graphics",
+      "formFactor": "Form Factor",
+      "launchYear": "Release Year"
+    },
+    "tabs": {
+      "offers": "Offers",
+      "items": "Items"
+    },
+    "filters": {
+      "platform": "Platform",
+      "allPlatforms": "All",
+      "tier": "Tier",
+      "allTiers": "All",
+      "offerType": "Offer type",
+      "allOfferTypes": "All types",
+      "searchOffersPlaceholder": "Search offers...",
+      "reset": "Reset filters"
+    },
+    "views": {
+      "cards": "Cards",
+      "list": "List"
+    },
+    "offers": {
+      "empty": "No offers reference this hardware yet.",
+      "noMatches": "No offers match the current filters.",
+      "error": "Failed to load matching offers."
+    },
+    "items": {
+      "empty": "No catalog items are linked to offers referencing this hardware.",
+      "noMatches": "No catalog items match the current filters.",
+      "error": "Failed to load linked catalog items."
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{pages}}",
+      "page": "Page {{page}}",
+      "perPage": "Per page",
+      "totalResults": "{{count}} results"
+    }
   }
 }

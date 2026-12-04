@@ -36,7 +36,7 @@ import { DateTime } from "luxon";
 import { formatTimeToHumanReadable } from "@/lib/time-to-human-readable";
 import { getEffectivePrice } from "@/lib/effective-price";
 import { hasOfferRequirements, OfferRequirementsCard } from "@/components/app/offer-requirements";
-import type { OfferRequirements } from "@/types/offer-requirements";
+import { offerRequirementsQueryOptions } from "@/queries/hardware";
 
 const OVERVIEW_CARD_CLASS =
   "w-full rounded-xl border border-white/10 bg-card/80 text-card-foreground shadow-sm transition-[box-shadow,border-color,background-color] duration-200 ease-out hover:bg-card hover:border-primary/60 hover:shadow-lg hover:shadow-black/35";
@@ -128,12 +128,7 @@ function RouteComponent() {
         placeholderData: keepPreviousData,
       },
       getOfferIgdb(id),
-      {
-        queryKey: ["offer", "requirements", { id }],
-        queryFn: () =>
-          httpClient.v1Get<OfferRequirements>(`/offers/${id}/requirements`).catch(() => null),
-        retry: false,
-      },
+      offerRequirementsQueryOptions(id),
     ],
   });
 
@@ -357,15 +352,6 @@ function RouteComponent() {
               </div>
             </Card>
           </OverviewSection>
-          {hasOfferRequirements(requirements) && requirements && (
-            <OverviewSection title={t("offerDetail.requirements.title")}>
-              <Card className={OVERVIEW_CARD_CLASS}>
-                <CardContent className="p-6">
-                  <OfferRequirementsCard requirements={requirements} />
-                </CardContent>
-              </Card>
-            </OverviewSection>
-          )}
           {timeToBeat && (
             <OverviewSection
               title={t("offerDetail.overview.igdbTimeToBeat")}
@@ -504,6 +490,17 @@ function RouteComponent() {
           )}
         </OverviewColumn>
       </div>
+      {hasOfferRequirements(requirements) && requirements && (
+        <div className="mt-8 w-full">
+          <OverviewSection title={t("offerDetail.requirements.title")}>
+            <Card className={OVERVIEW_CARD_CLASS}>
+              <CardContent className="p-6">
+                <OfferRequirementsCard requirements={requirements} />
+              </CardContent>
+            </Card>
+          </OverviewSection>
+        </div>
+      )}
     </div>
   );
 }

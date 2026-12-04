@@ -46,6 +46,7 @@ import { Route as Char123LocaleChar125ChangelogIdRouteImport } from './routes/{-
 import { Route as Char123LocaleChar125CollectionsIndexRouteImport } from './routes/{-$locale}/collections/index'
 import { Route as Char123LocaleChar125FreebiesIndexRouteImport } from './routes/{-$locale}/freebies/index'
 import { Route as Char123LocaleChar125FreebiesSellersRouteImport } from './routes/{-$locale}/freebies/sellers'
+import { Route as Char123LocaleChar125HardwareIdRouteImport } from './routes/{-$locale}/hardware/$id'
 import { Route as Char123LocaleChar125ItemsIdRouteImport } from './routes/{-$locale}/items/$id'
 import { Route as Char123LocaleChar125OffersIdRouteImport } from './routes/{-$locale}/offers/$id'
 import { Route as Char123LocaleChar125ProfileIdRouteImport } from './routes/{-$locale}/profile/$id'
@@ -296,6 +297,12 @@ const Char123LocaleChar125FreebiesSellersRoute =
   Char123LocaleChar125FreebiesSellersRouteImport.update({
     id: '/freebies/sellers',
     path: '/freebies/sellers',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
+const Char123LocaleChar125HardwareIdRoute =
+  Char123LocaleChar125HardwareIdRouteImport.update({
+    id: '/hardware/$id',
+    path: '/hardware/$id',
     getParentRoute: () => Char123LocaleChar125Route,
   } as any)
 const Char123LocaleChar125ItemsIdRoute =
@@ -598,6 +605,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/builds/$id': typeof Char123LocaleChar125BuildsIdRouteWithChildren
   '/{-$locale}/changelog/$id': typeof Char123LocaleChar125ChangelogIdRoute
   '/{-$locale}/freebies/sellers': typeof Char123LocaleChar125FreebiesSellersRoute
+  '/{-$locale}/hardware/$id': typeof Char123LocaleChar125HardwareIdRoute
   '/{-$locale}/items/$id': typeof Char123LocaleChar125ItemsIdRouteWithChildren
   '/{-$locale}/offers/$id': typeof Char123LocaleChar125OffersIdRouteWithChildren
   '/{-$locale}/profile/$id': typeof Char123LocaleChar125ProfileIdRouteWithChildren
@@ -680,6 +688,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/builds/$id': typeof Char123LocaleChar125BuildsIdRouteWithChildren
   '/{-$locale}/changelog/$id': typeof Char123LocaleChar125ChangelogIdRoute
   '/{-$locale}/freebies/sellers': typeof Char123LocaleChar125FreebiesSellersRoute
+  '/{-$locale}/hardware/$id': typeof Char123LocaleChar125HardwareIdRoute
   '/{-$locale}/promotions/$id': typeof Char123LocaleChar125PromotionsIdRoute
   '/{-$locale}/sales/$id': typeof Char123LocaleChar125SalesIdRoute
   '/{-$locale}/sellers/$id': typeof Char123LocaleChar125SellersIdRoute
@@ -759,6 +768,7 @@ export interface FileRoutesById {
   '/{-$locale}/builds/$id': typeof Char123LocaleChar125BuildsIdRouteWithChildren
   '/{-$locale}/changelog/$id': typeof Char123LocaleChar125ChangelogIdRoute
   '/{-$locale}/freebies/sellers': typeof Char123LocaleChar125FreebiesSellersRoute
+  '/{-$locale}/hardware/$id': typeof Char123LocaleChar125HardwareIdRoute
   '/{-$locale}/items/$id': typeof Char123LocaleChar125ItemsIdRouteWithChildren
   '/{-$locale}/offers/$id': typeof Char123LocaleChar125OffersIdRouteWithChildren
   '/{-$locale}/profile/$id': typeof Char123LocaleChar125ProfileIdRouteWithChildren
@@ -844,6 +854,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/builds/$id'
     | '/{-$locale}/changelog/$id'
     | '/{-$locale}/freebies/sellers'
+    | '/{-$locale}/hardware/$id'
     | '/{-$locale}/items/$id'
     | '/{-$locale}/offers/$id'
     | '/{-$locale}/profile/$id'
@@ -926,6 +937,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/builds/$id'
     | '/{-$locale}/changelog/$id'
     | '/{-$locale}/freebies/sellers'
+    | '/{-$locale}/hardware/$id'
     | '/{-$locale}/promotions/$id'
     | '/{-$locale}/sales/$id'
     | '/{-$locale}/sellers/$id'
@@ -1004,6 +1016,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/builds/$id'
     | '/{-$locale}/changelog/$id'
     | '/{-$locale}/freebies/sellers'
+    | '/{-$locale}/hardware/$id'
     | '/{-$locale}/items/$id'
     | '/{-$locale}/offers/$id'
     | '/{-$locale}/profile/$id'
@@ -1330,6 +1343,13 @@ declare module '@tanstack/react-router' {
       path: '/freebies/sellers'
       fullPath: '/{-$locale}/freebies/sellers'
       preLoaderRoute: typeof Char123LocaleChar125FreebiesSellersRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
+    '/{-$locale}/hardware/$id': {
+      id: '/{-$locale}/hardware/$id'
+      path: '/hardware/$id'
+      fullPath: '/{-$locale}/hardware/$id'
+      preLoaderRoute: typeof Char123LocaleChar125HardwareIdRouteImport
       parentRoute: typeof Char123LocaleChar125Route
     }
     '/{-$locale}/items/$id': {
@@ -1819,6 +1839,7 @@ interface Char123LocaleChar125RouteChildren {
   Char123LocaleChar125BuildsIdRoute: typeof Char123LocaleChar125BuildsIdRouteWithChildren
   Char123LocaleChar125ChangelogIdRoute: typeof Char123LocaleChar125ChangelogIdRoute
   Char123LocaleChar125FreebiesSellersRoute: typeof Char123LocaleChar125FreebiesSellersRoute
+  Char123LocaleChar125HardwareIdRoute: typeof Char123LocaleChar125HardwareIdRoute
   Char123LocaleChar125ItemsIdRoute: typeof Char123LocaleChar125ItemsIdRouteWithChildren
   Char123LocaleChar125OffersIdRoute: typeof Char123LocaleChar125OffersIdRouteWithChildren
   Char123LocaleChar125ProfileIdRoute: typeof Char123LocaleChar125ProfileIdRouteWithChildren
@@ -1865,6 +1886,7 @@ const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
   Char123LocaleChar125ChangelogIdRoute: Char123LocaleChar125ChangelogIdRoute,
   Char123LocaleChar125FreebiesSellersRoute:
     Char123LocaleChar125FreebiesSellersRoute,
+  Char123LocaleChar125HardwareIdRoute: Char123LocaleChar125HardwareIdRoute,
   Char123LocaleChar125ItemsIdRoute:
     Char123LocaleChar125ItemsIdRouteWithChildren,
   Char123LocaleChar125OffersIdRoute:
