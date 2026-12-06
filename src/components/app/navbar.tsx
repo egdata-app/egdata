@@ -26,6 +26,7 @@ import { getTopSection } from "@/queries/top-section";
 import { CountriesSelector } from "./countries-selector";
 import { LocaleSelector } from "./locale-selector";
 import { useSearch } from "@/hooks/use-search";
+import { useFeatureFlag } from "@/hooks/use-feature-flags";
 import { getRouteApi } from "@tanstack/react-router";
 import { getUserInformation } from "@/queries/profiles";
 import { ComparisonPortal } from "./comparison-portal";
@@ -52,6 +53,7 @@ import {
   LayoutDashboardIcon,
   LogOutIcon,
   LogInIcon,
+  NewspaperIcon,
 } from "lucide-react";
 import { httpClient } from "@/lib/http-client";
 import { useTranslation } from "@/lib/paraglide-react";
@@ -165,7 +167,13 @@ function MobileExploreMenu() {
   );
 }
 
-type NavRouteKey = "nav.explore" | "nav.browse" | "nav.sales" | "nav.changelog" | "nav.about";
+type NavRouteKey =
+  | "nav.explore"
+  | "nav.browse"
+  | "nav.sales"
+  | "nav.blog"
+  | "nav.changelog"
+  | "nav.about";
 
 type Route = {
   nameKey: NavRouteKey;
@@ -348,6 +356,10 @@ const routes: Route[] = [
     href: "/sales",
   },
   {
+    nameKey: "nav.blog",
+    href: "/blog",
+  },
+  {
     nameKey: "nav.changelog",
     href: "/changelog",
   },
@@ -361,7 +373,11 @@ const routeApi = getRouteApi("__root__");
 
 export default function Navbar() {
   const { t } = useTranslation();
+  const blogEnabled = useFeatureFlag("blog");
   const { session } = routeApi.useRouteContext();
+  const visibleRoutes = blogEnabled
+    ? routes
+    : routes.filter((route) => route.nameKey !== "nav.blog");
   const navigate = useNavigate();
   const { setFocus, toggleFocus } = useSearch();
   const [sheetOpen, setSheetOpen] = React.useState(false);
@@ -451,6 +467,9 @@ export default function Navbar() {
               label={t("nav.freeGamesItemTitle")}
             />
             <MobileNavLink to="/{-$locale}/sales" icon={TagIcon} label={t("nav.sales")} />
+            {blogEnabled && (
+              <MobileNavLink to="/{-$locale}/blog" icon={NewspaperIcon} label={t("nav.blog")} />
+            )}
             <MobileNavLink
               to="/{-$locale}/changelog"
               icon={HistoryIcon}
@@ -521,7 +540,7 @@ export default function Navbar() {
       </Link>
       <NavigationMenu className="hidden lg:flex">
         <NavigationMenuList>
-          {routes.map((route) => {
+          {visibleRoutes.map((route) => {
             if (route.component) {
               return (
                 <NavigationMenuItem key={route.nameKey} className="bg-transparent">

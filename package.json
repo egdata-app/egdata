@@ -43,6 +43,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@better-auth/infra": "^0.4.31",
+    "@cloudflare/flagship": "^0.7.0",
     "@egdata/core.schemas.ratings": "^5.0.0",
     "@googleapis/sheets": "^18.1.3",
     "@hugeicons/core-free-icons": "^4.4.0",
@@ -51,6 +52,7 @@
     "@libsql/kysely-libsql": "^0.4.1",
     "@mdxeditor/editor": "^3.54.0",
     "@number-flow/react": "^0.4.4",
+    "@openfeature/server-sdk": "^1.23.0",
     "@opentelemetry/api": "1.9.0",
     "@opentelemetry/api-logs": "0.219.0",
     "@opentelemetry/exporter-logs-otlp-http": "0.219.0",

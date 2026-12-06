@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  getBlogDisplayDate,
+  parseBlogContent,
+  sanitizeBlogHtml,
+} from "../../src/lib/blog-content.ts";
+import { BLOG_ARTICLE_TYPES, isBlogArticleType } from "../../src/types/blog.ts";
+
+test("parseBlogContent splits HTML and all 4 Story Engine embed blocks in order", () => {
+  const html = [
+    "<h2>This Week's Free Game</h2>",
+    "<p>Epic Games Store is giving away <strong>Alan Wake 2</strong>.</p>",
+    '<div data-type="offer-card" data-offer-id="offer-1" data-namespace="ns-1"></div>',
+    '<div data-type="claim-button" data-offer-id="offer-1" data-deadline="2026-12-10T16:00:00.000Z"></div>',
+    "<h3>Price Breakdown</h3>",
+    '<div data-type="price-callout" data-offer-id="offer-2" data-country="US" data-price="$19.99" data-original-price="$59.99" data-discount-percent="67" data-historical-low="true" data-end-date="2026-12-20T00:00:00.000Z"></div>',
+    '<div data-type="ranking-badge" data-offer-id="offer-2" data-collection-id="top-sellers" data-position="3" data-delta="+5"></div>',
+    "<p>Closing summary paragraph.</p>",
+  ].join("\n");
+
+  const parsed = parseBlogContent(html);
+
+  assert.deepEqual(parsed.toc, [
+    { id: "this-weeks-free-game", text: "This Week's Free Game", level: 2 },
+    { id: "price-breakdown", text: "Price Breakdown", level: 3 },
+  ]);
+
+  assert.equal(parsed.segments.length, 7);
+  assert.equal(parsed.segments[0]?.type, "html");
+  assert.ok(
+    parsed.segments[0]?.type === "html" &&
+      parsed.segments[0].html.includes('<h2 id="this-weeks-free-game">This Week\'s Free Game</h2>'),
+  );
+
+  assert.deepEqual(parsed.segments[1], {
+    type: "offer-card",
+    offerId: "offer-1",
+    namespace: "ns-1",
+  });
+
+  assert.deepEqual(parsed.segments[2], {
+    type: "claim-button",
+    offerId: "offer-1",
+    deadline: "2026-12-10T16:00:00.000Z",
+  });
+
+  assert.equal(parsed.segments[3]?.type, "html");
+  assert.ok(
+    parsed.segments[3]?.type === "html" &&
+      parsed.segments[3].html.includes('<h3 id="price-breakdown">Price Breakdown</h3>'),
+  );
+
+  assert.deepEqual(parsed.segments[4], {
+    type: "price-callout",
+    offerId: "offer-2",
+    country: "US",
+    price: "$19.99",
+    originalPrice: "$59.99",
+    discountPercent: "67",
+    isHistoricalLow: true,
+    endDate: "2026-12-20T00:00:00.000Z",
+  });
+
+  assert.deepEqual(parsed.segments[5], {
+    type: "ranking-badge",
+    offerId: "offer-2",
+    collectionId: "top-sellers",
+    position: 3,
+    delta: "+5",
+  });
+
+  assert.deepEqual(parsed.segments[6], {
+    type: "html",
+    html: "<p>Closing summary paragraph.</p>",
+  });
+});
+
+test("parseBlogContent deduplicates repeated heading ids and preserves explicit ids", () => {
+  const html = [
+    "<h2>Highlights</h2>",
+    "<p>First</p>",
+    "<h2>Highlights</h2>",
+    '<h3 id="custom-anchor">Custom</h3>',
+    "<h4>Ignored in TOC</h4>",
+  ].join("\n");
+
+  const parsed = parseBlogContent(html);
+
+  assert.deepEqual(parsed.toc, [
+    { id: "highlights", text: "Highlights", level: 2 },
+    { id: "highlights-2", text: "Highlights", level: 2 },
+    { id: "custom-anchor", text: "Custom", level: 3 },
+  ]);
+  assert.equal(parsed.segments.length, 1);
+  assert.ok(
+    parsed.segments[0]?.type === "html" &&
+      parsed.segments[0].html.includes('id="highlights"') &&
+      parsed.segments[0].html.includes('id="highlights-2"') &&
+      parsed.segments[0].html.includes('id="custom-anchor"'),
+  );
+});
+
+test("sanitizeBlogHtml strips dangerous tags, inline event handlers, and javascript urls", () => {
+  const dirty =
+    '<p onclick="alert(1)">Safe <strong>text</strong></p>' +
+    "<script>window.pwned = true;</script>" +
+    '<iframe src="https://evil.example"></iframe>' +
+    '<a href="javascript:alert(1)" rel="noopener">Bad link</a>' +
+    '<a href="https://egdata.app/offers/123" rel="noopener noreferrer" target="_blank">Good link</a>';
+
+  const clean = sanitizeBlogHtml(dirty);
+
+  assert.equal(clean.includes("<script"), false);
+  assert.equal(clean.includes("<iframe"), false);
+  assert.equal(clean.includes("onclick"), false);
+  assert.equal(clean.includes("javascript:"), false);
+  assert.equal(clean.includes("<strong>text</strong>"), true);
+  assert.equal(clean.includes('href="https://egdata.app/offers/123"'), true);
+});
+
+test("parseBlogContent skips malformed embed blocks safely", () => {
+  const html = [
+    '<div data-type="offer-card"></div>',
+    '<div data-type="ranking-badge" data-offer-id="offer-1" data-collection-id="top-sellers" data-position="0"></div>',
+    "<p>Still rendered</p>",
+  ].join("\n");
+
+  const parsed = parseBlogContent(html);
+
+  assert.deepEqual(parsed.segments, [{ type: "html", html: "<p>Still rendered</p>" }]);
+});
+
+test("getBlogDisplayDate prefers publishedAt, then date, then createdAt", () => {
+  assert.equal(
+    getBlogDisplayDate({
+      publishedAt: "2026-12-06T12:00:00.000Z",
+      date: "2026-12-05T00:00:00.000Z",
+      createdAt: "2026-12-04T00:00:00.000Z",
+    }),
+    "2026-12-06T12:00:00.000Z",
+  );
+  assert.equal(
+    getBlogDisplayDate({
+      publishedAt: null,
+      date: "2026-12-05T00:00:00.000Z",
+      createdAt: "2026-12-04T00:00:00.000Z",
+    }),
+    "2026-12-05T00:00:00.000Z",
+  );
+  assert.equal(
+    getBlogDisplayDate({
+      publishedAt: null,
+      date: null,
+      createdAt: "2026-12-04T00:00:00.000Z",
+    }),
+    "2026-12-04T00:00:00.000Z",
+  );
+  assert.equal(getBlogDisplayDate({}), null);
+});
+
+test("isBlogArticleType validates all 7 schema article types", () => {
+  assert.equal(BLOG_ARTICLE_TYPES.length, 7);
+  for (const type of BLOG_ARTICLE_TYPES) {
+    assert.equal(isBlogArticleType(type), true);
+  }
+  assert.equal(isBlogArticleType("unknown"), false);
+  assert.equal(isBlogArticleType(null), false);
+  assert.equal(isBlogArticleType(123), false);
+});

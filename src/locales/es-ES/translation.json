@@ -16,6 +16,7 @@
     "explore": "Explorar",
     "browse": "Explorar",
     "sales": "Rebajas",
+    "blog": "Blog",
     "changelog": "Registro de cambios",
     "about": "Acerca de",
     "rankings": "Rankings",
@@ -64,6 +65,7 @@
     "apiDocs": "Documentación de la API",
     "developerPortal": "API y desarrolladores",
     "newBadge": "Nuevo",
+    "blog": "Blog",
     "changelog": "Cambios",
     "community": "Comunidad",
     "flagsByFlagpedia": "Banderas de Flagpedia",
@@ -2207,6 +2209,108 @@
       "page": "Página {{page}}",
       "perPage": "Por página",
       "totalResults": "{{count}} resultados"
+    }
+  },
+  "blog": {
+    "eyebrow": "Editorial de EGDATA",
+    "heading": "Blog",
+    "subheading": "Análisis de juegos gratis, resúmenes de descuentos, rankings y hallazgos técnicos del catálogo de la Epic Games Store.",
+    "totalArticles_one": "{{count}} publicación",
+    "totalArticles_other": "{{count}} publicaciones",
+    "readingTime": "{{minutes}} min de lectura",
+    "gamesCount_one": "{{count}} juego",
+    "gamesCount_other": "{{count}} juegos",
+    "labels": {
+      "featured": "Más reciente"
+    },
+    "categories": {
+      "free-games": "Juegos gratis",
+      "deals": "Descuentos",
+      "news": "Noticias",
+      "rankings": "Rankings",
+      "backend-spotlight": "Foco técnico",
+      "roundup": "Resumen",
+      "monthly-stats": "Estadísticas mensuales"
+    },
+    "status": {
+      "draft": "Borrador",
+      "published": "Publicado",
+      "archived": "Archivado"
+    },
+    "filters": {
+      "categoriesAriaLabel": "Filtrar publicaciones por categoría",
+      "all": "Todo",
+      "clearTag": "Quitar filtro de etiqueta",
+      "clearOffer": "Quitar filtro de oferta",
+      "clearAll": "Limpiar filtros",
+      "offerFilter": "Oferta: {{offerId}}"
+    },
+    "sections": {
+      "latestArticles": "Últimas publicaciones"
+    },
+    "actions": {
+      "readArticle": "Leer publicación",
+      "loadMore": "Cargar más publicaciones",
+      "loadingMore": "Cargando más...",
+      "retry": "Reintentar",
+      "backToBlog": "Volver al Blog",
+      "copyLink": "Copiar enlace",
+      "copied": "Copiado",
+      "linkCopied": "Enlace copiado al portapapeles",
+      "copyFailed": "No se pudo copiar el enlace",
+      "share": "Compartir",
+      "viewAll": "Ver todo"
+    },
+    "empty": {
+      "title": "Aún no hay publicaciones",
+      "description": "Vuelve pronto para leer guías de juegos gratis, análisis de precios y novedades del catálogo de la Epic Games Store.",
+      "filteredTitle": "No hay publicaciones coincidentes",
+      "filteredDescription": "Ninguna publicación publicada coincide con los filtros actuales. Prueba a cambiar o limpiar los filtros."
+    },
+    "error": {
+      "loadFailedTitle": "No se pudieron cargar las publicaciones",
+      "loadFailedDescription": "Hubo un problema al conectar con el feed del blog. Inténtalo de nuevo en unos instantes."
+    },
+    "notFound": {
+      "title": "Publicación no encontrada",
+      "description": "Esta publicación del blog no existe o todavía no ha sido publicada."
+    },
+    "preview": {
+      "bannerTitle": "Modo de vista previa de borrador",
+      "bannerDescription": "Estás viendo una sesión de vista previa sin caché. Esta página no se indexa en buscadores.",
+      "invalidTitle": "Enlace de vista previa no válido",
+      "invalidDescription": "El token de vista previa del blog falta, no es válido o ha caducado. Solicita un nuevo enlace para revisar este borrador."
+    },
+    "article": {
+      "onThisPage": "En esta página",
+      "featuredGames": "Juegos destacados",
+      "sources": "Fuentes y referencias",
+      "tags": "Etiquetas",
+      "updatedOn": "Actualizado el {{date}}",
+      "moreInCategory": "Más en {{category}}"
+    },
+    "embeds": {
+      "catalogOffer": "Oferta de catálogo",
+      "viewOfferDetails": "Ver detalles del catálogo",
+      "viewOnEgdata": "Ver en EGDATA",
+      "claimOffer": "Reclamar oferta gratuita",
+      "claimUntil": "Disponible para reclamar hasta el {{date}}",
+      "claimSubtitle": "Reclama directamente en la Epic Games Store",
+      "claimOnEpic": "Reclamar en Epic",
+      "offerPage": "Página de la oferta",
+      "priceAlert": "Desglose de precio",
+      "historicalLow": "Mínimo histórico",
+      "dealEnds": "El descuento termina el {{date}}",
+      "priceHistory": "Historial de precios",
+      "viewRanking": "Ver ranking"
+    },
+    "meta": {
+      "siteSuffix": "Blog de EGDATA",
+      "title": "Blog - Noticias y análisis de Epic Games Store | egdata.app",
+      "description": "Análisis de juegos gratis, resúmenes de descuentos, rankings y hallazgos técnicos del catálogo de la Epic Games Store en egdata.app.",
+      "categoryTitle": "{{category}} - Blog de EGDATA | egdata.app",
+      "categoryDescription": "Explora publicaciones de {{category}}, análisis de datos y cobertura de la Epic Games Store en egdata.app.",
+      "tagTitle": "#{{tag}} - Blog de EGDATA | egdata.app"
     }
   }
 }

@@ -16,6 +16,7 @@
     "explore": "Explore",
     "browse": "Browse",
     "sales": "Sales",
+    "blog": "Blog",
     "changelog": "Changelog",
     "about": "About",
     "rankings": "Rankings",
@@ -64,6 +65,7 @@
     "apiDocs": "API Docs",
     "developerPortal": "API & Developers",
     "newBadge": "New",
+    "blog": "Blog",
     "changelog": "Changelog",
     "community": "Community",
     "flagsByFlagpedia": "Flags by Flagpedia",
@@ -2222,6 +2224,108 @@
       "page": "Page {{page}}",
       "perPage": "Per page",
       "totalResults": "{{count}} results"
+    }
+  },
+  "blog": {
+    "eyebrow": "EGDATA Editorial",
+    "heading": "Blog",
+    "subheading": "Free game spotlights, price drop roundups, rankings analysis, and behind-the-scenes Epic Games Store catalog discoveries.",
+    "totalArticles_one": "{{count}} article",
+    "totalArticles_other": "{{count}} articles",
+    "readingTime": "{{minutes}} min read",
+    "gamesCount_one": "{{count}} game",
+    "gamesCount_other": "{{count}} games",
+    "labels": {
+      "featured": "Latest"
+    },
+    "categories": {
+      "free-games": "Free Games",
+      "deals": "Deals",
+      "news": "News",
+      "rankings": "Rankings",
+      "backend-spotlight": "Backend Spotlight",
+      "roundup": "Roundup",
+      "monthly-stats": "Monthly Stats"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "filters": {
+      "categoriesAriaLabel": "Filter articles by category",
+      "all": "All",
+      "clearTag": "Clear tag filter",
+      "clearOffer": "Clear offer filter",
+      "clearAll": "Clear filters",
+      "offerFilter": "Offer: {{offerId}}"
+    },
+    "sections": {
+      "latestArticles": "Latest articles"
+    },
+    "actions": {
+      "readArticle": "Read article",
+      "loadMore": "Load more articles",
+      "loadingMore": "Loading more...",
+      "retry": "Try again",
+      "backToBlog": "Back to Blog",
+      "copyLink": "Copy link",
+      "copied": "Copied",
+      "linkCopied": "Article link copied to clipboard",
+      "copyFailed": "Could not copy article link",
+      "share": "Share",
+      "viewAll": "View all"
+    },
+    "empty": {
+      "title": "No articles published yet",
+      "description": "Check back soon for free game guides, Epic Games Store price analysis, and catalog spotlights.",
+      "filteredTitle": "No matching articles",
+      "filteredDescription": "No published articles match your current filters. Try clearing or switching categories."
+    },
+    "error": {
+      "loadFailedTitle": "Could not load articles",
+      "loadFailedDescription": "There was a problem reaching the blog feed. Please try again in a moment."
+    },
+    "notFound": {
+      "title": "Article not found",
+      "description": "This blog article does not exist or has not been published yet."
+    },
+    "preview": {
+      "bannerTitle": "Draft Preview Mode",
+      "bannerDescription": "You are viewing an uncached preview session. This page is hidden from search engines.",
+      "invalidTitle": "Invalid preview link",
+      "invalidDescription": "This blog preview token is missing, invalid, or expired. Request a fresh preview link to review this draft."
+    },
+    "article": {
+      "onThisPage": "On this page",
+      "featuredGames": "Featured Games",
+      "sources": "Sources & References",
+      "tags": "Tags",
+      "updatedOn": "Updated {{date}}",
+      "moreInCategory": "More in {{category}}"
+    },
+    "embeds": {
+      "catalogOffer": "Catalog Offer",
+      "viewOfferDetails": "View catalog details",
+      "viewOnEgdata": "View on EGDATA",
+      "claimOffer": "Claim free offer",
+      "claimUntil": "Available to claim until {{date}}",
+      "claimSubtitle": "Claim directly on the Epic Games Store",
+      "claimOnEpic": "Claim on Epic",
+      "offerPage": "Offer page",
+      "priceAlert": "Price Breakdown",
+      "historicalLow": "Historical Low",
+      "dealEnds": "Discount ends {{date}}",
+      "priceHistory": "Price history",
+      "viewRanking": "View chart"
+    },
+    "meta": {
+      "siteSuffix": "EGDATA Blog",
+      "title": "Blog - Epic Games Store Insights & News | egdata.app",
+      "description": "Free game spotlights, price drop roundups, rankings analysis, and behind-the-scenes Epic Games Store catalog insights from egdata.app.",
+      "categoryTitle": "{{category}} - EGDATA Blog | egdata.app",
+      "categoryDescription": "Browse {{category}} articles, data analysis, and Epic Games Store coverage on egdata.app.",
+      "tagTitle": "#{{tag}} - EGDATA Blog | egdata.app"
     }
   }
 }

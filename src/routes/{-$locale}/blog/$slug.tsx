@@ -1,0 +1,424 @@
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { zodSearchValidator } from "@tanstack/router-zod-adapter";
+import {
+  ArrowLeftIcon,
+  CalendarIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  FileSearchIcon,
+  HashIcon,
+  ShieldAlertIcon,
+} from "lucide-react";
+import { z } from "zod";
+import { Image } from "@/components/app/image";
+import { Link } from "@/components/app/localized-link";
+import { ArticleTypeBadge } from "@/components/blog/article-type-badge";
+import { BlogArticleContent } from "@/components/blog/blog-article-content";
+import { BlogCard, formatBlogDate } from "@/components/blog/blog-card";
+import { BlogFeaturedGames } from "@/components/blog/blog-featured-games";
+import { BlogPreviewBanner } from "@/components/blog/blog-preview-banner";
+import { BlogShareBar } from "@/components/blog/blog-share-bar";
+import { BlogSources } from "@/components/blog/blog-sources";
+import { BlogToc } from "@/components/blog/blog-toc";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useLocale } from "@/hooks/use-locale";
+import { getBlogDisplayDate, parseBlogContent } from "@/lib/blog-content";
+import { buildBlogArticleJsonLd, generateBlogArticleMeta } from "@/lib/generate-blog-meta";
+import i18n, { useTranslation } from "@/lib/i18n";
+import {
+  blogArticleQueryOptions,
+  blogArticlesListQueryOptions,
+  type BlogArticleLookupResult,
+} from "@/queries/blog";
+import type { BlogArticle } from "@/types/blog";
+
+const articleSearchSchema = z.object({
+  preview: z
+    .preprocess(
+      (value) => (typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined),
+      z.string().optional(),
+    )
+    .optional(),
+});
+
+export const Route = createFileRoute("/{-$locale}/blog/$slug")({
+  validateSearch: zodSearchValidator(articleSearchSchema),
+
+  loaderDeps: ({ search }) => ({
+    preview: search.preview,
+  }),
+
+  loader: async ({ params, context, deps }) => {
+    const { queryClient } = context;
+    const { slug } = params;
+    const preview = deps.preview;
+    const query = blogArticleQueryOptions(slug, preview);
+
+    let lookup: BlogArticleLookupResult | null = null;
+
+    if (import.meta.env.SSR) {
+      lookup = await queryClient.ensureQueryData(query).catch(() => null);
+      if (lookup?.kind === "ok") {
+        await queryClient
+          .prefetchQuery(
+            blogArticlesListQueryOptions({
+              articleType: lookup.article.articleType,
+              limit: 4,
+            }),
+          )
+          .catch(() => undefined);
+      }
+    } else {
+      lookup = queryClient.getQueryData(query.queryKey) ?? null;
+      void queryClient.prefetchQuery(query);
+    }
+
+    return {
+      slug,
+      preview,
+      isPreview: Boolean(preview || (lookup?.kind === "ok" && lookup.preview)),
+      article: lookup?.kind === "ok" ? lookup.article : null,
+      lookupKind: lookup?.kind ?? null,
+    };
+  },
+
+  headers: ({ loaderData }) => ({
+    "Cache-Control": loaderData?.isPreview
+      ? "private, no-store"
+      : "public, s-maxage=120, stale-while-revalidate=600",
+  }),
+
+  head: ({ loaderData }) => {
+    if (!loaderData) {
+      return {};
+    }
+
+    if (loaderData.lookupKind === "invalid-preview") {
+      return {
+        meta: [
+          { title: `${i18n.t("blog.preview.invalidTitle")} | ${i18n.t("blog.meta.siteSuffix")}` },
+          { name: "robots", content: "noindex, nofollow" },
+        ],
+      };
+    }
+
+    if (loaderData.lookupKind === "not-found") {
+      return {
+        meta: [
+          { title: `${i18n.t("blog.notFound.title")} | ${i18n.t("blog.meta.siteSuffix")}` },
+          { name: "robots", content: "noindex, nofollow" },
+        ],
+      };
+    }
+
+    if (!loaderData.article) {
+      return {};
+    }
+
+    return generateBlogArticleMeta(loaderData.article, {
+      isPreview: loaderData.isPreview,
+    });
+  },
+
+  component: BlogArticlePage,
+});
+
+function BlogArticleSkeleton() {
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <Skeleton className="h-4 w-48" />
+      <Skeleton className="h-10 w-3/4" />
+      <Skeleton className="h-5 w-2/3" />
+      <Skeleton className="aspect-video w-full rounded-2xl" />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-8">
+          <Skeleton className="h-5 w-full" />
+          <Skeleton className="h-5 w-full" />
+          <Skeleton className="h-5 w-4/5" />
+          <Skeleton className="h-32 w-full rounded-xl" />
+        </div>
+        <div className="space-y-4 lg:col-span-4">
+          <Skeleton className="h-48 w-full rounded-xl" />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function BlogArticlePage() {
+  const { t } = useTranslation();
+  const { slug } = Route.useParams();
+  const { preview } = Route.useSearch();
+  const { data: lookup, isLoading, isError } = useQuery(blogArticleQueryOptions(slug, preview));
+
+  if (isLoading) {
+    return <BlogArticleSkeleton />;
+  }
+
+  if (lookup?.kind === "invalid-preview") {
+    return (
+      <main className="mx-auto flex min-h-[70vh] w-full max-w-2xl flex-col items-center justify-center gap-5 px-4 py-16 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-500/15 text-amber-300">
+          <ShieldAlertIcon className="h-7 w-7" aria-hidden="true" />
+        </div>
+        <div className="space-y-2">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+            {t("blog.preview.invalidTitle")}
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {t("blog.preview.invalidDescription")}
+          </p>
+        </div>
+        <Link
+          to="/{-$locale}/blog"
+          search={{}}
+          className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+        >
+          <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
+          <span>{t("blog.actions.backToBlog")}</span>
+        </Link>
+      </main>
+    );
+  }
+
+  if (isError || !lookup || lookup.kind === "not-found") {
+    return (
+      <main className="mx-auto flex min-h-[70vh] w-full max-w-2xl flex-col items-center justify-center gap-5 px-4 py-16 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-card text-muted-foreground">
+          <FileSearchIcon className="h-7 w-7" aria-hidden="true" />
+        </div>
+        <div className="space-y-2">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+            {t("blog.notFound.title")}
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {t("blog.notFound.description")}
+          </p>
+        </div>
+        <Link
+          to="/{-$locale}/blog"
+          search={{}}
+          className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/15 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+        >
+          <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
+          <span>{t("blog.actions.backToBlog")}</span>
+        </Link>
+      </main>
+    );
+  }
+
+  return <BlogArticleView article={lookup.article} isPreview={lookup.preview} />;
+}
+
+function BlogArticleView({ article, isPreview }: { article: BlogArticle; isPreview: boolean }) {
+  const { t } = useTranslation();
+  const { locale, timezone } = useLocale();
+
+  const { segments, toc } = useMemo(() => parseBlogContent(article.content), [article.content]);
+
+  const { data: relatedResponse } = useQuery({
+    ...blogArticlesListQueryOptions({
+      articleType: article.articleType,
+      limit: 4,
+    }),
+    enabled: !isPreview,
+  });
+
+  const relatedArticles = useMemo(
+    () => (relatedResponse?.data ?? []).filter((item) => item.slug !== article.slug).slice(0, 3),
+    [relatedResponse?.data, article.slug],
+  );
+
+  const publishedIso = getBlogDisplayDate(article);
+  const publishedLabel = formatBlogDate(publishedIso, locale, timezone);
+  const updatedLabel = formatBlogDate(article.updatedAt, locale, timezone);
+  const showUpdated = Boolean(updatedLabel && publishedLabel && updatedLabel !== publishedLabel);
+
+  const jsonLd = useMemo(() => {
+    if (isPreview || article.status !== "published") {
+      return null;
+    }
+    return JSON.stringify(buildBlogArticleJsonLd(article)).replace(/</g, "\\u003c");
+  }, [article, isPreview]);
+
+  const hasSidebar = toc.length >= 2 || article.games.length > 0;
+
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-8 px-4 py-6 sm:px-6 lg:py-8">
+      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />}
+
+      {isPreview && <BlogPreviewBanner status={article.status} version={article.version} />}
+
+      {/* Top Breadcrumb + Share */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-1.5 text-xs text-muted-foreground"
+        >
+          <Link
+            to="/{-$locale}/blog"
+            search={{}}
+            className="inline-flex items-center gap-1 font-medium transition-colors hover:text-primary"
+          >
+            <ArrowLeftIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t("blog.heading")}</span>
+          </Link>
+          <ChevronRightIcon className="h-3.5 w-3.5 text-muted-foreground/60" aria-hidden="true" />
+          <Link
+            to="/{-$locale}/blog"
+            search={{ articleType: article.articleType }}
+            className="font-medium transition-colors hover:text-primary"
+          >
+            {t(`blog.categories.${article.articleType}`)}
+          </Link>
+        </nav>
+
+        <BlogShareBar slug={article.slug} title={article.title} />
+      </div>
+
+      {/* Article Header */}
+      <article className="space-y-8">
+        <header className="space-y-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/{-$locale}/blog"
+              search={{ articleType: article.articleType }}
+              className="focus-visible:outline-none"
+            >
+              <ArticleTypeBadge articleType={article.articleType} size="md" />
+            </Link>
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+              {publishedLabel && (
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <time dateTime={publishedIso ?? undefined}>{publishedLabel}</time>
+                </span>
+              )}
+              {showUpdated && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{t("blog.article.updatedOn", { date: updatedLabel })}</span>
+                </>
+              )}
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1.5">
+                <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("blog.readingTime", { minutes: Math.max(1, article.readingTimeMinutes || 1) })}
+              </span>
+            </div>
+          </div>
+
+          <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-[2.65rem]">
+            {article.title}
+          </h1>
+
+          <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {article.summary}
+          </p>
+
+          {article.coverImage && (
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-card shadow-xl shadow-black/30">
+              <Image
+                src={article.coverImage}
+                alt={article.title}
+                width={1280}
+                height={720}
+                quality="high"
+                priority="high"
+                sizes="(min-width: 1280px) 1152px, 100vw"
+                className="aspect-video w-full object-cover"
+              />
+            </div>
+          )}
+        </header>
+
+        {/* Body + Sticky Sidebar */}
+        <div
+          className={hasSidebar ? "grid grid-cols-1 gap-10 lg:grid-cols-12" : "mx-auto max-w-3xl"}
+        >
+          <div className={hasSidebar ? "space-y-8 lg:col-span-8" : "space-y-8"}>
+            <BlogArticleContent segments={segments} games={article.games} />
+
+            {/* Tags */}
+            {article.tags.length > 0 && (
+              <section
+                aria-label={t("blog.article.tags")}
+                className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-6"
+              >
+                <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t("blog.article.tags")}
+                </span>
+                {article.tags.map((tag) => (
+                  <Link
+                    key={tag}
+                    to="/{-$locale}/blog"
+                    search={{ tag }}
+                    className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                  >
+                    <HashIcon className="h-3 w-3" aria-hidden="true" />
+                    <span>{tag}</span>
+                  </Link>
+                ))}
+              </section>
+            )}
+
+            {/* Mobile Featured Games (above sources on small screens) */}
+            {article.games.length > 0 && (
+              <div className="lg:hidden">
+                <BlogFeaturedGames games={article.games} />
+              </div>
+            )}
+
+            {/* Sources */}
+            <BlogSources sources={article.sources} />
+          </div>
+
+          {/* Desktop Sidebar */}
+          {hasSidebar && (
+            <aside className="hidden lg:col-span-4 lg:block">
+              <div className="sticky top-24 space-y-5">
+                <BlogToc items={toc} />
+                <BlogFeaturedGames games={article.games} />
+              </div>
+            </aside>
+          )}
+        </div>
+      </article>
+
+      {/* Related Articles */}
+      {relatedArticles.length > 0 && (
+        <section
+          aria-labelledby="blog-related-heading"
+          className="space-y-6 border-t border-border/60 pt-10"
+        >
+          <div className="flex items-baseline justify-between gap-4">
+            <h2
+              id="blog-related-heading"
+              className="font-display text-2xl font-bold tracking-tight text-foreground"
+            >
+              {t("blog.article.moreInCategory", {
+                category: t(`blog.categories.${article.articleType}`),
+              })}
+            </h2>
+            <Link
+              to="/{-$locale}/blog"
+              search={{ articleType: article.articleType }}
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              {t("blog.actions.viewAll")}
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedArticles.map((related) => (
+              <BlogCard key={related._id} article={related} />
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}

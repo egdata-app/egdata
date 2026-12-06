@@ -1,0 +1,258 @@
+export interface BlogTocItem {
+  id: string;
+  text: string;
+  level: 2 | 3;
+}
+
+export type BlogContentSegment =
+  | {
+      type: "html";
+      html: string;
+    }
+  | {
+      type: "offer-card";
+      offerId: string;
+      namespace?: string;
+    }
+  | {
+      type: "claim-button";
+      offerId: string;
+      deadline?: string;
+    }
+  | {
+      type: "price-callout";
+      offerId: string;
+      country?: string;
+      price?: string;
+      originalPrice?: string;
+      discountPercent?: string;
+      isHistoricalLow?: boolean;
+      endDate?: string;
+    }
+  | {
+      type: "ranking-badge";
+      offerId: string;
+      collectionId: string;
+      position: number;
+      delta?: string;
+    };
+
+export interface ParsedBlogContent {
+  segments: BlogContentSegment[];
+  toc: BlogTocItem[];
+}
+
+const EMBED_DIV_REGEX =
+  /<div\b([^>]*\bdata-type=(?:"(?:offer-card|claim-button|price-callout|ranking-badge)"|'(?:offer-card|claim-button|price-callout|ranking-badge)')[^>]*)>\s*<\/div>/gi;
+
+const ATTR_REGEX = /([a-z0-9-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+
+const DANGEROUS_TAG_BLOCK_REGEX =
+  /<(script|style|iframe|object|embed|noscript|template|svg|math|form|input|textarea|button)\b[^>]*>[\s\S]*?<\/\1>/gi;
+
+const DANGEROUS_SELF_CLOSING_TAG_REGEX =
+  /<\/?(script|style|iframe|object|embed|noscript|template|svg|math|form|input|textarea|button|meta|link|base)\b[^>]*\/?>/gi;
+
+const INLINE_EVENT_ATTR_REGEX = /\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
+
+const UNSAFE_URL_ATTR_REGEX =
+  /\s+(href|src|xlink:href)\s*=\s*(?:"\s*(?:javascript|vbscript|data:text\/html)[^"]*"|'\s*(?:javascript|vbscript|data:text\/html)[^']*')/gi;
+
+const HEADING_REGEX = /<h([23])\b([^>]*)>([\s\S]*?)<\/h\1>/gi;
+
+function decodeBasicHtmlEntities(value: string): string {
+  return value
+    .replaceAll("&amp;", "&")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&nbsp;", " ");
+}
+
+function stripTags(html: string): string {
+  return decodeBasicHtmlEntities(html.replace(/<[^>]+>/g, " "))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function slugifyHeading(text: string): string {
+  const base = text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+
+  return base || "section";
+}
+
+function parseAttributes(attrString: string): Record<string, string> {
+  const attrs: Record<string, string> = {};
+  ATTR_REGEX.lastIndex = 0;
+
+  for (const match of attrString.matchAll(ATTR_REGEX)) {
+    const key = match[1]?.toLowerCase();
+    const rawValue = match[2] ?? match[3] ?? "";
+    if (key) {
+      attrs[key] = decodeBasicHtmlEntities(rawValue);
+    }
+  }
+
+  return attrs;
+}
+
+/**
+ * Defense-in-depth sanitizer for normalized blog HTML.
+ * Content is already produced by `normalizeRichTextContent` on the backend,
+ * but we still strip dangerous elements, inline handlers, and unsafe protocols.
+ */
+export function sanitizeBlogHtml(html: string): string {
+  return html
+    .replace(DANGEROUS_TAG_BLOCK_REGEX, "")
+    .replace(DANGEROUS_SELF_CLOSING_TAG_REGEX, "")
+    .replace(INLINE_EVENT_ATTR_REGEX, "")
+    .replace(UNSAFE_URL_ATTR_REGEX, "");
+}
+
+function parseEmbedSegment(attrs: Record<string, string>): BlogContentSegment | null {
+  const dataType = attrs["data-type"];
+  const offerId = attrs["data-offer-id"]?.trim();
+
+  if (!offerId) {
+    return null;
+  }
+
+  switch (dataType) {
+    case "offer-card":
+      return {
+        type: "offer-card",
+        offerId,
+        namespace: attrs["data-namespace"]?.trim() || undefined,
+      };
+    case "claim-button":
+      return {
+        type: "claim-button",
+        offerId,
+        deadline: attrs["data-deadline"]?.trim() || undefined,
+      };
+    case "price-callout": {
+      const rawLow = attrs["data-historical-low"]?.trim().toLowerCase();
+      return {
+        type: "price-callout",
+        offerId,
+        country: attrs["data-country"]?.trim() || undefined,
+        price: attrs["data-price"]?.trim() || undefined,
+        originalPrice: attrs["data-original-price"]?.trim() || undefined,
+        discountPercent: attrs["data-discount-percent"]?.trim() || undefined,
+        isHistoricalLow: rawLow === "true" || rawLow === "1",
+        endDate: attrs["data-end-date"]?.trim() || undefined,
+      };
+    }
+    case "ranking-badge": {
+      const collectionId = attrs["data-collection-id"]?.trim();
+      const parsedPosition = Number.parseInt(attrs["data-position"] ?? "", 10);
+      if (!collectionId || !Number.isFinite(parsedPosition) || parsedPosition <= 0) {
+        return null;
+      }
+      return {
+        type: "ranking-badge",
+        offerId,
+        collectionId,
+        position: parsedPosition,
+        delta: attrs["data-delta"]?.trim() || undefined,
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+function injectHeadingIds(html: string, toc: BlogTocItem[], seenIds: Map<string, number>): string {
+  return html.replace(
+    HEADING_REGEX,
+    (fullMatch, levelRaw: string, attrs: string, innerHtml: string) => {
+      const text = stripTags(innerHtml);
+      if (!text) {
+        return fullMatch;
+      }
+
+      const existingIdMatch = attrs.match(/\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
+      const baseId = (existingIdMatch?.[1] ?? existingIdMatch?.[2] ?? slugifyHeading(text)).trim();
+      const count = seenIds.get(baseId) ?? 0;
+      seenIds.set(baseId, count + 1);
+      const uniqueId = count === 0 ? baseId : `${baseId}-${count + 1}`;
+      const level = levelRaw === "3" ? 3 : 2;
+
+      toc.push({ id: uniqueId, text, level });
+
+      if (existingIdMatch) {
+        return `<h${levelRaw}${attrs}>${innerHtml}</h${levelRaw}>`;
+      }
+
+      return `<h${levelRaw}${attrs} id="${uniqueId}">${innerHtml}</h${levelRaw}>`;
+    },
+  );
+}
+
+/**
+ * Splits normalized blog HTML into sanitized HTML chunks and structured
+ * interactive embed blocks (`offer-card`, `claim-button`, `price-callout`, `ranking-badge`),
+ * while building a deterministic table of contents from `<h2>` and `<h3>` headings.
+ */
+export function parseBlogContent(content: string): ParsedBlogContent {
+  if (!content || !content.trim()) {
+    return { segments: [], toc: [] };
+  }
+
+  const segments: BlogContentSegment[] = [];
+  const toc: BlogTocItem[] = [];
+  const seenIds = new Map<string, number>();
+
+  let lastIndex = 0;
+  EMBED_DIV_REGEX.lastIndex = 0;
+
+  for (const match of content.matchAll(EMBED_DIV_REGEX)) {
+    const matchIndex = match.index ?? 0;
+
+    if (matchIndex > lastIndex) {
+      const rawChunk = content.slice(lastIndex, matchIndex).trim();
+      if (rawChunk) {
+        const cleanChunk = injectHeadingIds(sanitizeBlogHtml(rawChunk), toc, seenIds);
+        if (cleanChunk.trim()) {
+          segments.push({ type: "html", html: cleanChunk });
+        }
+      }
+    }
+
+    const attrs = parseAttributes(match[1] ?? "");
+    const embed = parseEmbedSegment(attrs);
+    if (embed) {
+      segments.push(embed);
+    }
+
+    lastIndex = matchIndex + match[0].length;
+  }
+
+  if (lastIndex < content.length) {
+    const tail = content.slice(lastIndex).trim();
+    if (tail) {
+      const cleanTail = injectHeadingIds(sanitizeBlogHtml(tail), toc, seenIds);
+      if (cleanTail.trim()) {
+        segments.push({ type: "html", html: cleanTail });
+      }
+    }
+  }
+
+  return { segments, toc };
+}
+
+export function getBlogDisplayDate(article: {
+  publishedAt?: string | null;
+  date?: string | null;
+  createdAt?: string | null;
+}): string | null {
+  return article.publishedAt ?? article.date ?? article.createdAt ?? null;
+}

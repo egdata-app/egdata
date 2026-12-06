@@ -40,6 +40,8 @@ import { Route as ApiAndroidBetaStatusRouteImport } from './routes/api/android-b
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiAuthCallbackRouteImport } from './routes/api/auth/callback'
 import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
+import { Route as Char123LocaleChar125BlogIndexRouteImport } from './routes/{-$locale}/blog/index'
+import { Route as Char123LocaleChar125BlogSlugRouteImport } from './routes/{-$locale}/blog/$slug'
 import { Route as Char123LocaleChar125BuildsIdRouteImport } from './routes/{-$locale}/builds/$id'
 import { Route as Char123LocaleChar125ChangelogIndexRouteImport } from './routes/{-$locale}/changelog/index'
 import { Route as Char123LocaleChar125ChangelogIdRouteImport } from './routes/{-$locale}/changelog/$id'
@@ -263,6 +265,18 @@ const ApiAuthLoginRoute = ApiAuthLoginRouteImport.update({
   path: '/api/auth/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char123LocaleChar125BlogIndexRoute =
+  Char123LocaleChar125BlogIndexRouteImport.update({
+    id: '/blog/',
+    path: '/blog/',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
+const Char123LocaleChar125BlogSlugRoute =
+  Char123LocaleChar125BlogSlugRouteImport.update({
+    id: '/blog/$slug',
+    path: '/blog/$slug',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
 const Char123LocaleChar125BuildsIdRoute =
   Char123LocaleChar125BuildsIdRouteImport.update({
     id: '/builds/$id',
@@ -602,6 +616,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
+  '/{-$locale}/blog/$slug': typeof Char123LocaleChar125BlogSlugRoute
   '/{-$locale}/builds/$id': typeof Char123LocaleChar125BuildsIdRouteWithChildren
   '/{-$locale}/changelog/$id': typeof Char123LocaleChar125ChangelogIdRoute
   '/{-$locale}/freebies/sellers': typeof Char123LocaleChar125FreebiesSellersRoute
@@ -617,6 +632,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/stats/releases': typeof Char123LocaleChar125StatsReleasesRoute
   '/{-$locale}/tags/$id': typeof Char123LocaleChar125TagsIdRoute
   '/{-$locale}/technologies/$id': typeof Char123LocaleChar125TechnologiesIdRoute
+  '/{-$locale}/blog/': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/changelog/': typeof Char123LocaleChar125ChangelogIndexRoute
   '/{-$locale}/collections/': typeof Char123LocaleChar125CollectionsIndexRoute
   '/{-$locale}/freebies/': typeof Char123LocaleChar125FreebiesIndexRoute
@@ -685,6 +701,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
+  '/{-$locale}/blog/$slug': typeof Char123LocaleChar125BlogSlugRoute
   '/{-$locale}/builds/$id': typeof Char123LocaleChar125BuildsIdRouteWithChildren
   '/{-$locale}/changelog/$id': typeof Char123LocaleChar125ChangelogIdRoute
   '/{-$locale}/freebies/sellers': typeof Char123LocaleChar125FreebiesSellersRoute
@@ -696,6 +713,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/stats/releases': typeof Char123LocaleChar125StatsReleasesRoute
   '/{-$locale}/tags/$id': typeof Char123LocaleChar125TagsIdRoute
   '/{-$locale}/technologies/$id': typeof Char123LocaleChar125TechnologiesIdRoute
+  '/{-$locale}/blog': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/changelog': typeof Char123LocaleChar125ChangelogIndexRoute
   '/{-$locale}/collections': typeof Char123LocaleChar125CollectionsIndexRoute
   '/{-$locale}/freebies': typeof Char123LocaleChar125FreebiesIndexRoute
@@ -765,6 +783,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
+  '/{-$locale}/blog/$slug': typeof Char123LocaleChar125BlogSlugRoute
   '/{-$locale}/builds/$id': typeof Char123LocaleChar125BuildsIdRouteWithChildren
   '/{-$locale}/changelog/$id': typeof Char123LocaleChar125ChangelogIdRoute
   '/{-$locale}/freebies/sellers': typeof Char123LocaleChar125FreebiesSellersRoute
@@ -780,6 +799,7 @@ export interface FileRoutesById {
   '/{-$locale}/stats/releases': typeof Char123LocaleChar125StatsReleasesRoute
   '/{-$locale}/tags/$id': typeof Char123LocaleChar125TagsIdRoute
   '/{-$locale}/technologies/$id': typeof Char123LocaleChar125TechnologiesIdRoute
+  '/{-$locale}/blog/': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/changelog/': typeof Char123LocaleChar125ChangelogIndexRoute
   '/{-$locale}/collections/': typeof Char123LocaleChar125CollectionsIndexRoute
   '/{-$locale}/freebies/': typeof Char123LocaleChar125FreebiesIndexRoute
@@ -851,6 +871,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/auth/callback'
     | '/api/auth/login'
+    | '/{-$locale}/blog/$slug'
     | '/{-$locale}/builds/$id'
     | '/{-$locale}/changelog/$id'
     | '/{-$locale}/freebies/sellers'
@@ -866,6 +887,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/stats/releases'
     | '/{-$locale}/tags/$id'
     | '/{-$locale}/technologies/$id'
+    | '/{-$locale}/blog/'
     | '/{-$locale}/changelog/'
     | '/{-$locale}/collections/'
     | '/{-$locale}/freebies/'
@@ -934,6 +956,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/auth/callback'
     | '/api/auth/login'
+    | '/{-$locale}/blog/$slug'
     | '/{-$locale}/builds/$id'
     | '/{-$locale}/changelog/$id'
     | '/{-$locale}/freebies/sellers'
@@ -945,6 +968,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/stats/releases'
     | '/{-$locale}/tags/$id'
     | '/{-$locale}/technologies/$id'
+    | '/{-$locale}/blog'
     | '/{-$locale}/changelog'
     | '/{-$locale}/collections'
     | '/{-$locale}/freebies'
@@ -1013,6 +1037,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/auth/callback'
     | '/api/auth/login'
+    | '/{-$locale}/blog/$slug'
     | '/{-$locale}/builds/$id'
     | '/{-$locale}/changelog/$id'
     | '/{-$locale}/freebies/sellers'
@@ -1028,6 +1053,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/stats/releases'
     | '/{-$locale}/tags/$id'
     | '/{-$locale}/technologies/$id'
+    | '/{-$locale}/blog/'
     | '/{-$locale}/changelog/'
     | '/{-$locale}/collections/'
     | '/{-$locale}/freebies/'
@@ -1302,6 +1328,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/auth/login'
       preLoaderRoute: typeof ApiAuthLoginRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/{-$locale}/blog/': {
+      id: '/{-$locale}/blog/'
+      path: '/blog'
+      fullPath: '/{-$locale}/blog/'
+      preLoaderRoute: typeof Char123LocaleChar125BlogIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
+    '/{-$locale}/blog/$slug': {
+      id: '/{-$locale}/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/{-$locale}/blog/$slug'
+      preLoaderRoute: typeof Char123LocaleChar125BlogSlugRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
     }
     '/{-$locale}/builds/$id': {
       id: '/{-$locale}/builds/$id'
@@ -1836,6 +1876,7 @@ interface Char123LocaleChar125RouteChildren {
   Char123LocaleChar125SearchRoute: typeof Char123LocaleChar125SearchRoute
   Char123LocaleChar125TheGameAwardsRoute: typeof Char123LocaleChar125TheGameAwardsRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
+  Char123LocaleChar125BlogSlugRoute: typeof Char123LocaleChar125BlogSlugRoute
   Char123LocaleChar125BuildsIdRoute: typeof Char123LocaleChar125BuildsIdRouteWithChildren
   Char123LocaleChar125ChangelogIdRoute: typeof Char123LocaleChar125ChangelogIdRoute
   Char123LocaleChar125FreebiesSellersRoute: typeof Char123LocaleChar125FreebiesSellersRoute
@@ -1851,6 +1892,7 @@ interface Char123LocaleChar125RouteChildren {
   Char123LocaleChar125StatsReleasesRoute: typeof Char123LocaleChar125StatsReleasesRoute
   Char123LocaleChar125TagsIdRoute: typeof Char123LocaleChar125TagsIdRoute
   Char123LocaleChar125TechnologiesIdRoute: typeof Char123LocaleChar125TechnologiesIdRoute
+  Char123LocaleChar125BlogIndexRoute: typeof Char123LocaleChar125BlogIndexRoute
   Char123LocaleChar125ChangelogIndexRoute: typeof Char123LocaleChar125ChangelogIndexRoute
   Char123LocaleChar125CollectionsIndexRoute: typeof Char123LocaleChar125CollectionsIndexRoute
   Char123LocaleChar125FreebiesIndexRoute: typeof Char123LocaleChar125FreebiesIndexRoute
@@ -1881,6 +1923,7 @@ const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
   Char123LocaleChar125TheGameAwardsRoute:
     Char123LocaleChar125TheGameAwardsRoute,
   Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
+  Char123LocaleChar125BlogSlugRoute: Char123LocaleChar125BlogSlugRoute,
   Char123LocaleChar125BuildsIdRoute:
     Char123LocaleChar125BuildsIdRouteWithChildren,
   Char123LocaleChar125ChangelogIdRoute: Char123LocaleChar125ChangelogIdRoute,
@@ -1905,6 +1948,7 @@ const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
   Char123LocaleChar125TagsIdRoute: Char123LocaleChar125TagsIdRoute,
   Char123LocaleChar125TechnologiesIdRoute:
     Char123LocaleChar125TechnologiesIdRoute,
+  Char123LocaleChar125BlogIndexRoute: Char123LocaleChar125BlogIndexRoute,
   Char123LocaleChar125ChangelogIndexRoute:
     Char123LocaleChar125ChangelogIndexRoute,
   Char123LocaleChar125CollectionsIndexRoute:
@@ -1945,12 +1989,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}

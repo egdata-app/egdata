@@ -1,0 +1,104 @@
+import type { ComponentType } from "react";
+import {
+  BarChart3Icon,
+  CpuIcon,
+  GiftIcon,
+  LayersIcon,
+  NewspaperIcon,
+  TagIcon,
+  TrophyIcon,
+} from "lucide-react";
+import { useTranslation } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+import type { BlogArticleType } from "@/types/blog";
+
+export interface ArticleTypeMeta {
+  icon: ComponentType<{ className?: string }>;
+  badgeClass: string;
+  activePillClass: string;
+  accentGradient: string;
+  labelKey: `blog.categories.${BlogArticleType}`;
+}
+
+export const BLOG_ARTICLE_TYPE_META: Record<BlogArticleType, ArticleTypeMeta> = {
+  "free-games": {
+    icon: GiftIcon,
+    badgeClass: "border-emerald-400/25 bg-emerald-500/15 text-emerald-300",
+    activePillClass: "border-emerald-400/45 bg-emerald-500/20 text-emerald-200",
+    accentGradient: "from-emerald-500/20 via-emerald-500/5 to-transparent",
+    labelKey: "blog.categories.free-games",
+  },
+  deals: {
+    icon: TagIcon,
+    badgeClass: "border-sky-400/25 bg-sky-500/15 text-sky-300",
+    activePillClass: "border-sky-400/45 bg-sky-500/20 text-sky-200",
+    accentGradient: "from-sky-500/20 via-sky-500/5 to-transparent",
+    labelKey: "blog.categories.deals",
+  },
+  news: {
+    icon: NewspaperIcon,
+    badgeClass: "border-amber-400/25 bg-amber-500/15 text-amber-300",
+    activePillClass: "border-amber-400/45 bg-amber-500/20 text-amber-200",
+    accentGradient: "from-amber-500/20 via-amber-500/5 to-transparent",
+    labelKey: "blog.categories.news",
+  },
+  rankings: {
+    icon: TrophyIcon,
+    badgeClass: "border-violet-400/25 bg-violet-500/15 text-violet-300",
+    activePillClass: "border-violet-400/45 bg-violet-500/20 text-violet-200",
+    accentGradient: "from-violet-500/20 via-violet-500/5 to-transparent",
+    labelKey: "blog.categories.rankings",
+  },
+  "backend-spotlight": {
+    icon: CpuIcon,
+    badgeClass: "border-cyan-400/25 bg-cyan-500/15 text-cyan-300",
+    activePillClass: "border-cyan-400/45 bg-cyan-500/20 text-cyan-200",
+    accentGradient: "from-cyan-500/20 via-cyan-500/5 to-transparent",
+    labelKey: "blog.categories.backend-spotlight",
+  },
+  roundup: {
+    icon: LayersIcon,
+    badgeClass: "border-rose-400/25 bg-rose-500/15 text-rose-300",
+    activePillClass: "border-rose-400/45 bg-rose-500/20 text-rose-200",
+    accentGradient: "from-rose-500/20 via-rose-500/5 to-transparent",
+    labelKey: "blog.categories.roundup",
+  },
+  "monthly-stats": {
+    icon: BarChart3Icon,
+    badgeClass: "border-indigo-400/25 bg-indigo-500/15 text-indigo-300",
+    activePillClass: "border-indigo-400/45 bg-indigo-500/20 text-indigo-200",
+    accentGradient: "from-indigo-500/20 via-indigo-500/5 to-transparent",
+    labelKey: "blog.categories.monthly-stats",
+  },
+};
+
+export function ArticleTypeBadge({
+  articleType,
+  size = "sm",
+  className,
+}: {
+  articleType: BlogArticleType;
+  size?: "sm" | "md";
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  const meta = BLOG_ARTICLE_TYPE_META[articleType];
+  const Icon = meta.icon;
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border font-semibold tracking-tight backdrop-blur-md",
+        size === "sm" ? "px-2.5 py-0.5 text-[0.7rem]" : "px-3 py-1 text-xs",
+        meta.badgeClass,
+        className,
+      )}
+    >
+      <Icon
+        className={size === "sm" ? "h-3 w-3 shrink-0" : "h-3.5 w-3.5 shrink-0"}
+        aria-hidden="true"
+      />
+      <span>{t(meta.labelKey)}</span>
+    </span>
+  );
+}

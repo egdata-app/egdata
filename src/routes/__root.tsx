@@ -15,6 +15,12 @@ import { getUserInformation } from "@/queries/profiles";
 import { PreferencesProvider } from "@/providers/preferences";
 import { CompareProvider } from "@/providers/compare";
 import { LocaleProvider } from "@/providers/locale";
+import { FeatureFlagsProvider } from "@/providers/feature-flags";
+import {
+  DEFAULT_FEATURE_FLAGS,
+  FEATURE_FLAGS_QUERY_KEY,
+  type FeatureFlags,
+} from "@/lib/feature-flags";
 import "@/lib/paraglide-strategy";
 import i18n, { getCatalogChunkUrl } from "@/lib/i18n";
 import { getLocale } from "@/paraglide/runtime.js";
@@ -75,6 +81,7 @@ type Context = {
   timezone?: string;
   analyticsCookies?: Record<string, string> | null;
   webApiKey?: string | null;
+  featureFlags?: FeatureFlags;
 };
 
 export const Route = createRootRouteWithContext<Context>()({
@@ -89,6 +96,7 @@ export const Route = createRootRouteWithContext<Context>()({
       cookies: context.cookies,
       session: context.session,
       webApiKey: context.webApiKey ?? null,
+      featureFlags: context.featureFlags ?? DEFAULT_FEATURE_FLAGS,
     };
   },
 
@@ -172,6 +180,28 @@ export const Route = createRootRouteWithContext<Context>()({
       }
     }
 
+    let featureFlags: FeatureFlags = DEFAULT_FEATURE_FLAGS;
+
+    if (import.meta.env.SSR) {
+      try {
+        const { evaluateFeatureFlags } = await import("@/lib/feature-flags.server");
+        featureFlags = await evaluateFeatureFlags({
+          userId: session?.user?.id,
+          email: session?.user?.email,
+          country,
+          locale,
+        });
+      } catch (error) {
+        console.error("Failed to evaluate SSR feature flags; using defaults.", error);
+        featureFlags = DEFAULT_FEATURE_FLAGS;
+      }
+
+      queryClient.setQueryData(FEATURE_FLAGS_QUERY_KEY, featureFlags);
+    } else {
+      featureFlags =
+        queryClient.getQueryData<FeatureFlags>(FEATURE_FLAGS_QUERY_KEY) ?? DEFAULT_FEATURE_FLAGS;
+    }
+
     return {
       country,
       locale,
@@ -180,6 +210,7 @@ export const Route = createRootRouteWithContext<Context>()({
       cookies,
       session,
       webApiKey,
+      featureFlags,
     };
   },
 
@@ -328,8 +359,9 @@ function RootComponent() {
 }
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
-  const { country, locale, timezone, analyticsCookies, webApiKey } =
+  const { country, locale, timezone, analyticsCookies, webApiKey, featureFlags } =
     Route.useLoaderData() as Context;
+  const resolvedFeatureFlags = featureFlags ?? DEFAULT_FEATURE_FLAGS;
   const { t } = useTranslation();
   const dir = isRTL(locale ?? "en-US") ? "rtl" : "ltr";
 
@@ -384,117 +416,127 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       <body className="antialiased">
         <GlobalBackground />
         <div className="md:container relative z-[1] mx-auto overflow-x-hidden">
-          <LocaleProvider initialLocale={locale} initialTimezone={timezone}>
-            <CountryProvider defaultCountry={country || "US"}>
-              <CompareProvider>
-                <SearchProvider>
-                  <Navbar />
-                  <div className="pt-6">
-                    <PreferencesProvider>
-                      <CookiesProvider
-                        initialSelection={analyticsCookies as unknown as CookiesSelection}
-                      >
-                        <ExtensionProvider>{children}</ExtensionProvider>
-                      </CookiesProvider>
-                    </PreferencesProvider>
-                  </div>
-                  <Toaster />
-                  <ProofOfWorkRecoveryNotice />
-                  <footer className="mt-12 border-t border-border/40">
-                    <div
-                      className="h-px w-full"
-                      style={{
-                        background:
-                          "linear-gradient(to right, transparent, hsl(199 100% 50% / 0.28), transparent)",
-                      }}
-                    />
-                    <div className="py-8 px-4 md:px-6">
-                      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 max-w-5xl mx-auto">
-                        <div className="space-y-2">
-                          <Link to="/{-$locale}" className="flex items-center gap-2">
-                            <img
-                              src="https://cdn.egdata.app/logo_simple_white_clean.png"
-                              alt={t("footer.logoAlt")}
-                              width={28}
-                              height={28}
-                            />
-                            <span className="text-base font-display font-bold tracking-tight text-foreground">
-                              {t("common.appName")}
-                            </span>
-                          </Link>
-                          <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
-                            {t("footer.disclaimer")}
-                          </p>
-                        </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-10 gap-y-3 text-sm">
+          <FeatureFlagsProvider initialFlags={resolvedFeatureFlags}>
+            <LocaleProvider initialLocale={locale} initialTimezone={timezone}>
+              <CountryProvider defaultCountry={country || "US"}>
+                <CompareProvider>
+                  <SearchProvider>
+                    <Navbar />
+                    <div className="pt-6">
+                      <PreferencesProvider>
+                        <CookiesProvider
+                          initialSelection={analyticsCookies as unknown as CookiesSelection}
+                        >
+                          <ExtensionProvider>{children}</ExtensionProvider>
+                        </CookiesProvider>
+                      </PreferencesProvider>
+                    </div>
+                    <Toaster />
+                    <ProofOfWorkRecoveryNotice />
+                    <footer className="mt-12 border-t border-border/40">
+                      <div
+                        className="h-px w-full"
+                        style={{
+                          background:
+                            "linear-gradient(to right, transparent, hsl(199 100% 50% / 0.28), transparent)",
+                        }}
+                      />
+                      <div className="py-8 px-4 md:px-6">
+                        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 max-w-5xl mx-auto">
                           <div className="space-y-2">
-                            <h4 className="text-xs uppercase tracking-wider text-muted-foreground/70 font-display">
-                              {t("footer.legal")}
-                            </h4>
-                            <Link
-                              to="/{-$locale}/privacy"
-                              className="block text-muted-foreground hover:text-primary transition-colors"
-                            >
-                              {t("footer.privacyPolicy")}
-                            </Link>
-                            <Link
-                              to="/{-$locale}/notifications"
-                              className="block text-muted-foreground hover:text-primary transition-colors"
-                            >
-                              {t("footer.notifications")}
-                            </Link>
-                          </div>
-                          <div className="space-y-2">
-                            <h4 className="text-xs uppercase tracking-wider text-muted-foreground/70 font-display">
-                              {t("footer.resources")}
-                            </h4>
-                            <a
-                              href="https://devs.egdata.app"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex w-fit items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-                            >
-                              <span>{t("footer.developerPortal")}</span>
-                              <span className="rounded-full border border-primary/30 bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
-                                {t("footer.newBadge")}
-                              </span>
-                            </a>
-                            <Link
-                              to="/{-$locale}/changelog"
-                              className="block text-muted-foreground hover:text-primary transition-colors"
-                            >
-                              {t("footer.changelog")}
-                            </Link>
-                          </div>
-                          <div className="space-y-2">
-                            <h4 className="text-xs uppercase tracking-wider text-muted-foreground/70 font-display">
-                              {t("footer.community")}
-                            </h4>
-                            <a
-                              href="https://flagpedia.net"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="block text-muted-foreground hover:text-primary transition-colors"
-                            >
-                              {t("footer.flagsByFlagpedia")}
-                            </a>
-                            <span className="flex items-center gap-1 text-muted-foreground">
-                              {t("footer.madeIn")}{" "}
+                            <Link to="/{-$locale}" className="flex items-center gap-2">
                               <img
-                                src="https://flagcdn.com/16x12/eu.webp"
-                                alt="EU Flag"
-                                className="inline"
+                                src="https://cdn.egdata.app/logo_simple_white_clean.png"
+                                alt={t("footer.logoAlt")}
+                                width={28}
+                                height={28}
                               />
-                            </span>
+                              <span className="text-base font-display font-bold tracking-tight text-foreground">
+                                {t("common.appName")}
+                              </span>
+                            </Link>
+                            <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
+                              {t("footer.disclaimer")}
+                            </p>
+                          </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-10 gap-y-3 text-sm">
+                            <div className="space-y-2">
+                              <h4 className="text-xs uppercase tracking-wider text-muted-foreground/70 font-display">
+                                {t("footer.legal")}
+                              </h4>
+                              <Link
+                                to="/{-$locale}/privacy"
+                                className="block text-muted-foreground hover:text-primary transition-colors"
+                              >
+                                {t("footer.privacyPolicy")}
+                              </Link>
+                              <Link
+                                to="/{-$locale}/notifications"
+                                className="block text-muted-foreground hover:text-primary transition-colors"
+                              >
+                                {t("footer.notifications")}
+                              </Link>
+                            </div>
+                            <div className="space-y-2">
+                              <h4 className="text-xs uppercase tracking-wider text-muted-foreground/70 font-display">
+                                {t("footer.resources")}
+                              </h4>
+                              <a
+                                href="https://devs.egdata.app"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex w-fit items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                              >
+                                <span>{t("footer.developerPortal")}</span>
+                                <span className="rounded-full border border-primary/30 bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                                  {t("footer.newBadge")}
+                                </span>
+                              </a>
+                              {resolvedFeatureFlags.blog && (
+                                <Link
+                                  to="/{-$locale}/blog"
+                                  className="block text-muted-foreground hover:text-primary transition-colors"
+                                >
+                                  {t("footer.blog")}
+                                </Link>
+                              )}
+                              <Link
+                                to="/{-$locale}/changelog"
+                                className="block text-muted-foreground hover:text-primary transition-colors"
+                              >
+                                {t("footer.changelog")}
+                              </Link>
+                            </div>
+                            <div className="space-y-2">
+                              <h4 className="text-xs uppercase tracking-wider text-muted-foreground/70 font-display">
+                                {t("footer.community")}
+                              </h4>
+                              <a
+                                href="https://flagpedia.net"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="block text-muted-foreground hover:text-primary transition-colors"
+                              >
+                                {t("footer.flagsByFlagpedia")}
+                              </a>
+                              <span className="flex items-center gap-1 text-muted-foreground">
+                                {t("footer.madeIn")}{" "}
+                                <img
+                                  src="https://flagcdn.com/16x12/eu.webp"
+                                  alt="EU Flag"
+                                  className="inline"
+                                />
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </footer>
-                </SearchProvider>
-              </CompareProvider>
-            </CountryProvider>
-          </LocaleProvider>
+                    </footer>
+                  </SearchProvider>
+                </CompareProvider>
+              </CountryProvider>
+            </LocaleProvider>
+          </FeatureFlagsProvider>
         </div>
 
         {import.meta.env.DEV ? (
