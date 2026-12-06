@@ -4,38 +4,61 @@ export interface BlogTocItem {
   level: 2 | 3;
 }
 
+export type BlogOfferCardSegment = {
+  type: "offer-card";
+  offerId: string;
+  namespace?: string;
+};
+
+export type BlogClaimButtonSegment = {
+  type: "claim-button";
+  offerId: string;
+  deadline?: string;
+};
+
+export type BlogPriceCalloutSegment = {
+  type: "price-callout";
+  offerId: string;
+  country?: string;
+  price?: string;
+  originalPrice?: string;
+  discountPercent?: string;
+  isHistoricalLow?: boolean;
+  endDate?: string;
+};
+
+export type BlogRankingBadgeSegment = {
+  type: "ranking-badge";
+  offerId: string;
+  collectionId: string;
+  position: number;
+  delta?: string;
+};
+
+export type BlogEmbedSegment =
+  | BlogOfferCardSegment
+  | BlogClaimButtonSegment
+  | BlogPriceCalloutSegment
+  | BlogRankingBadgeSegment;
+
 export type BlogContentSegment =
   | {
       type: "html";
       html: string;
     }
-  | {
-      type: "offer-card";
-      offerId: string;
-      namespace?: string;
-    }
-  | {
-      type: "claim-button";
-      offerId: string;
-      deadline?: string;
-    }
-  | {
-      type: "price-callout";
-      offerId: string;
-      country?: string;
-      price?: string;
-      originalPrice?: string;
-      discountPercent?: string;
-      isHistoricalLow?: boolean;
-      endDate?: string;
-    }
-  | {
-      type: "ranking-badge";
-      offerId: string;
-      collectionId: string;
-      position: number;
-      delta?: string;
-    };
+  | BlogEmbedSegment;
+
+export type BlogOfferBundleBlock = {
+  type: "offer-bundle";
+  offerId: string;
+  namespace?: string;
+  offerCard?: BlogOfferCardSegment;
+  claimButton?: BlogClaimButtonSegment;
+  priceCallout?: BlogPriceCalloutSegment;
+  rankingBadges: BlogRankingBadgeSegment[];
+};
+
+export type BlogRenderBlock = BlogContentSegment | BlogOfferBundleBlock;
 
 export interface ParsedBlogContent {
   segments: BlogContentSegment[];
@@ -247,6 +270,79 @@ export function parseBlogContent(content: string): ParsedBlogContent {
   }
 
   return { segments, toc };
+}
+
+/**
+ * Merges consecutive embed segments targeting the same `offerId` into a single
+ * unified `offer-bundle` block so back-to-back `<OfferCard />`, `<PriceCallout />`,
+ * `<RankingBadge />`, and `<ClaimButton />` tags render as one cohesive spotlight card
+ * without repeating the game title, artwork, or discount badge.
+ */
+export function groupBlogContentSegments(segments: BlogContentSegment[]): BlogRenderBlock[] {
+  const blocks: BlogRenderBlock[] = [];
+  let index = 0;
+
+  while (index < segments.length) {
+    const current = segments[index];
+    if (!current) {
+      index += 1;
+      continue;
+    }
+
+    if (current.type === "html") {
+      blocks.push(current);
+      index += 1;
+      continue;
+    }
+
+    const run: BlogEmbedSegment[] = [current];
+    let nextIndex = index + 1;
+
+    while (nextIndex < segments.length) {
+      const candidate = segments[nextIndex];
+      if (!candidate || candidate.type === "html" || candidate.offerId !== current.offerId) {
+        break;
+      }
+      run.push(candidate);
+      nextIndex += 1;
+    }
+
+    if (run.length === 1) {
+      blocks.push(current);
+    } else {
+      const bundle: BlogOfferBundleBlock = {
+        type: "offer-bundle",
+        offerId: current.offerId,
+        rankingBadges: [],
+      };
+
+      for (const item of run) {
+        switch (item.type) {
+          case "offer-card":
+            bundle.offerCard = item;
+            if (item.namespace) {
+              bundle.namespace = item.namespace;
+            }
+            break;
+          case "claim-button":
+            bundle.claimButton = item;
+            break;
+          case "price-callout":
+            bundle.priceCallout = item;
+            break;
+          case "ranking-badge":
+            bundle.rankingBadges.push(item);
+            break;
+        }
+      }
+
+      blocks.push(bundle);
+    }
+
+    index = nextIndex;
+  }
+
+  return blocks;
 }
 
 export function getBlogDisplayDate(article: {

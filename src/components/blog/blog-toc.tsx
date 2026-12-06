@@ -4,44 +4,59 @@ import type { BlogTocItem } from "@/lib/blog-content";
 import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+const ACTIVE_HEADING_OFFSET_PX = 120;
+
 export function BlogToc({ items }: { items: BlogTocItem[] }) {
   const { t } = useTranslation();
   const [activeId, setActiveId] = useState<string | null>(items[0]?.id ?? null);
 
   useEffect(() => {
-    if (items.length === 0 || typeof IntersectionObserver === "undefined") {
+    if (items.length === 0 || typeof window === "undefined") {
       return;
     }
 
-    const elements = items
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => el !== null);
+    let rafId: number | null = null;
 
-    if (elements.length === 0) {
-      return;
-    }
+    const updateActiveHeading = () => {
+      rafId = null;
+      const elements = items
+        .map((item) => document.getElementById(item.id))
+        .filter((el): el is HTMLElement => el !== null);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (elements.length === 0) {
+        return;
+      }
 
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
+      let currentId = elements[0]?.id ?? null;
+
+      for (const el of elements) {
+        if (el.getBoundingClientRect().top <= ACTIVE_HEADING_OFFSET_PX) {
+          currentId = el.id;
+        } else {
+          break;
         }
-      },
-      {
-        rootMargin: "-90px 0px -65% 0px",
-        threshold: 0,
-      },
-    );
+      }
 
-    for (const el of elements) {
-      observer.observe(el);
-    }
+      setActiveId((prev) => (prev === currentId ? prev : currentId));
+    };
 
-    return () => observer.disconnect();
+    const scheduleUpdate = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateActiveHeading);
+      }
+    };
+
+    updateActiveHeading();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, [items]);
 
   if (items.length < 2) {
@@ -51,7 +66,7 @@ export function BlogToc({ items }: { items: BlogTocItem[] }) {
   return (
     <nav
       aria-label={t("blog.article.onThisPage")}
-      className="rounded-xl border border-white/10 bg-card/70 p-4 backdrop-blur-sm"
+      className="rounded-xl border border-white/10 bg-card/75 p-4 backdrop-blur-sm"
     >
       <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         <ListIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />

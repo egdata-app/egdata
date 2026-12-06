@@ -2,15 +2,31 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRightIcon, Gamepad2Icon } from "lucide-react";
 import { Image } from "@/components/app/image";
 import { Link } from "@/components/app/localized-link";
+import { useCountry } from "@/hooks/use-country";
 import { useLocale } from "@/hooks/use-locale";
+import { calculatePrice } from "@/lib/calculate-price";
 import { getImage } from "@/lib/get-image";
 import { useTranslation } from "@/lib/i18n";
-import { offerOnlyQueryOptions } from "@/queries/offer";
+import { offerOnlyQueryOptions, offerPriceStatsQueryOptions } from "@/queries/offer";
 import type { BlogArticleGame } from "@/types/blog";
 
+function formatCompactPrice(amount: number, currency: string, locale?: string): string {
+  try {
+    return new Intl.NumberFormat(locale || "en-US", {
+      style: "currency",
+      currency: currency || "USD",
+    }).format(calculatePrice(amount, currency));
+  } catch {
+    return `${calculatePrice(amount, currency).toFixed(2)} ${currency}`;
+  }
+}
+
 function FeaturedGameRow({ game }: { game: BlogArticleGame }) {
+  const { t } = useTranslation();
   const { locale } = useLocale();
+  const { country } = useCountry();
   const { data: offer } = useQuery(offerOnlyQueryOptions(game.offerId, locale));
+  const { data: priceStats } = useQuery(offerPriceStatsQueryOptions(game.offerId, country));
 
   const coverUrl = offer
     ? getImage(offer.keyImages, [
@@ -21,6 +37,19 @@ function FeaturedGameRow({ game }: { game: BlogArticleGame }) {
         "OfferImageTall",
       ])?.url
     : undefined;
+
+  const currentPrice = priceStats?.current?.price;
+  const isFree = currentPrice?.discountPrice === 0;
+  const hasDiscount =
+    currentPrice &&
+    currentPrice.originalPrice > 0 &&
+    currentPrice.discountPrice < currentPrice.originalPrice;
+  const discountPct = hasDiscount
+    ? Math.round(
+        ((currentPrice.originalPrice - currentPrice.discountPrice) / currentPrice.originalPrice) *
+          100,
+      )
+    : 0;
 
   return (
     <li>
@@ -37,6 +66,7 @@ function FeaturedGameRow({ game }: { game: BlogArticleGame }) {
               width={160}
               height={110}
               quality="low"
+              style={{ height: "100%", aspectRatio: "auto" }}
               className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
             />
           ) : (
@@ -50,13 +80,34 @@ function FeaturedGameRow({ game }: { game: BlogArticleGame }) {
           <p className="truncate text-sm font-medium text-foreground transition-colors group-hover:text-primary">
             {offer?.title ?? game.title}
           </p>
-          {offer?.seller?.name ? (
-            <p className="truncate text-xs text-muted-foreground">{offer.seller.name}</p>
-          ) : (
-            <p className="truncate font-mono text-[0.65rem] text-muted-foreground/80">
-              {game.namespace}
-            </p>
-          )}
+          <div className="mt-0.5 flex items-center gap-1.5 tabular-nums">
+            {currentPrice ? (
+              <>
+                {hasDiscount && (
+                  <span className="rounded bg-primary/20 px-1 py-px text-[0.625rem] font-bold text-primary">
+                    -{discountPct}%
+                  </span>
+                )}
+                {isFree ? (
+                  <span className="text-xs font-semibold text-emerald-300">{t("common.free")}</span>
+                ) : (
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {formatCompactPrice(
+                      currentPrice.discountPrice,
+                      currentPrice.currencyCode,
+                      locale,
+                    )}
+                  </span>
+                )}
+              </>
+            ) : offer?.seller?.name ? (
+              <p className="truncate text-xs text-muted-foreground">{offer.seller.name}</p>
+            ) : (
+              <p className="truncate font-mono text-[0.65rem] text-muted-foreground/80">
+                {game.namespace}
+              </p>
+            )}
+          </div>
         </div>
 
         <ArrowUpRightIcon
@@ -78,7 +129,7 @@ export function BlogFeaturedGames({ games }: { games: BlogArticleGame[] }) {
   return (
     <section
       aria-labelledby="blog-featured-games-heading"
-      className="rounded-xl border border-white/10 bg-card/70 p-4 backdrop-blur-sm"
+      className="rounded-xl border border-white/10 bg-card/75 p-4 backdrop-blur-sm"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2

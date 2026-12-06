@@ -441,7 +441,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       </head>
       <body className="antialiased">
         <GlobalBackground />
-        <div className="md:container relative z-[1] mx-auto overflow-x-hidden">
+        <div className="md:container relative z-[1] mx-auto overflow-x-clip">
           <LocaleProvider initialLocale={locale} initialTimezone={timezone}>
             <CountryProvider defaultCountry={country || "US"}>
               <FeatureFlagsProvider initialFlags={resolvedFeatureFlags}>

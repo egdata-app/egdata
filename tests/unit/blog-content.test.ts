@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   getBlogDisplayDate,
+  groupBlogContentSegments,
   parseBlogContent,
   sanitizeBlogHtml,
 } from "../../src/lib/blog-content.ts";
@@ -167,4 +168,34 @@ test("isBlogArticleType validates all 7 schema article types", () => {
   assert.equal(isBlogArticleType("unknown"), false);
   assert.equal(isBlogArticleType(null), false);
   assert.equal(isBlogArticleType(123), false);
+});
+
+test("groupBlogContentSegments merges consecutive embeds for the same offerId into one bundle", () => {
+  const html = [
+    "<p>Intro</p>",
+    '<div data-type="offer-card" data-offer-id="overcooked" data-namespace="ns-oc"></div>',
+    '<div data-type="price-callout" data-offer-id="overcooked" data-country="US" data-price="$1.69" data-original-price="$16.99" data-discount-percent="90"></div>',
+    '<div data-type="ranking-badge" data-offer-id="overcooked" data-collection-id="top-sellers" data-position="41" data-delta="+23"></div>',
+    '<div data-type="offer-card" data-offer-id="other-game"></div>',
+    "<p>Between</p>",
+    '<div data-type="ranking-badge" data-offer-id="overcooked" data-collection-id="most-played" data-position="12"></div>',
+  ].join("\n");
+
+  const { segments } = parseBlogContent(html);
+  const blocks = groupBlogContentSegments(segments);
+
+  assert.equal(blocks.length, 5);
+  assert.equal(blocks[0]?.type, "html");
+  assert.equal(blocks[1]?.type, "offer-bundle");
+  if (blocks[1]?.type === "offer-bundle") {
+    assert.equal(blocks[1].offerId, "overcooked");
+    assert.equal(blocks[1].namespace, "ns-oc");
+    assert.ok(blocks[1].offerCard);
+    assert.equal(blocks[1].priceCallout?.price, "$1.69");
+    assert.equal(blocks[1].rankingBadges.length, 1);
+    assert.equal(blocks[1].rankingBadges[0]?.position, 41);
+  }
+  assert.equal(blocks[2]?.type, "offer-card");
+  assert.equal(blocks[3]?.type, "html");
+  assert.equal(blocks[4]?.type, "ranking-badge");
 });

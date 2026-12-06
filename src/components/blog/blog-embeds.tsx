@@ -2,8 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { DateTime } from "luxon";
 import {
   ArrowRightIcon,
+  ArrowUpRightIcon,
+  ClockIcon,
   ExternalLinkIcon,
+  Gamepad2Icon,
   GiftIcon,
+  LineChartIcon,
   SparklesIcon,
   TagIcon,
   TrendingDownIcon,
@@ -14,6 +18,7 @@ import { Image } from "@/components/app/image";
 import { Link } from "@/components/app/localized-link";
 import { useCountry } from "@/hooks/use-country";
 import { useLocale } from "@/hooks/use-locale";
+import type { BlogOfferBundleBlock, BlogRankingBadgeSegment } from "@/lib/blog-content";
 import { getBuyLink } from "@/lib/build-buy-link";
 import { calculatePrice } from "@/lib/calculate-price";
 import { getImage } from "@/lib/get-image";
@@ -28,6 +33,12 @@ const COLLECTION_LABEL_KEYS: Record<string, string> = {
   "top-wishlisted": "nav.topWishlisted",
   "top-new-releases": "nav.topNewReleases",
 };
+
+const SECONDARY_PILL_CLASS =
+  "inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+
+const PRIMARY_PILL_CLASS =
+  "inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
 
 function formatCurrency(amount: number, currency: string, locale?: string): string {
   try {
@@ -62,6 +73,383 @@ function formatCollectionFallbackName(collectionId: string): string {
     .join(" ");
 }
 
+function normalizeDiscountLabel(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const cleaned = trimmed.replace(/^[-+]/, "").replace(/%$/, "");
+  return `-${cleaned}%`;
+}
+
+function useOfferCover(keyImages: Parameters<typeof getImage>[0] | undefined): string | undefined {
+  if (!keyImages) return undefined;
+  return getImage(keyImages, [
+    "OfferImageWide",
+    "DieselStoreFrontWide",
+    "DieselGameBoxWide",
+    "Featured",
+    "Thumbnail",
+    "OfferImageTall",
+    "DieselGameBoxTall",
+  ])?.url;
+}
+
+function DeltaPill({ delta }: { delta?: string }) {
+  if (!delta) return null;
+  const numericDelta = Number.parseInt(delta, 10);
+  const isPositive = Number.isFinite(numericDelta) && numericDelta > 0;
+  const isNegative = Number.isFinite(numericDelta) && numericDelta < 0;
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold tabular-nums",
+        isPositive
+          ? "border border-emerald-400/25 bg-emerald-500/15 text-emerald-300"
+          : isNegative
+            ? "border border-rose-400/25 bg-rose-500/15 text-rose-300"
+            : "border border-white/10 bg-white/10 text-foreground/80",
+      )}
+    >
+      {isPositive && <TrendingUpIcon className="h-3 w-3" aria-hidden="true" />}
+      {isNegative && <TrendingDownIcon className="h-3 w-3" aria-hidden="true" />}
+      <span>{isPositive ? `+${numericDelta}` : delta}</span>
+    </span>
+  );
+}
+
+function CompactCoverThumb({ coverUrl, alt }: { coverUrl?: string; alt: string }) {
+  return (
+    <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-muted/40">
+      {coverUrl ? (
+        <Image
+          src={coverUrl}
+          alt={alt}
+          width={240}
+          height={135}
+          quality="low"
+          style={{ height: "100%", aspectRatio: "auto" }}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/15 via-card to-card text-muted-foreground/60">
+          <Gamepad2Icon className="h-4 w-4" aria-hidden="true" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RankingStripItem({ badge }: { badge: BlogRankingBadgeSegment }) {
+  const { t } = useTranslation();
+  const collectionLabelKey = COLLECTION_LABEL_KEYS[badge.collectionId];
+  const collectionName = collectionLabelKey
+    ? t(collectionLabelKey)
+    : formatCollectionFallbackName(badge.collectionId);
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center justify-center rounded-md border border-violet-400/35 bg-violet-500/20 px-2 py-0.5 font-display text-xs font-bold text-violet-200 tabular-nums">
+          #{badge.position}
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/90">
+          <TrophyIcon className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />
+          <span>{collectionName}</span>
+        </span>
+        <DeltaPill delta={badge.delta} />
+      </div>
+
+      <Link
+        to="/{-$locale}/collections/$id"
+        params={{ id: badge.collectionId }}
+        className="inline-flex items-center gap-1 text-xs font-medium text-violet-300 transition-colors hover:text-violet-200"
+      >
+        <span>{t("blog.embeds.viewRanking")}</span>
+        <ArrowUpRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+      </Link>
+    </div>
+  );
+}
+
+/**
+ * Unified spotlight card rendered when multiple consecutive embeds target the same `offerId`
+ * (e.g. `<OfferCard />` + `<PriceCallout />` + `<RankingBadge />` + `<ClaimButton />`).
+ */
+export function BlogOfferSpotlightBundle({
+  bundle,
+  fallbackGame,
+}: {
+  bundle: BlogOfferBundleBlock;
+  fallbackGame?: BlogArticleGame;
+}) {
+  const { t } = useTranslation();
+  const { locale, timezone } = useLocale();
+  const { country: activeCountry } = useCountry();
+
+  const { offerId, claimButton, priceCallout, rankingBadges } = bundle;
+  const userCountry = activeCountry || "US";
+
+  const { data: offer } = useQuery(offerOnlyQueryOptions(offerId, locale));
+  const { data: priceStats } = useQuery(offerPriceStatsQueryOptions(offerId, userCountry));
+
+  const title = offer?.title ?? fallbackGame?.title ?? offerId;
+  const coverUrl = useOfferCover(offer?.keyImages);
+  const namespace = offer?.namespace ?? bundle.namespace ?? fallbackGame?.namespace;
+
+  const livePrice = priceStats?.current?.price;
+  const liveIsFree = livePrice?.discountPrice === 0;
+  const liveHasDiscount = Boolean(
+    livePrice && livePrice.originalPrice > 0 && livePrice.discountPrice < livePrice.originalPrice,
+  );
+  const liveDiscountPct =
+    liveHasDiscount && livePrice
+      ? Math.round(
+          ((livePrice.originalPrice - livePrice.discountPrice) / livePrice.originalPrice) * 100,
+        )
+      : 0;
+
+  const primaryPriceLabel = livePrice
+    ? liveIsFree
+      ? t("common.free")
+      : formatCurrency(livePrice.discountPrice, livePrice.currencyCode, locale)
+    : (priceCallout?.price ?? null);
+
+  const primaryOriginalLabel =
+    liveHasDiscount && livePrice
+      ? formatCurrency(livePrice.originalPrice, livePrice.currencyCode, locale)
+      : !livePrice
+        ? (priceCallout?.originalPrice ?? null)
+        : null;
+
+  const primaryDiscountLabel = liveHasDiscount
+    ? `-${liveDiscountPct}%`
+    : !livePrice
+      ? normalizeDiscountLabel(priceCallout?.discountPercent)
+      : null;
+
+  const snapshotCountry = priceCallout?.country?.toUpperCase();
+  const showSnapshotReference = Boolean(
+    livePrice &&
+    priceCallout?.price &&
+    snapshotCountry &&
+    snapshotCountry !== userCountry.toUpperCase() &&
+    priceCallout.price !== primaryPriceLabel,
+  );
+
+  const purchaseHref =
+    claimButton && namespace
+      ? getBuyLink({
+          offers: [{ id: offerId, namespace }],
+          locale: locale || "en-US",
+        })
+      : null;
+
+  const formattedDeadline = formatDeadline(
+    claimButton?.deadline ?? priceCallout?.endDate,
+    locale,
+    timezone,
+  );
+  const leadRank = rankingBadges[0];
+  const hasFooterStrip = rankingBadges.length > 0 || Boolean(formattedDeadline);
+
+  const accentBorderClass = claimButton
+    ? "border-emerald-400/25 hover:border-emerald-400/45"
+    : priceCallout?.isHistoricalLow
+      ? "border-amber-400/25 hover:border-amber-400/45"
+      : "border-white/10 hover:border-primary/45";
+
+  return (
+    <div className="not-prose my-7">
+      <div
+        className={cn(
+          "group relative overflow-hidden rounded-2xl border bg-card/90 shadow-lg shadow-black/25 transition-[border-color,box-shadow] duration-200 hover:shadow-xl hover:shadow-black/35",
+          accentBorderClass,
+        )}
+      >
+        <div className="flex flex-col sm:flex-row">
+          {/* Edge-to-edge Cover Artwork */}
+          <Link
+            to="/{-$locale}/offers/$id"
+            params={{ id: offerId }}
+            aria-label={title}
+            className="relative aspect-video w-full shrink-0 overflow-hidden bg-muted/40 sm:aspect-auto sm:w-56 sm:self-stretch md:w-64"
+          >
+            {coverUrl ? (
+              <Image
+                src={coverUrl}
+                alt={title}
+                width={560}
+                height={315}
+                quality="medium"
+                style={{ height: "100%", aspectRatio: "auto" }}
+                className="h-full w-full object-cover transition-transform duration-300 ease-out will-change-transform group-hover:scale-[1.04]"
+              />
+            ) : (
+              <div className="flex h-full min-h-[150px] w-full items-center justify-center bg-gradient-to-br from-primary/15 via-card to-card text-muted-foreground/60">
+                <Gamepad2Icon className="h-7 w-7" aria-hidden="true" />
+              </div>
+            )}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card/85 via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:via-transparent sm:to-card/90" />
+
+            {leadRank && (
+              <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full border border-violet-400/40 bg-background/80 px-2.5 py-0.5 font-display text-xs font-bold text-violet-200 shadow-sm backdrop-blur-md tabular-nums">
+                <TrophyIcon className="h-3 w-3 text-violet-300" aria-hidden="true" />#
+                {leadRank.position}
+              </span>
+            )}
+          </Link>
+
+          {/* Main Details */}
+          <div className="flex flex-1 flex-col justify-between gap-4 p-4 sm:p-5">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider">
+                <span className={claimButton ? "text-emerald-300" : "text-primary"}>
+                  {claimButton ? t("blog.embeds.claimOffer") : t("blog.embeds.catalogOffer")}
+                </span>
+                {offer?.seller?.name && (
+                  <>
+                    <span className="text-muted-foreground/50" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="truncate font-medium normal-case tracking-normal text-muted-foreground">
+                      {offer.seller.name}
+                    </span>
+                  </>
+                )}
+                {priceCallout?.isHistoricalLow && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/15 px-2 py-0.5 text-[0.65rem] font-semibold normal-case tracking-normal text-amber-300">
+                    <SparklesIcon className="h-3 w-3" aria-hidden="true" />
+                    {t("blog.embeds.historicalLow")}
+                  </span>
+                )}
+              </div>
+
+              <Link
+                to="/{-$locale}/offers/$id"
+                params={{ id: offerId }}
+                className="block focus-visible:outline-none"
+              >
+                <h4 className="font-display text-lg font-bold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl">
+                  {title}
+                </h4>
+              </Link>
+            </div>
+
+            {/* Unified Price + Actions */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-baseline gap-2 tabular-nums">
+                {primaryDiscountLabel && (
+                  <span className="rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
+                    {primaryDiscountLabel}
+                  </span>
+                )}
+                {primaryOriginalLabel && (
+                  <span className="text-xs text-muted-foreground line-through">
+                    {primaryOriginalLabel}
+                  </span>
+                )}
+                {primaryPriceLabel ? (
+                  liveIsFree ? (
+                    <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
+                      {primaryPriceLabel}
+                    </span>
+                  ) : (
+                    <span className="font-display text-lg font-bold text-foreground">
+                      {primaryPriceLabel}
+                    </span>
+                  )
+                ) : (
+                  <span className="text-xs text-muted-foreground">
+                    {t("blog.embeds.viewOfferDetails")}
+                  </span>
+                )}
+                {showSnapshotReference && (
+                  <span className="rounded-md border border-white/10 bg-background/60 px-1.5 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
+                    {snapshotCountry} {priceCallout?.price}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {priceCallout && (
+                  <Link
+                    to="/{-$locale}/offers/$id/price"
+                    params={{ id: offerId }}
+                    className={SECONDARY_PILL_CLASS}
+                  >
+                    <LineChartIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                    <span>{t("blog.embeds.priceHistory")}</span>
+                  </Link>
+                )}
+
+                {purchaseHref ? (
+                  <>
+                    <Link
+                      to="/{-$locale}/offers/$id"
+                      params={{ id: offerId }}
+                      className={SECONDARY_PILL_CLASS}
+                    >
+                      <span>{t("blog.embeds.offerPage")}</span>
+                    </Link>
+                    <a
+                      href={purchaseHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition-colors hover:bg-emerald-300"
+                    >
+                      <span>{t("blog.embeds.claimOnEpic")}</span>
+                      <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </>
+                ) : (
+                  <Link
+                    to="/{-$locale}/offers/$id"
+                    params={{ id: offerId }}
+                    className={PRIMARY_PILL_CLASS}
+                  >
+                    <span>{t("blog.embeds.viewOnEgdata")}</span>
+                    <ArrowRightIcon
+                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Integrated Footer Metrics Strip */}
+        {hasFooterStrip && (
+          <div className="space-y-2 border-t border-white/[0.07] bg-background/45 px-4 py-2.5 sm:px-5">
+            {rankingBadges.map((badge, idx) => (
+              <RankingStripItem key={`${badge.collectionId}-${idx}`} badge={badge} />
+            ))}
+
+            {formattedDeadline && (
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <ClockIcon
+                  className={cn(
+                    "h-3.5 w-3.5 shrink-0",
+                    claimButton ? "text-emerald-300" : "text-primary",
+                  )}
+                  aria-hidden="true"
+                />
+                <span>
+                  {claimButton
+                    ? t("blog.embeds.claimUntil", { date: formattedDeadline })
+                    : t("blog.embeds.dealEnds", { date: formattedDeadline })}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function BlogOfferCardEmbed({
   offerId,
   fallbackGame,
@@ -78,16 +466,7 @@ export function BlogOfferCardEmbed({
   const { data: priceStats } = useQuery(offerPriceStatsQueryOptions(offerId, country));
 
   const title = offer?.title ?? fallbackGame?.title ?? offerId;
-  const coverUrl = offer
-    ? getImage(offer.keyImages, [
-        "OfferImageWide",
-        "DieselStoreFrontWide",
-        "DieselGameBoxWide",
-        "Featured",
-        "OfferImageTall",
-        "DieselGameBoxTall",
-      ])?.url
-    : undefined;
+  const coverUrl = useOfferCover(offer?.keyImages);
 
   const currentPrice = priceStats?.current?.price;
   const isFree = currentPrice?.discountPrice === 0;
@@ -107,9 +486,9 @@ export function BlogOfferCardEmbed({
       <Link
         to="/{-$locale}/offers/$id"
         params={{ id: offerId }}
-        className="group flex flex-col overflow-hidden rounded-xl border border-white/10 bg-card/85 transition-[border-color,box-shadow,background-color] duration-200 hover:border-primary/50 hover:bg-card hover:shadow-lg hover:shadow-black/30 sm:flex-row"
+        className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-card/90 shadow-md shadow-black/20 transition-[border-color,box-shadow,background-color] duration-200 hover:border-primary/50 hover:bg-card hover:shadow-xl hover:shadow-black/30 sm:flex-row"
       >
-        <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-muted/40 sm:w-56">
+        <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-muted/40 sm:aspect-auto sm:w-56 sm:self-stretch">
           {coverUrl ? (
             <Image
               src={coverUrl}
@@ -117,34 +496,43 @@ export function BlogOfferCardEmbed({
               width={480}
               height={270}
               quality="medium"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              style={{ height: "100%", aspectRatio: "auto" }}
+              className="h-full w-full object-cover transition-transform duration-300 ease-out will-change-transform group-hover:scale-[1.04]"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/15 via-card to-card text-xs font-medium text-muted-foreground">
-              {t("common.appName")}
+            <div className="flex h-full min-h-[132px] w-full items-center justify-center bg-gradient-to-br from-primary/15 via-card to-card text-muted-foreground/60">
+              <Gamepad2Icon className="h-6 w-6" aria-hidden="true" />
             </div>
           )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:via-transparent sm:to-card/90" />
         </div>
 
-        <div className="flex flex-1 flex-col justify-between gap-3 p-4 sm:p-5">
+        <div className="flex flex-1 flex-col justify-between gap-3.5 p-4 sm:p-5">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider text-primary">
+            <div className="flex flex-wrap items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider text-primary">
               <span>{t("blog.embeds.catalogOffer")}</span>
+              {offer?.seller?.name && (
+                <>
+                  <span className="text-muted-foreground/50" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="truncate font-medium normal-case tracking-normal text-muted-foreground">
+                    {offer.seller.name}
+                  </span>
+                </>
+              )}
             </div>
-            <h4 className="font-display text-lg font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+            <h4 className="font-display text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
               {title}
             </h4>
-            {offer?.seller?.name && (
-              <p className="text-xs text-muted-foreground">{offer.seller.name}</p>
-            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 tabular-nums">
+            <div className="flex items-baseline gap-2 tabular-nums">
               {currentPrice ? (
                 <>
                   {hasDiscount && (
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+                    <span className="rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
                       -{discountPct}%
                     </span>
                   )}
@@ -158,11 +546,11 @@ export function BlogOfferCardEmbed({
                     </span>
                   )}
                   {isFree ? (
-                    <span className="rounded-full border border-emerald-400/25 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+                    <span className="rounded-full border border-emerald-400/25 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
                       {t("common.free")}
                     </span>
                   ) : (
-                    <span className="text-sm font-semibold text-foreground">
+                    <span className="font-display text-lg font-bold text-foreground">
                       {formatCurrency(
                         currentPrice.discountPrice,
                         currentPrice.currencyCode,
@@ -178,8 +566,8 @@ export function BlogOfferCardEmbed({
               )}
             </div>
 
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-              {t("blog.embeds.viewOnEgdata")}
+            <span className={PRIMARY_PILL_CLASS}>
+              <span>{t("blog.embeds.viewOnEgdata")}</span>
               <ArrowRightIcon
                 className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                 aria-hidden="true"
@@ -206,6 +594,7 @@ export function BlogClaimButtonEmbed({
   const { data: offer } = useQuery(offerOnlyQueryOptions(offerId, locale));
 
   const title = offer?.title ?? fallbackGame?.title ?? t("blog.embeds.claimOffer");
+  const coverUrl = useOfferCover(offer?.keyImages);
   const namespace = offer?.namespace ?? fallbackGame?.namespace;
   const formattedDeadline = formatDeadline(deadline, locale, timezone);
   const purchaseHref = namespace
@@ -216,13 +605,21 @@ export function BlogClaimButtonEmbed({
     : null;
 
   return (
-    <div className="not-prose my-6 flex flex-col justify-between gap-4 rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-4 sm:flex-row sm:items-center sm:p-5">
-      <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
-          <GiftIcon className="h-5 w-5" aria-hidden="true" />
-        </div>
-        <div className="space-y-0.5">
-          <p className="font-display text-sm font-semibold text-foreground sm:text-base">{title}</p>
+    <div className="not-prose my-6 flex flex-col justify-between gap-4 rounded-2xl border border-emerald-400/25 bg-gradient-to-r from-emerald-500/12 via-card/90 to-card/90 p-4 shadow-md shadow-black/20 sm:flex-row sm:items-center sm:p-5">
+      <div className="flex items-center gap-3.5">
+        {coverUrl ? (
+          <CompactCoverThumb coverUrl={coverUrl} alt={title} />
+        ) : (
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
+            <GiftIcon className="h-5 w-5" aria-hidden="true" />
+          </div>
+        )}
+        <div className="min-w-0 space-y-0.5">
+          <span className="inline-flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-wider text-emerald-300">
+            <GiftIcon className="h-3 w-3" aria-hidden="true" />
+            {t("blog.embeds.claimOffer")}
+          </span>
+          <p className="truncate font-display text-base font-bold text-foreground">{title}</p>
           <p className="text-xs text-emerald-200/80">
             {formattedDeadline
               ? t("blog.embeds.claimUntil", { date: formattedDeadline })
@@ -232,25 +629,20 @@ export function BlogClaimButtonEmbed({
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        {purchaseHref ? (
+        <Link to="/{-$locale}/offers/$id" params={{ id: offerId }} className={SECONDARY_PILL_CLASS}>
+          <span>{t("blog.embeds.offerPage")}</span>
+        </Link>
+        {purchaseHref && (
           <a
             href={purchaseHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 transition-colors hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-1.5 text-xs font-bold text-slate-950 transition-colors hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
           >
             <span>{t("blog.embeds.claimOnEpic")}</span>
             <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
-        ) : null}
-        <Link
-          to="/{-$locale}/offers/$id"
-          params={{ id: offerId }}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-background/60 px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
-        >
-          <span>{t("blog.embeds.offerPage")}</span>
-          <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
+        )}
       </div>
     </div>
   );
@@ -278,87 +670,110 @@ export function BlogPriceCalloutEmbed({
   const { t } = useTranslation();
   const { locale, timezone } = useLocale();
   const { country: activeCountry } = useCountry();
-  const resolvedCountry = country || activeCountry || "US";
+  const userCountry = activeCountry || "US";
 
   const { data: offer } = useQuery(offerOnlyQueryOptions(offerId, locale));
-  const { data: priceStats } = useQuery(offerPriceStatsQueryOptions(offerId, resolvedCountry));
+  const { data: priceStats } = useQuery(offerPriceStatsQueryOptions(offerId, userCountry));
 
   const title = offer?.title ?? fallbackGame?.title ?? offerId;
+  const coverUrl = useOfferCover(offer?.keyImages);
   const formattedEndDate = formatDeadline(endDate, locale, timezone);
 
   const livePrice = priceStats?.current?.price;
-  const resolvedPrice =
-    price ||
-    (livePrice
-      ? livePrice.discountPrice === 0
-        ? t("common.free")
-        : formatCurrency(livePrice.discountPrice, livePrice.currencyCode, locale)
-      : null);
+  const liveLabel = livePrice
+    ? livePrice.discountPrice === 0
+      ? t("common.free")
+      : formatCurrency(livePrice.discountPrice, livePrice.currencyCode, locale)
+    : null;
 
+  const resolvedPrice = price || liveLabel;
   const resolvedOriginal =
     originalPrice ||
     (livePrice && livePrice.originalPrice > livePrice.discountPrice
       ? formatCurrency(livePrice.originalPrice, livePrice.currencyCode, locale)
       : null);
 
-  const resolvedDiscount =
+  const normalizedDiscount = normalizeDiscountLabel(
     discountPercent ||
-    (livePrice && livePrice.originalPrice > 0 && livePrice.discountPrice < livePrice.originalPrice
-      ? `${Math.round(
-          ((livePrice.originalPrice - livePrice.discountPrice) / livePrice.originalPrice) * 100,
-        )}%`
-      : null);
+      (livePrice && livePrice.originalPrice > 0 && livePrice.discountPrice < livePrice.originalPrice
+        ? String(
+            Math.round(
+              ((livePrice.originalPrice - livePrice.discountPrice) / livePrice.originalPrice) * 100,
+            ),
+          )
+        : null),
+  );
 
-  const normalizedDiscount = resolvedDiscount
-    ? resolvedDiscount.startsWith("-")
-      ? resolvedDiscount
-      : `-${resolvedDiscount.replace(/%$/, "")}%`
-    : null;
+  const showLiveLocalPrice = Boolean(
+    price &&
+    liveLabel &&
+    country &&
+    country.toUpperCase() !== userCountry.toUpperCase() &&
+    liveLabel !== price,
+  );
 
   return (
-    <div className="not-prose my-6 rounded-xl border border-primary/25 bg-gradient-to-r from-primary/10 via-card/90 to-card/90 p-4 sm:p-5">
+    <div className="not-prose my-6 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/10 via-card/90 to-card/90 p-4 shadow-md shadow-black/20 sm:p-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold uppercase tracking-wider text-primary">
-              <TagIcon className="h-3 w-3" aria-hidden="true" />
-              {t("blog.embeds.priceAlert")}
-            </span>
-            {isHistoricalLow && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/15 px-2 py-0.5 text-[0.65rem] font-semibold text-amber-300">
-                <SparklesIcon className="h-3 w-3" aria-hidden="true" />
-                {t("blog.embeds.historicalLow")}
+        <div className="flex items-center gap-3.5 min-w-0">
+          <CompactCoverThumb coverUrl={coverUrl} alt={title} />
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-wider text-primary">
+                <TagIcon className="h-3 w-3" aria-hidden="true" />
+                {t("blog.embeds.priceAlert")}
               </span>
-            )}
-            {country && (
-              <span className="rounded border border-white/10 bg-background/60 px-1.5 py-0.5 text-[0.65rem] font-medium uppercase text-muted-foreground">
-                {country}
-              </span>
+              {country && (
+                <span className="rounded border border-white/10 bg-background/70 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase text-muted-foreground">
+                  {country}
+                </span>
+              )}
+              {isHistoricalLow && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/15 px-2 py-0.5 text-[0.65rem] font-semibold text-amber-300">
+                  <SparklesIcon className="h-3 w-3" aria-hidden="true" />
+                  {t("blog.embeds.historicalLow")}
+                </span>
+              )}
+            </div>
+
+            <Link
+              to="/{-$locale}/offers/$id"
+              params={{ id: offerId }}
+              className="block truncate font-display text-base font-bold text-foreground transition-colors hover:text-primary"
+            >
+              {title}
+            </Link>
+
+            {formattedEndDate && (
+              <p className="text-xs text-muted-foreground">
+                {t("blog.embeds.dealEnds", { date: formattedEndDate })}
+              </p>
             )}
           </div>
-
-          <p className="font-display text-base font-semibold text-foreground">{title}</p>
-
-          {formattedEndDate && (
-            <p className="text-xs text-muted-foreground">
-              {t("blog.embeds.dealEnds", { date: formattedEndDate })}
-            </p>
-          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-baseline gap-2 tabular-nums">
-            {normalizedDiscount && (
-              <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
-                {normalizedDiscount}
-              </span>
-            )}
-            {resolvedOriginal && (
-              <span className="text-sm text-muted-foreground line-through">{resolvedOriginal}</span>
-            )}
-            {resolvedPrice && (
-              <span className="font-display text-xl font-bold text-foreground">
-                {resolvedPrice}
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-col items-start sm:items-end tabular-nums">
+            <div className="flex items-baseline gap-2">
+              {normalizedDiscount && (
+                <span className="rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
+                  {normalizedDiscount}
+                </span>
+              )}
+              {resolvedOriginal && (
+                <span className="text-xs text-muted-foreground line-through">
+                  {resolvedOriginal}
+                </span>
+              )}
+              {resolvedPrice && (
+                <span className="font-display text-xl font-bold text-foreground">
+                  {resolvedPrice}
+                </span>
+              )}
+            </div>
+            {showLiveLocalPrice && (
+              <span className="mt-0.5 text-[0.7rem] text-muted-foreground">
+                {userCountry}: {liveLabel}
               </span>
             )}
           </div>
@@ -366,10 +781,10 @@ export function BlogPriceCalloutEmbed({
           <Link
             to="/{-$locale}/offers/$id/price"
             params={{ id: offerId }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/15 px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            className={SECONDARY_PILL_CLASS}
           >
+            <LineChartIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             <span>{t("blog.embeds.priceHistory")}</span>
-            <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -395,46 +810,36 @@ export function BlogRankingBadgeEmbed({
   const { data: offer } = useQuery(offerOnlyQueryOptions(offerId, locale));
 
   const title = offer?.title ?? fallbackGame?.title ?? offerId;
+  const coverUrl = useOfferCover(offer?.keyImages);
   const collectionLabelKey = COLLECTION_LABEL_KEYS[collectionId];
   const collectionName = collectionLabelKey
     ? t(collectionLabelKey)
     : formatCollectionFallbackName(collectionId);
 
-  const numericDelta = delta ? Number.parseInt(delta, 10) : Number.NaN;
-  const isPositiveDelta = Number.isFinite(numericDelta) && numericDelta > 0;
-  const isNegativeDelta = Number.isFinite(numericDelta) && numericDelta < 0;
-
   return (
-    <div className="not-prose my-6 flex flex-col justify-between gap-4 rounded-xl border border-violet-400/25 bg-violet-500/10 p-4 sm:flex-row sm:items-center sm:p-5">
-      <div className="flex items-center gap-3.5">
-        <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-violet-400/35 bg-violet-500/20 font-display text-lg font-bold text-violet-200 tabular-nums">
+    <div className="not-prose my-6 flex flex-col justify-between gap-4 rounded-2xl border border-violet-400/25 bg-gradient-to-r from-violet-500/12 via-card/90 to-card/90 p-4 shadow-md shadow-black/20 sm:flex-row sm:items-center sm:p-5">
+      <div className="flex items-center gap-3.5 min-w-0">
+        <div className="flex h-12 min-w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-violet-400/35 bg-violet-500/20 px-2 font-display text-lg font-bold text-violet-200 tabular-nums">
           #{position}
         </div>
 
-        <div className="space-y-0.5">
+        <CompactCoverThumb coverUrl={coverUrl} alt={title} />
+
+        <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold uppercase tracking-wider text-violet-300">
+            <span className="inline-flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-wider text-violet-300">
               <TrophyIcon className="h-3 w-3" aria-hidden="true" />
               {collectionName}
             </span>
-            {delta && (
-              <span
-                className={cn(
-                  "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold tabular-nums",
-                  isPositiveDelta
-                    ? "bg-emerald-500/20 text-emerald-300"
-                    : isNegativeDelta
-                      ? "bg-rose-500/20 text-rose-300"
-                      : "bg-white/10 text-foreground/80",
-                )}
-              >
-                {isPositiveDelta && <TrendingUpIcon className="h-3 w-3" aria-hidden="true" />}
-                {isNegativeDelta && <TrendingDownIcon className="h-3 w-3" aria-hidden="true" />}
-                {isPositiveDelta ? `+${numericDelta}` : delta}
-              </span>
-            )}
+            <DeltaPill delta={delta} />
           </div>
-          <p className="font-display text-base font-semibold text-foreground">{title}</p>
+          <Link
+            to="/{-$locale}/offers/$id"
+            params={{ id: offerId }}
+            className="block truncate font-display text-base font-bold text-foreground transition-colors hover:text-primary"
+          >
+            {title}
+          </Link>
         </div>
       </div>
 
@@ -442,17 +847,14 @@ export function BlogRankingBadgeEmbed({
         <Link
           to="/{-$locale}/collections/$id"
           params={{ id: collectionId }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-violet-400/30 bg-background/60 px-3 py-1.5 text-xs font-semibold text-violet-200 transition-colors hover:border-violet-400/60 hover:text-white"
+          className={SECONDARY_PILL_CLASS}
         >
           <span>{t("blog.embeds.viewRanking")}</span>
+          <ArrowUpRightIcon className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />
         </Link>
-        <Link
-          to="/{-$locale}/offers/$id"
-          params={{ id: offerId }}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline px-2 py-1.5"
-        >
+        <Link to="/{-$locale}/offers/$id" params={{ id: offerId }} className={SECONDARY_PILL_CLASS}>
           <span>{t("blog.embeds.offerPage")}</span>
-          <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowRightIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
         </Link>
       </div>
     </div>
