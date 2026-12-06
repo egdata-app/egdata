@@ -40,7 +40,6 @@ export const Route = createFileRoute("/{-$locale}/builds/$id")({
     ]);
     return { id, dehydratedState: dehydrate(context.queryClient) };
   },
-  // @ts-expect-error - loader return type
   beforeLoad: async (ctx) => {
     const subPath = ctx.location.pathname.toString().split(`/${ctx.params.id}/`)[1] as
       | string

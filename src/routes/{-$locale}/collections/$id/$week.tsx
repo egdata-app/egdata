@@ -8,7 +8,6 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 export const Route = createFileRoute("/{-$locale}/collections/$id/$week")({
   component: RouteComponent,
 
-  // @ts-expect-error - loader return type
   beforeLoad: async ({ params, context }) => {
     const { id, week } = params;
     const { queryClient, country } = context;
