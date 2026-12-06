@@ -6,6 +6,7 @@ import { OpenFeature, type Client } from "@openfeature/server-sdk";
 import {
   buildFlagshipContext,
   DEFAULT_FEATURE_FLAGS,
+  extractEpicAccountIdFromEmail,
   FEATURE_FLAG_KEYS,
   parseBooleanEnv,
   parseFeatureFlagOverrides,
@@ -21,7 +22,151 @@ const DEFAULT_TIMEOUT_MS = 3_000;
 const INIT_RETRY_BACKOFF_MS = 60_000;
 const PROVIDER_DOMAIN = "egdata-flagship";
 
+const BOT_USER_AGENT_PATTERN =
+  /bot|crawl|spider|slurp|semrush|ahrefs|mj12bot|bytespider|gptbot|claudebot|facebookexternalhit|discordbot|whatsapp|telegrambot|bingpreview|googleother|yandex|duckduckbot/i;
+const MOBILE_USER_AGENT_PATTERN = /mobile|android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i;
+
 type EnvRecord = Record<string, string | undefined>;
+type HeadersLike = Headers | Record<string, string | string[] | undefined>;
+
+export interface RequestFeatureFlagContextOptions {
+  headers?: HeadersLike;
+  url?: URL | string | null;
+  session?: {
+    user?: {
+      id?: string | null;
+      email?: string | null;
+      name?: string | null;
+      createdAt?: string | Date | null;
+    } | null;
+  } | null;
+  profile?: {
+    epicAccountId?: string | null;
+    displayName?: string | null;
+    donations?: unknown[] | null;
+    discord?: boolean | null;
+  } | null;
+  country?: string | null;
+  locale?: string | null;
+  timezone?: string | null;
+  env?: EnvRecord;
+}
+
+function getHeaderValue(headers: HeadersLike | undefined, name: string): string | undefined {
+  if (!headers) return undefined;
+  if (typeof (headers as Headers).get === "function") {
+    return (headers as Headers).get(name)?.trim() || undefined;
+  }
+  const lower = name.toLowerCase();
+  for (const [k, v] of Object.entries(headers as Record<string, string | string[] | undefined>)) {
+    if (k.toLowerCase() === lower) {
+      const value = Array.isArray(v) ? v[0] : v;
+      return typeof value === "string" ? value.trim() || undefined : undefined;
+    }
+  }
+  return undefined;
+}
+
+function resolveHostname(
+  url: URL | string | null | undefined,
+  headers?: HeadersLike,
+): string | undefined {
+  if (url instanceof URL) {
+    return url.hostname.toLowerCase() || undefined;
+  }
+  if (typeof url === "string" && url.trim()) {
+    try {
+      return new URL(url).hostname.toLowerCase() || undefined;
+    } catch {
+      // fall through to host header
+    }
+  }
+  const hostHeader = getHeaderValue(headers, "x-forwarded-host") || getHeaderValue(headers, "host");
+  if (!hostHeader) return undefined;
+  return hostHeader.split(",")[0]?.trim().replace(/:\d+$/, "").toLowerCase() || undefined;
+}
+
+function resolveEnvironment(host: string | undefined, env: EnvRecord): string {
+  const explicit =
+    env.APP_ENV?.trim() || env.CLOUDFLARE_FLAGSHIP_ENV?.trim() || env.COOLIFY_ENV?.trim();
+  if (explicit) {
+    return explicit.toLowerCase();
+  }
+
+  if (host) {
+    if (host === "localhost" || host === "127.0.0.1" || host.endsWith(".local")) {
+      return "development";
+    }
+    if (
+      host.startsWith("staging.") ||
+      host.startsWith("preview.") ||
+      host.startsWith("dev.") ||
+      host.includes(".staging.")
+    ) {
+      return "staging";
+    }
+  }
+
+  return env.NODE_ENV?.trim().toLowerCase() || "production";
+}
+
+function resolveDeviceType(headers?: HeadersLike): "mobile" | "desktop" | undefined {
+  const chMobile = getHeaderValue(headers, "sec-ch-ua-mobile");
+  if (chMobile === "?1") return "mobile";
+  if (chMobile === "?0") return "desktop";
+
+  const userAgent = getHeaderValue(headers, "user-agent");
+  if (!userAgent) return undefined;
+  return MOBILE_USER_AGENT_PATTERN.test(userAgent) ? "mobile" : "desktop";
+}
+
+function resolveIsBot(headers?: HeadersLike): boolean | undefined {
+  const userAgent = getHeaderValue(headers, "user-agent");
+  if (!userAgent) return undefined;
+  return BOT_USER_AGENT_PATTERN.test(userAgent);
+}
+
+/**
+ * Builds a normalized `FeatureFlagContextInput` from an incoming SSR or API request,
+ * ensuring identical evaluation context across SSR and `/api/feature-flags`.
+ */
+export function buildRequestFeatureFlagContext({
+  headers,
+  url,
+  session,
+  profile,
+  country,
+  locale,
+  timezone,
+  env = typeof process !== "undefined" ? process.env : {},
+}: RequestFeatureFlagContextOptions): FeatureFlagContextInput {
+  const user = session?.user ?? null;
+  const email = user?.email ?? null;
+  const epicAccountId = profile?.epicAccountId || extractEpicAccountIdFromEmail(email) || null;
+  const host = resolveHostname(url, headers);
+  const cfCountryRaw = getHeaderValue(headers, "cf-ipcountry");
+  const cfCountry =
+    cfCountryRaw && cfCountryRaw.toUpperCase() !== "XX" ? cfCountryRaw.toUpperCase() : undefined;
+
+  return {
+    userId: epicAccountId ?? user?.id ?? null,
+    epicAccountId,
+    authUserId: user?.id ?? null,
+    email,
+    username: profile?.displayName ?? user?.name ?? null,
+    userCreatedAt: user?.createdAt ?? null,
+    isSupporter: profile ? (profile.donations?.length ?? 0) > 0 : undefined,
+    hasDiscord: typeof profile?.discord === "boolean" ? profile.discord : undefined,
+    country: country ?? null,
+    cfCountry,
+    locale: locale ?? null,
+    timezone: timezone ?? null,
+    environment: resolveEnvironment(host, env),
+    host,
+    deviceType: resolveDeviceType(headers),
+    isBot: resolveIsBot(headers),
+  };
+}
 
 function parsePositiveInt(raw: string | undefined, fallback: number): number {
   if (!raw) return fallback;
@@ -168,7 +313,16 @@ export async function evaluateFeatureFlags(
       const defaultValue = DEFAULT_FEATURE_FLAGS[name];
 
       try {
-        resolved[name] = await client.getBooleanValue(key, defaultValue, evaluationContext);
+        const details = await client.getBooleanDetails(key, defaultValue, evaluationContext);
+        if (details.errorCode) {
+          console.warn("[feature-flags] Flag evaluation returned an error; using default", {
+            flag: key,
+            errorCode: details.errorCode,
+            errorMessage: details.errorMessage,
+            reason: details.reason,
+          });
+        }
+        resolved[name] = details.value;
       } catch (error) {
         console.warn("[feature-flags] Failed to evaluate flag; using default", {
           flag: key,

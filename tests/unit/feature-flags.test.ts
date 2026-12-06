@@ -3,10 +3,13 @@ import test from "node:test";
 import {
   buildFlagshipContext,
   DEFAULT_FEATURE_FLAGS,
+  extractEpicAccountIdFromEmail,
+  normalizeFeatureFlags,
   parseBooleanEnv,
   parseFeatureFlagOverrides,
 } from "../../src/lib/feature-flags.ts";
 import {
+  buildRequestFeatureFlagContext,
   createFlagshipProviderOptions,
   evaluateFeatureFlags,
   resetFlagshipForTests,
@@ -34,12 +37,28 @@ test("parseFeatureFlagOverrides parses known flags and ignores unknown or malfor
   assert.deepEqual(parseFeatureFlagOverrides(undefined), {});
 });
 
+test("extractEpicAccountIdFromEmail extracts account ID only for Epic synthetic emails", () => {
+  assert.equal(
+    extractEpicAccountIdFromEmail("ac7b3a70e3ce4652b49c38e648001d9e@accounts.epicgames.com"),
+    "ac7b3a70e3ce4652b49c38e648001d9e",
+  );
+  assert.equal(extractEpicAccountIdFromEmail("user@example.com"), undefined);
+  assert.equal(extractEpicAccountIdFromEmail(""), undefined);
+  assert.equal(extractEpicAccountIdFromEmail(null), undefined);
+});
+
+test("normalizeFeatureFlags coerces partial or malformed API payloads safely", () => {
+  assert.deepEqual(normalizeFeatureFlags({ blog: true, extra: "ignored" }), { blog: true });
+  assert.deepEqual(normalizeFeatureFlags({ blog: "true" }), { blog: false });
+  assert.deepEqual(normalizeFeatureFlags(null), DEFAULT_FEATURE_FLAGS);
+});
+
 test("buildFlagshipContext produces stable OpenFeature context for signed-in and anonymous visitors", () => {
   assert.deepEqual(
     buildFlagshipContext({
       userId: "user-42",
       email: "user@example.com",
-      country: "ES",
+      country: "es",
       locale: "es-ES",
     }),
     {
@@ -49,6 +68,45 @@ test("buildFlagshipContext produces stable OpenFeature context for signed-in and
       email: "user@example.com",
       country: "ES",
       locale: "es-ES",
+      language: "es",
+    },
+  );
+
+  assert.deepEqual(
+    buildFlagshipContext({
+      authUserId: "ba-internal-id",
+      email: "ac7b3a70e3ce4652b49c38e648001d9e@accounts.epicgames.com",
+      username: "Nacho",
+      userCreatedAt: new Date("2025-01-15T12:00:00.000Z"),
+      isSupporter: true,
+      hasDiscord: true,
+      country: "ES",
+      cfCountry: "es",
+      locale: "es-ES",
+      environment: "production",
+      host: "egdata.app",
+      deviceType: "desktop",
+      isBot: false,
+    }),
+    {
+      targetingKey: "ac7b3a70e3ce4652b49c38e648001d9e",
+      authenticated: true,
+      userId: "ac7b3a70e3ce4652b49c38e648001d9e",
+      epicAccountId: "ac7b3a70e3ce4652b49c38e648001d9e",
+      authUserId: "ba-internal-id",
+      email: "ac7b3a70e3ce4652b49c38e648001d9e@accounts.epicgames.com",
+      username: "Nacho",
+      userCreatedAt: "2025-01-15T12:00:00.000Z",
+      isSupporter: true,
+      hasDiscord: true,
+      country: "ES",
+      cfCountry: "ES",
+      locale: "es-ES",
+      language: "es",
+      environment: "production",
+      host: "egdata.app",
+      deviceType: "desktop",
+      isBot: false,
     },
   );
 
@@ -57,6 +115,83 @@ test("buildFlagshipContext produces stable OpenFeature context for signed-in and
     authenticated: false,
     country: "US",
     locale: "en-US",
+    language: "en",
+  });
+});
+
+test("buildRequestFeatureFlagContext derives Epic user, geo, device, bot, and environment attributes", () => {
+  const headers = new Headers({
+    "cf-ipcountry": "es",
+    "sec-ch-ua-mobile": "?1",
+    "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile",
+  });
+
+  const input = buildRequestFeatureFlagContext({
+    headers,
+    url: new URL("https://egdata.app/es-ES/sales"),
+    session: {
+      user: {
+        id: "ba-user-1",
+        email: "ac7b3a70e3ce4652b49c38e648001d9e@accounts.epicgames.com",
+        name: "Nacho",
+        createdAt: new Date("2025-02-01T00:00:00.000Z"),
+      },
+    },
+    profile: {
+      epicAccountId: "ac7b3a70e3ce4652b49c38e648001d9e",
+      displayName: "NachoEpic",
+      donations: [{ itemId: "item-1", namespace: "ns-1" }],
+      discord: true,
+    },
+    country: "US",
+    locale: "es-ES",
+    timezone: "Europe/Madrid",
+    env: { NODE_ENV: "production" },
+  });
+
+  assert.deepEqual(buildFlagshipContext(input), {
+    targetingKey: "ac7b3a70e3ce4652b49c38e648001d9e",
+    authenticated: true,
+    userId: "ac7b3a70e3ce4652b49c38e648001d9e",
+    epicAccountId: "ac7b3a70e3ce4652b49c38e648001d9e",
+    authUserId: "ba-user-1",
+    email: "ac7b3a70e3ce4652b49c38e648001d9e@accounts.epicgames.com",
+    username: "NachoEpic",
+    userCreatedAt: "2025-02-01T00:00:00.000Z",
+    isSupporter: true,
+    hasDiscord: true,
+    country: "US",
+    cfCountry: "ES",
+    locale: "es-ES",
+    language: "es",
+    timezone: "Europe/Madrid",
+    environment: "production",
+    host: "egdata.app",
+    deviceType: "mobile",
+    isBot: false,
+  });
+
+  const devBotInput = buildRequestFeatureFlagContext({
+    headers: {
+      "cf-ipcountry": "XX",
+      "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    },
+    url: "http://localhost:3000/",
+    country: "US",
+    locale: "en-US",
+    env: { NODE_ENV: "production" },
+  });
+
+  assert.deepEqual(buildFlagshipContext(devBotInput), {
+    targetingKey: "anonymous",
+    authenticated: false,
+    country: "US",
+    locale: "en-US",
+    language: "en",
+    environment: "development",
+    host: "localhost",
+    deviceType: "desktop",
+    isBot: true,
   });
 });
 

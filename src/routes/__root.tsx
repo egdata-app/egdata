@@ -11,11 +11,12 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import getCountryCode from "@/lib/get-country-code";
 import { parseCookieString } from "@/lib/parse-cookies";
 import { SearchProvider } from "@/providers/global-search";
-import { getUserInformation } from "@/queries/profiles";
+import { getUserInformation, type Profile } from "@/queries/profiles";
 import { PreferencesProvider } from "@/providers/preferences";
 import { CompareProvider } from "@/providers/compare";
 import { LocaleProvider } from "@/providers/locale";
 import { FeatureFlagsProvider } from "@/providers/feature-flags";
+import { useFeatureFlag } from "@/hooks/use-feature-flags";
 import {
   DEFAULT_FEATURE_FLAGS,
   FEATURE_FLAGS_QUERY_KEY,
@@ -107,11 +108,13 @@ export const Route = createRootRouteWithContext<Context>()({
     let cookies: Record<string, string>;
     let session: SessionData;
     let webApiKey: string | null = null;
+    let requestHeaders: Headers | Record<string, string | string[] | undefined> | undefined;
 
     if (import.meta.env.SSR) {
       const { getCookies, getRequestHeaders, getRequestUrl } = await import("@/lib/start-server");
       const reqUrl = getRequestUrl();
       const headers = getRequestHeaders();
+      requestHeaders = headers;
 
       url = new URL(reqUrl);
       cookies = getCookies();
@@ -165,6 +168,7 @@ export const Route = createRootRouteWithContext<Context>()({
       : null;
 
     // warm user cache if we know the email
+    let userProfile: Profile | null = null;
     if (session?.user?.email) {
       const id = session.user.email.split("@")[0];
       const userProfileQuery = {
@@ -174,6 +178,7 @@ export const Route = createRootRouteWithContext<Context>()({
 
       if (import.meta.env.SSR) {
         await queryClient.prefetchQuery(userProfileQuery);
+        userProfile = queryClient.getQueryData<Profile | null>(userProfileQuery.queryKey) ?? null;
       } else {
         void queryClient.prefetchQuery(userProfileQuery);
       }
@@ -183,13 +188,19 @@ export const Route = createRootRouteWithContext<Context>()({
 
     if (import.meta.env.SSR) {
       try {
-        const { evaluateFeatureFlags } = await import("@/lib/feature-flags.server");
-        featureFlags = await evaluateFeatureFlags({
-          userId: session?.user?.id,
-          email: session?.user?.email,
-          country,
-          locale,
-        });
+        const { buildRequestFeatureFlagContext, evaluateFeatureFlags } =
+          await import("@/lib/feature-flags.server");
+        featureFlags = await evaluateFeatureFlags(
+          buildRequestFeatureFlagContext({
+            headers: requestHeaders,
+            url,
+            session,
+            profile: userProfile,
+            country,
+            locale,
+            timezone,
+          }),
+        );
       } catch (error) {
         console.error("Failed to evaluate SSR feature flags; using defaults.", error);
         featureFlags = DEFAULT_FEATURE_FLAGS;
@@ -346,6 +357,22 @@ function NotFoundPage() {
   );
 }
 
+function FooterBlogLink() {
+  const { t } = useTranslation();
+  const blogEnabled = useFeatureFlag("blog");
+
+  if (!blogEnabled) return null;
+
+  return (
+    <Link
+      to="/{-$locale}/blog"
+      className="block text-muted-foreground hover:text-primary transition-colors"
+    >
+      {t("footer.blog")}
+    </Link>
+  );
+}
+
 function RootComponent() {
   return (
     <RootDocument>
@@ -415,9 +442,9 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       <body className="antialiased">
         <GlobalBackground />
         <div className="md:container relative z-[1] mx-auto overflow-x-hidden">
-          <FeatureFlagsProvider initialFlags={resolvedFeatureFlags}>
-            <LocaleProvider initialLocale={locale} initialTimezone={timezone}>
-              <CountryProvider defaultCountry={country || "US"}>
+          <LocaleProvider initialLocale={locale} initialTimezone={timezone}>
+            <CountryProvider defaultCountry={country || "US"}>
+              <FeatureFlagsProvider initialFlags={resolvedFeatureFlags}>
                 <CompareProvider>
                   <SearchProvider>
                     <Navbar />
@@ -491,14 +518,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
                                   {t("footer.newBadge")}
                                 </span>
                               </a>
-                              {resolvedFeatureFlags.blog && (
-                                <Link
-                                  to="/{-$locale}/blog"
-                                  className="block text-muted-foreground hover:text-primary transition-colors"
-                                >
-                                  {t("footer.blog")}
-                                </Link>
-                              )}
+                              <FooterBlogLink />
                               <Link
                                 to="/{-$locale}/changelog"
                                 className="block text-muted-foreground hover:text-primary transition-colors"
@@ -533,9 +553,9 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
                     </footer>
                   </SearchProvider>
                 </CompareProvider>
-              </CountryProvider>
-            </LocaleProvider>
-          </FeatureFlagsProvider>
+              </FeatureFlagsProvider>
+            </CountryProvider>
+          </LocaleProvider>
         </div>
 
         {import.meta.env.DEV ? (
