@@ -1,12 +1,20 @@
 import i18n from "@/lib/i18n";
-import { canonicalUrl, createCanonicalLink, createSeoMeta } from "@/lib/seo";
+import { createCanonicalLink, createSeoMeta } from "@/lib/seo";
 import { getBlogDisplayDate } from "@/lib/blog-content";
-import type { BlogArticle, BlogArticleType } from "@/types/blog";
+import { buildBlogArticleJsonLd, buildBlogIndexJsonLd, serializeJsonLd } from "@/lib/blog-json-ld";
+import type { BlogArticle, BlogArticleSummary, BlogArticleType } from "@/types/blog";
 
-export function generateBlogIndexMeta(filters?: { articleType?: BlogArticleType; tag?: string }) {
+export { buildBlogArticleJsonLd, buildBlogIndexJsonLd, serializeJsonLd };
+
+export function generateBlogIndexMeta(filters?: {
+  articleType?: BlogArticleType;
+  tag?: string;
+  articles?: BlogArticleSummary[];
+  locale?: string;
+}) {
   const categoryLabel = filters?.articleType
     ? i18n.t(`blog.categories.${filters.articleType}`)
-    : null;
+    : undefined;
 
   const title = categoryLabel
     ? i18n.t("blog.meta.categoryTitle", { category: categoryLabel })
@@ -18,6 +26,17 @@ export function generateBlogIndexMeta(filters?: { articleType?: BlogArticleType;
     ? i18n.t("blog.meta.categoryDescription", { category: categoryLabel })
     : i18n.t("blog.meta.description");
 
+  const jsonLd = buildBlogIndexJsonLd(filters?.articles ?? [], {
+    title,
+    description,
+    blogLabel: i18n.t("blog.heading"),
+    locale: filters?.locale ?? i18n.language,
+    articleType: filters?.articleType,
+    categoryLabel,
+    tag: filters?.tag,
+    categoryLabelResolver: (type) => i18n.t(`blog.categories.${type}`),
+  });
+
   return {
     meta: createSeoMeta({
       title,
@@ -26,10 +45,19 @@ export function generateBlogIndexMeta(filters?: { articleType?: BlogArticleType;
       type: "website",
     }),
     links: [createCanonicalLink("/blog")],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: serializeJsonLd(jsonLd),
+      },
+    ],
   };
 }
 
-export function generateBlogArticleMeta(article: BlogArticle, options?: { isPreview?: boolean }) {
+export function generateBlogArticleMeta(
+  article: BlogArticle,
+  options?: { isPreview?: boolean; locale?: string },
+) {
   const path = `/blog/${encodeURIComponent(article.slug)}`;
   const isUnlisted = Boolean(options?.isPreview || article.status !== "published");
   const publishedTime = getBlogDisplayDate(article);
@@ -65,43 +93,24 @@ export function generateBlogArticleMeta(article: BlogArticle, options?: { isPrev
     articleMeta.push({ name: "robots", content: "noindex, nofollow" });
   }
 
+  const scripts = isUnlisted
+    ? []
+    : [
+        {
+          type: "application/ld+json",
+          children: serializeJsonLd(
+            buildBlogArticleJsonLd(article, {
+              categoryLabel,
+              blogLabel: i18n.t("blog.heading"),
+              locale: options?.locale ?? i18n.language,
+            }),
+          ),
+        },
+      ];
+
   return {
     meta: articleMeta,
     links: isUnlisted ? [] : [createCanonicalLink(path)],
-  };
-}
-
-export function buildBlogArticleJsonLd(article: BlogArticle) {
-  const path = `/blog/${encodeURIComponent(article.slug)}`;
-  const publishedTime = getBlogDisplayDate(article);
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    description: article.summary,
-    ...(article.coverImage ? { image: [article.coverImage] } : {}),
-    ...(publishedTime ? { datePublished: publishedTime } : {}),
-    ...(article.updatedAt ? { dateModified: article.updatedAt } : {}),
-    url: canonicalUrl(path),
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": canonicalUrl(path),
-    },
-    author: {
-      "@type": "Organization",
-      name: "EGDATA",
-      url: "https://egdata.app",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "EGDATA",
-      url: "https://egdata.app",
-      logo: {
-        "@type": "ImageObject",
-        url: "https://cdn.egdata.app/logo_simple_white_clean.png",
-      },
-    },
-    ...(article.tags.length > 0 ? { keywords: article.tags.join(", ") } : {}),
+    scripts,
   };
 }

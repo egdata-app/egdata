@@ -23,7 +23,7 @@ import { BlogToc } from "@/components/blog/blog-toc";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale } from "@/hooks/use-locale";
 import { getBlogDisplayDate, parseBlogContent } from "@/lib/blog-content";
-import { buildBlogArticleJsonLd, generateBlogArticleMeta } from "@/lib/generate-blog-meta";
+import { generateBlogArticleMeta } from "@/lib/generate-blog-meta";
 import i18n, { useTranslation } from "@/lib/i18n";
 import {
   blogArticleQueryOptions,
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
   }),
 
   loader: async ({ params, context, deps }) => {
-    const { queryClient } = context;
+    const { queryClient, locale } = context;
     const { slug } = params;
     const preview = deps.preview;
     const query = blogArticleQueryOptions(slug, preview);
@@ -76,6 +76,7 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
     return {
       slug,
       preview,
+      locale,
       isPreview: Boolean(preview || (lookup?.kind === "ok" && lookup.preview)),
       article: lookup?.kind === "ok" ? lookup.article : null,
       lookupKind: lookup?.kind ?? null,
@@ -117,6 +118,7 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
 
     return generateBlogArticleMeta(loaderData.article, {
       isPreview: loaderData.isPreview,
+      locale: loaderData.locale,
     });
   },
 
@@ -234,19 +236,10 @@ function BlogArticleView({ article, isPreview }: { article: BlogArticle; isPrevi
   const updatedLabel = formatBlogDate(article.updatedAt, locale, timezone);
   const showUpdated = Boolean(updatedLabel && publishedLabel && updatedLabel !== publishedLabel);
 
-  const jsonLd = useMemo(() => {
-    if (isPreview || article.status !== "published") {
-      return null;
-    }
-    return JSON.stringify(buildBlogArticleJsonLd(article)).replace(/</g, "\\u003c");
-  }, [article, isPreview]);
-
   const hasSidebar = toc.length >= 2 || article.games.length > 0;
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-8 px-4 py-6 sm:px-6 lg:py-8">
-      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />}
-
       {isPreview && <BlogPreviewBanner status={article.status} version={article.version} />}
 
       {/* Top Breadcrumb + Share */}

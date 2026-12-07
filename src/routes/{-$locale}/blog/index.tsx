@@ -73,35 +73,30 @@ export const Route = createFileRoute("/{-$locale}/blog/")({
   }),
 
   loader: async ({ context, deps }) => {
-    const { queryClient } = context;
+    const { queryClient, locale } = context;
     const limit = pageSizeForFilters(deps);
+    const listQuery = blogArticlesInfiniteQueryOptions({
+      articleType: deps.articleType,
+      tag: deps.tag,
+      offerId: deps.offerId,
+      limit,
+    });
 
     if (import.meta.env.SSR) {
-      await queryClient
-        .prefetchInfiniteQuery(
-          blogArticlesInfiniteQueryOptions({
-            articleType: deps.articleType,
-            tag: deps.tag,
-            offerId: deps.offerId,
-            limit,
-          }),
-        )
-        .catch(() => undefined);
+      await queryClient.prefetchInfiniteQuery(listQuery).catch(() => undefined);
     } else {
-      void queryClient.prefetchInfiniteQuery(
-        blogArticlesInfiniteQueryOptions({
-          articleType: deps.articleType,
-          tag: deps.tag,
-          offerId: deps.offerId,
-          limit,
-        }),
-      );
+      void queryClient.prefetchInfiniteQuery(listQuery);
     }
+
+    const cached = queryClient.getQueryData(listQuery.queryKey);
+    const initialArticles = cached?.pages[0]?.data ?? [];
 
     return {
       articleType: deps.articleType,
       tag: deps.tag,
       offerId: deps.offerId,
+      articles: initialArticles,
+      locale,
     };
   },
 
@@ -109,6 +104,8 @@ export const Route = createFileRoute("/{-$locale}/blog/")({
     generateBlogIndexMeta({
       articleType: loaderData?.articleType,
       tag: loaderData?.tag,
+      articles: loaderData?.articles,
+      locale: loaderData?.locale,
     }),
 
   component: BlogIndexPage,
