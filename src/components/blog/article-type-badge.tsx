@@ -1,16 +1,16 @@
 import type { ComponentType } from "react";
-import {
-  BarChart3Icon,
-  CpuIcon,
-  GiftIcon,
-  LayersIcon,
-  NewspaperIcon,
-  TagIcon,
-  TrophyIcon,
-} from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { BlogArticleType } from "@/types/blog";
+import {
+  BackendSpotlightGlyph,
+  DealsGlyph,
+  FreeGamesGlyph,
+  MonthlyStatsGlyph,
+  NewsGlyph,
+  RankingsGlyph,
+  RoundupGlyph,
+} from "./blog-icons";
 
 export interface ArticleTypeMeta {
   icon: ComponentType<{ className?: string }>;
@@ -22,49 +22,49 @@ export interface ArticleTypeMeta {
 
 export const BLOG_ARTICLE_TYPE_META: Record<BlogArticleType, ArticleTypeMeta> = {
   "free-games": {
-    icon: GiftIcon,
+    icon: FreeGamesGlyph,
     badgeClass: "border-emerald-400/25 bg-emerald-500/15 text-emerald-300",
     activePillClass: "border-emerald-400/45 bg-emerald-500/20 text-emerald-200",
     accentGradient: "from-emerald-500/20 via-emerald-500/5 to-transparent",
     labelKey: "blog.categories.free-games",
   },
   deals: {
-    icon: TagIcon,
+    icon: DealsGlyph,
     badgeClass: "border-sky-400/25 bg-sky-500/15 text-sky-300",
     activePillClass: "border-sky-400/45 bg-sky-500/20 text-sky-200",
     accentGradient: "from-sky-500/20 via-sky-500/5 to-transparent",
     labelKey: "blog.categories.deals",
   },
   news: {
-    icon: NewspaperIcon,
+    icon: NewsGlyph,
     badgeClass: "border-amber-400/25 bg-amber-500/15 text-amber-300",
     activePillClass: "border-amber-400/45 bg-amber-500/20 text-amber-200",
     accentGradient: "from-amber-500/20 via-amber-500/5 to-transparent",
     labelKey: "blog.categories.news",
   },
   rankings: {
-    icon: TrophyIcon,
+    icon: RankingsGlyph,
     badgeClass: "border-violet-400/25 bg-violet-500/15 text-violet-300",
     activePillClass: "border-violet-400/45 bg-violet-500/20 text-violet-200",
     accentGradient: "from-violet-500/20 via-violet-500/5 to-transparent",
     labelKey: "blog.categories.rankings",
   },
   "backend-spotlight": {
-    icon: CpuIcon,
+    icon: BackendSpotlightGlyph,
     badgeClass: "border-cyan-400/25 bg-cyan-500/15 text-cyan-300",
     activePillClass: "border-cyan-400/45 bg-cyan-500/20 text-cyan-200",
     accentGradient: "from-cyan-500/20 via-cyan-500/5 to-transparent",
     labelKey: "blog.categories.backend-spotlight",
   },
   roundup: {
-    icon: LayersIcon,
+    icon: RoundupGlyph,
     badgeClass: "border-rose-400/25 bg-rose-500/15 text-rose-300",
     activePillClass: "border-rose-400/45 bg-rose-500/20 text-rose-200",
     accentGradient: "from-rose-500/20 via-rose-500/5 to-transparent",
     labelKey: "blog.categories.roundup",
   },
   "monthly-stats": {
-    icon: BarChart3Icon,
+    icon: MonthlyStatsGlyph,
     badgeClass: "border-indigo-400/25 bg-indigo-500/15 text-indigo-300",
     activePillClass: "border-indigo-400/45 bg-indigo-500/20 text-indigo-200",
     accentGradient: "from-indigo-500/20 via-indigo-500/5 to-transparent",
@@ -95,7 +95,7 @@ export function ArticleTypeBadge({
       )}
     >
       <Icon
-        className={size === "sm" ? "h-3 w-3 shrink-0" : "h-3.5 w-3.5 shrink-0"}
+        className={size === "sm" ? "h-3.5 w-3.5 shrink-0" : "h-4 w-4 shrink-0"}
         aria-hidden="true"
       />
       <span>{t(meta.labelKey)}</span>

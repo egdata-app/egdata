@@ -1,21 +1,15 @@
+import {
+  ArrowRight02Icon,
+  ArrowUpRight01Icon,
+  ChartLineData02Icon,
+  Clock01Icon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
 import { DateTime } from "luxon";
-import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  ClockIcon,
-  ExternalLinkIcon,
-  Gamepad2Icon,
-  GiftIcon,
-  LineChartIcon,
-  SparklesIcon,
-  TagIcon,
-  TrendingDownIcon,
-  TrendingUpIcon,
-  TrophyIcon,
-} from "lucide-react";
 import { Image } from "@/components/app/image";
 import { Link } from "@/components/app/localized-link";
+import { EpicTrophyIcon } from "@/components/icons/epic-trophy";
 import { useCountry } from "@/hooks/use-country";
 import { useLocale } from "@/hooks/use-locale";
 import type { BlogOfferBundleBlock, BlogRankingBadgeSegment } from "@/lib/blog-content";
@@ -26,6 +20,13 @@ import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { offerOnlyQueryOptions, offerPriceStatsQueryOptions } from "@/queries/offer";
 import type { BlogArticleGame } from "@/types/blog";
+import {
+  CatalogOfferGlyph,
+  DealsGlyph,
+  FreeGamesGlyph,
+  HistoricalLowGlyph,
+  RankDeltaGlyph,
+} from "./blog-icons";
 
 const COLLECTION_LABEL_KEYS: Record<string, string> = {
   "top-sellers": "nav.topSellers",
@@ -103,7 +104,7 @@ function DeltaPill({ delta }: { delta?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold tabular-nums",
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold tabular-nums",
         isPositive
           ? "border border-emerald-400/25 bg-emerald-500/15 text-emerald-300"
           : isNegative
@@ -111,8 +112,8 @@ function DeltaPill({ delta }: { delta?: string }) {
             : "border border-white/10 bg-white/10 text-foreground/80",
       )}
     >
-      {isPositive && <TrendingUpIcon className="h-3 w-3" aria-hidden="true" />}
-      {isNegative && <TrendingDownIcon className="h-3 w-3" aria-hidden="true" />}
+      {isPositive && <RankDeltaGlyph direction="up" className="h-2.5 w-2.5" />}
+      {isNegative && <RankDeltaGlyph direction="down" className="h-2.5 w-2.5" />}
       <span>{isPositive ? `+${numericDelta}` : delta}</span>
     </span>
   );
@@ -133,7 +134,7 @@ function CompactCoverThumb({ coverUrl, alt }: { coverUrl?: string; alt: string }
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/15 via-card to-card text-muted-foreground/60">
-          <Gamepad2Icon className="h-4 w-4" aria-hidden="true" />
+          <CatalogOfferGlyph className="h-5 w-5" />
         </div>
       )}
     </div>
@@ -154,7 +155,7 @@ function RankingStripItem({ badge }: { badge: BlogRankingBadgeSegment }) {
           #{badge.position}
         </span>
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/90">
-          <TrophyIcon className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />
+          <EpicTrophyIcon className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />
           <span>{collectionName}</span>
         </span>
         <DeltaPill delta={badge.delta} />
@@ -166,7 +167,7 @@ function RankingStripItem({ badge }: { badge: BlogRankingBadgeSegment }) {
         className="inline-flex items-center gap-1 text-xs font-medium text-violet-300 transition-colors hover:text-violet-200"
       >
         <span>{t("blog.embeds.viewRanking")}</span>
-        <ArrowUpRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+        <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={1.9} aria-hidden="true" />
       </Link>
     </div>
   );
@@ -287,14 +288,14 @@ export function BlogOfferSpotlightBundle({
               />
             ) : (
               <div className="flex h-full min-h-[150px] w-full items-center justify-center bg-gradient-to-br from-primary/15 via-card to-card text-muted-foreground/60">
-                <Gamepad2Icon className="h-7 w-7" aria-hidden="true" />
+                <CatalogOfferGlyph className="h-7 w-7" />
               </div>
             )}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card/85 via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:via-transparent sm:to-card/90" />
 
             {leadRank && (
-              <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full border border-violet-400/40 bg-background/80 px-2.5 py-0.5 font-display text-xs font-bold text-violet-200 shadow-sm backdrop-blur-md tabular-nums">
-                <TrophyIcon className="h-3 w-3 text-violet-300" aria-hidden="true" />#
+              <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-violet-400/40 bg-background/80 px-2.5 py-0.5 font-display text-xs font-bold text-violet-200 shadow-sm backdrop-blur-md tabular-nums">
+                <EpicTrophyIcon className="h-3 w-3 text-violet-300" aria-hidden="true" />#
                 {leadRank.position}
               </span>
             )}
@@ -319,7 +320,7 @@ export function BlogOfferSpotlightBundle({
                 )}
                 {priceCallout?.isHistoricalLow && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/15 px-2 py-0.5 text-[0.65rem] font-semibold normal-case tracking-normal text-amber-300">
-                    <SparklesIcon className="h-3 w-3" aria-hidden="true" />
+                    <HistoricalLowGlyph className="h-3.5 w-3.5" />
                     {t("blog.embeds.historicalLow")}
                   </span>
                 )}
@@ -378,7 +379,13 @@ export function BlogOfferSpotlightBundle({
                     params={{ id: offerId }}
                     className={SECONDARY_PILL_CLASS}
                   >
-                    <LineChartIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                    <HugeiconsIcon
+                      icon={ChartLineData02Icon}
+                      size={14}
+                      strokeWidth={1.9}
+                      className="text-primary"
+                      aria-hidden="true"
+                    />
                     <span>{t("blog.embeds.priceHistory")}</span>
                   </Link>
                 )}
@@ -399,7 +406,12 @@ export function BlogOfferSpotlightBundle({
                       className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition-colors hover:bg-emerald-300"
                     >
                       <span>{t("blog.embeds.claimOnEpic")}</span>
-                      <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <HugeiconsIcon
+                        icon={ArrowUpRight01Icon}
+                        size={14}
+                        strokeWidth={2.2}
+                        aria-hidden="true"
+                      />
                     </a>
                   </>
                 ) : (
@@ -409,8 +421,11 @@ export function BlogOfferSpotlightBundle({
                     className={PRIMARY_PILL_CLASS}
                   >
                     <span>{t("blog.embeds.viewOnEgdata")}</span>
-                    <ArrowRightIcon
-                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                    <HugeiconsIcon
+                      icon={ArrowRight02Icon}
+                      size={14}
+                      strokeWidth={2}
+                      className="transition-transform duration-200 group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
                   </Link>
@@ -429,11 +444,11 @@ export function BlogOfferSpotlightBundle({
 
             {formattedDeadline && (
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <ClockIcon
-                  className={cn(
-                    "h-3.5 w-3.5 shrink-0",
-                    claimButton ? "text-emerald-300" : "text-primary",
-                  )}
+                <HugeiconsIcon
+                  icon={Clock01Icon}
+                  size={14}
+                  strokeWidth={1.8}
+                  className={cn("shrink-0", claimButton ? "text-emerald-300" : "text-primary")}
                   aria-hidden="true"
                 />
                 <span>
@@ -501,7 +516,7 @@ export function BlogOfferCardEmbed({
             />
           ) : (
             <div className="flex h-full min-h-[132px] w-full items-center justify-center bg-gradient-to-br from-primary/15 via-card to-card text-muted-foreground/60">
-              <Gamepad2Icon className="h-6 w-6" aria-hidden="true" />
+              <CatalogOfferGlyph className="h-6 w-6" />
             </div>
           )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:via-transparent sm:to-card/90" />
@@ -568,8 +583,11 @@ export function BlogOfferCardEmbed({
 
             <span className={PRIMARY_PILL_CLASS}>
               <span>{t("blog.embeds.viewOnEgdata")}</span>
-              <ArrowRightIcon
-                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+              <HugeiconsIcon
+                icon={ArrowRight02Icon}
+                size={14}
+                strokeWidth={2}
+                className="transition-transform duration-200 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </span>
@@ -611,12 +629,12 @@ export function BlogClaimButtonEmbed({
           <CompactCoverThumb coverUrl={coverUrl} alt={title} />
         ) : (
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
-            <GiftIcon className="h-5 w-5" aria-hidden="true" />
+            <FreeGamesGlyph className="h-6 w-6" />
           </div>
         )}
         <div className="min-w-0 space-y-0.5">
-          <span className="inline-flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-wider text-emerald-300">
-            <GiftIcon className="h-3 w-3" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-wider text-emerald-300">
+            <FreeGamesGlyph className="h-3.5 w-3.5" />
             {t("blog.embeds.claimOffer")}
           </span>
           <p className="truncate font-display text-base font-bold text-foreground">{title}</p>
@@ -640,7 +658,12 @@ export function BlogClaimButtonEmbed({
             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-1.5 text-xs font-bold text-slate-950 transition-colors hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
           >
             <span>{t("blog.embeds.claimOnEpic")}</span>
-            <ExternalLinkIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            <HugeiconsIcon
+              icon={ArrowUpRight01Icon}
+              size={14}
+              strokeWidth={2.2}
+              aria-hidden="true"
+            />
           </a>
         )}
       </div>
@@ -715,12 +738,12 @@ export function BlogPriceCalloutEmbed({
   return (
     <div className="not-prose my-6 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/10 via-card/90 to-card/90 p-4 shadow-md shadow-black/20 sm:p-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3.5 min-w-0">
+        <div className="flex min-w-0 items-center gap-3.5">
           <CompactCoverThumb coverUrl={coverUrl} alt={title} />
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-wider text-primary">
-                <TagIcon className="h-3 w-3" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-wider text-primary">
+                <DealsGlyph className="h-3.5 w-3.5" />
                 {t("blog.embeds.priceAlert")}
               </span>
               {country && (
@@ -730,7 +753,7 @@ export function BlogPriceCalloutEmbed({
               )}
               {isHistoricalLow && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/15 px-2 py-0.5 text-[0.65rem] font-semibold text-amber-300">
-                  <SparklesIcon className="h-3 w-3" aria-hidden="true" />
+                  <HistoricalLowGlyph className="h-3.5 w-3.5" />
                   {t("blog.embeds.historicalLow")}
                 </span>
               )}
@@ -752,8 +775,8 @@ export function BlogPriceCalloutEmbed({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <div className="flex flex-col items-start sm:items-end tabular-nums">
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
+          <div className="flex flex-col items-start tabular-nums sm:items-end">
             <div className="flex items-baseline gap-2">
               {normalizedDiscount && (
                 <span className="rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
@@ -783,7 +806,13 @@ export function BlogPriceCalloutEmbed({
             params={{ id: offerId }}
             className={SECONDARY_PILL_CLASS}
           >
-            <LineChartIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <HugeiconsIcon
+              icon={ChartLineData02Icon}
+              size={14}
+              strokeWidth={1.9}
+              className="text-primary"
+              aria-hidden="true"
+            />
             <span>{t("blog.embeds.priceHistory")}</span>
           </Link>
         </div>
@@ -818,7 +847,7 @@ export function BlogRankingBadgeEmbed({
 
   return (
     <div className="not-prose my-6 flex flex-col justify-between gap-4 rounded-2xl border border-violet-400/25 bg-gradient-to-r from-violet-500/12 via-card/90 to-card/90 p-4 shadow-md shadow-black/20 sm:flex-row sm:items-center sm:p-5">
-      <div className="flex items-center gap-3.5 min-w-0">
+      <div className="flex min-w-0 items-center gap-3.5">
         <div className="flex h-12 min-w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-violet-400/35 bg-violet-500/20 px-2 font-display text-lg font-bold text-violet-200 tabular-nums">
           #{position}
         </div>
@@ -827,8 +856,8 @@ export function BlogRankingBadgeEmbed({
 
         <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-wider text-violet-300">
-              <TrophyIcon className="h-3 w-3" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-wider text-violet-300">
+              <EpicTrophyIcon className="h-3 w-3" aria-hidden="true" />
               {collectionName}
             </span>
             <DeltaPill delta={delta} />
@@ -850,11 +879,23 @@ export function BlogRankingBadgeEmbed({
           className={SECONDARY_PILL_CLASS}
         >
           <span>{t("blog.embeds.viewRanking")}</span>
-          <ArrowUpRightIcon className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />
+          <HugeiconsIcon
+            icon={ArrowUpRight01Icon}
+            size={14}
+            strokeWidth={1.9}
+            className="text-violet-300"
+            aria-hidden="true"
+          />
         </Link>
         <Link to="/{-$locale}/offers/$id" params={{ id: offerId }} className={SECONDARY_PILL_CLASS}>
           <span>{t("blog.embeds.offerPage")}</span>
-          <ArrowRightIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <HugeiconsIcon
+            icon={ArrowRight02Icon}
+            size={14}
+            strokeWidth={1.9}
+            className="text-primary"
+            aria-hidden="true"
+          />
         </Link>
       </div>
     </div>

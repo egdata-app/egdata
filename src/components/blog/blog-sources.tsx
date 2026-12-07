@@ -1,4 +1,5 @@
-import { BookOpenIcon, ExternalLinkIcon } from "lucide-react";
+import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "@/lib/i18n";
 import type { BlogArticleSource } from "@/types/blog";
 
@@ -33,10 +34,10 @@ export function BlogSources({ sources }: { sources: BlogArticleSource[] }) {
       className="rounded-xl border border-white/10 bg-card/70 p-5 sm:p-6"
     >
       <div className="mb-4 flex items-center gap-2">
-        <BookOpenIcon className="h-4 w-4 text-primary" aria-hidden="true" />
+        <span className="h-3.5 w-0.5 rounded-full bg-primary" aria-hidden="true" />
         <h2
           id="blog-sources-heading"
-          className="font-display text-base font-semibold tracking-tight text-foreground"
+          className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground"
         >
           {t("blog.article.sources")}
         </h2>
@@ -59,8 +60,11 @@ export function BlogSources({ sources }: { sources: BlogArticleSource[] }) {
                   </p>
                   {hostname && <p className="truncate text-xs text-muted-foreground">{hostname}</p>}
                 </div>
-                <ExternalLinkIcon
-                  className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+                <HugeiconsIcon
+                  icon={ArrowUpRight01Icon}
+                  size={15}
+                  strokeWidth={1.8}
+                  className="shrink-0 text-muted-foreground transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
                   aria-hidden="true"
                 />
               </a>

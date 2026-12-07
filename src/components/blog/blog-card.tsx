@@ -1,5 +1,6 @@
+import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { DateTime } from "luxon";
-import { ArrowUpRightIcon, ClockIcon, Gamepad2Icon } from "lucide-react";
 import { Image } from "@/components/app/image";
 import { Link } from "@/components/app/localized-link";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,8 +37,8 @@ function CoverFallback({ articleType }: { articleType: BlogArticleSummary["artic
         meta.accentGradient,
       )}
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-background/60 text-foreground/60 backdrop-blur-sm">
-        <Icon className="h-7 w-7" aria-hidden="true" />
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-background/70 text-foreground/75 shadow-lg shadow-black/25 backdrop-blur-sm">
+        <Icon className="h-8 w-8" />
       </div>
     </div>
   );
@@ -82,22 +83,18 @@ export function BlogFeaturedCard({ article }: { article: BlogArticleSummary }) {
 
         <div className="flex flex-col justify-between gap-5 p-6 sm:p-8 lg:col-span-5">
           <div className="space-y-3.5">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground tabular-nums">
               {displayDate && (
                 <time dateTime={getBlogDisplayDate(article) ?? undefined}>{displayDate}</time>
               )}
               {displayDate && <span aria-hidden="true">·</span>}
-              <span className="inline-flex items-center gap-1">
-                <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
                 {t("blog.readingTime", { minutes: Math.max(1, article.readingTimeMinutes || 1) })}
               </span>
               {article.games.length > 0 && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1">
-                    <Gamepad2Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t("blog.gamesCount", { count: article.games.length })}
-                  </span>
+                  <span>{t("blog.gamesCount", { count: article.games.length })}</span>
                 </>
               )}
             </div>
@@ -127,8 +124,11 @@ export function BlogFeaturedCard({ article }: { article: BlogArticleSummary }) {
 
             <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
               <span>{t("blog.actions.readArticle")}</span>
-              <ArrowUpRightIcon
-                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              <HugeiconsIcon
+                icon={ArrowUpRight01Icon}
+                size={16}
+                strokeWidth={2}
+                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
             </div>
@@ -173,13 +173,12 @@ export function BlogCard({ article }: { article: BlogArticleSummary }) {
 
         <div className="flex flex-1 flex-col justify-between gap-4 p-5">
           <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground tabular-nums">
               {displayDate && (
                 <time dateTime={getBlogDisplayDate(article) ?? undefined}>{displayDate}</time>
               )}
               {displayDate && <span aria-hidden="true">·</span>}
-              <span className="inline-flex items-center gap-1">
-                <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
                 {t("blog.readingTime", { minutes: Math.max(1, article.readingTimeMinutes || 1) })}
               </span>
             </div>
@@ -193,25 +192,27 @@ export function BlogCard({ article }: { article: BlogArticleSummary }) {
             </p>
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/50">
+          <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-2.5">
             <div className="flex flex-wrap gap-1.5 overflow-hidden">
               {article.tags.slice(0, 2).map((tag) => (
                 <span
                   key={tag}
-                  className="truncate max-w-[140px] rounded-md border border-border/70 bg-background/60 px-2 py-0.5 text-[0.7rem] font-medium text-muted-foreground"
+                  className="max-w-[140px] truncate rounded-md border border-border/70 bg-background/60 px-2 py-0.5 text-[0.7rem] font-medium text-muted-foreground"
                 >
                   #{tag}
                 </span>
               ))}
               {article.tags.length === 0 && article.games.length > 0 && (
-                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                  <Gamepad2Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="text-xs text-muted-foreground">
                   {t("blog.gamesCount", { count: article.games.length })}
                 </span>
               )}
             </div>
-            <ArrowUpRightIcon
-              className="h-4 w-4 shrink-0 text-muted-foreground transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+            <HugeiconsIcon
+              icon={ArrowUpRight01Icon}
+              size={16}
+              strokeWidth={1.8}
+              className="shrink-0 text-muted-foreground transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
               aria-hidden="true"
             />
           </div>

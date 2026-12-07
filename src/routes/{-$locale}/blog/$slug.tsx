@@ -1,16 +1,14 @@
+import {
+  ArrowLeft02Icon,
+  ArrowRight01Icon,
+  FileSearchIcon,
+  SecurityLockIcon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { zodSearchValidator } from "@tanstack/router-zod-adapter";
-import {
-  ArrowLeftIcon,
-  CalendarIcon,
-  ChevronRightIcon,
-  ClockIcon,
-  FileSearchIcon,
-  HashIcon,
-  ShieldAlertIcon,
-} from "lucide-react";
 import { z } from "zod";
 import { Image } from "@/components/app/image";
 import { Link } from "@/components/app/localized-link";
@@ -161,7 +159,7 @@ function BlogArticlePage() {
     return (
       <main className="mx-auto flex min-h-[70vh] w-full max-w-2xl flex-col items-center justify-center gap-5 px-4 py-16 text-center">
         <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-500/15 text-amber-300">
-          <ShieldAlertIcon className="h-7 w-7" aria-hidden="true" />
+          <HugeiconsIcon icon={SecurityLockIcon} size={26} strokeWidth={1.7} aria-hidden="true" />
         </div>
         <div className="space-y-2">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
@@ -176,7 +174,7 @@ function BlogArticlePage() {
           search={{}}
           className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
         >
-          <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={15} strokeWidth={1.9} aria-hidden="true" />
           <span>{t("blog.actions.backToBlog")}</span>
         </Link>
       </main>
@@ -187,7 +185,7 @@ function BlogArticlePage() {
     return (
       <main className="mx-auto flex min-h-[70vh] w-full max-w-2xl flex-col items-center justify-center gap-5 px-4 py-16 text-center">
         <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-card text-muted-foreground">
-          <FileSearchIcon className="h-7 w-7" aria-hidden="true" />
+          <HugeiconsIcon icon={FileSearchIcon} size={26} strokeWidth={1.7} aria-hidden="true" />
         </div>
         <div className="space-y-2">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
@@ -202,7 +200,7 @@ function BlogArticlePage() {
           search={{}}
           className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/15 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
         >
-          <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
+          <HugeiconsIcon icon={ArrowLeft02Icon} size={15} strokeWidth={1.9} aria-hidden="true" />
           <span>{t("blog.actions.backToBlog")}</span>
         </Link>
       </main>
@@ -260,12 +258,18 @@ function BlogArticleView({ article, isPreview }: { article: BlogArticle; isPrevi
           <Link
             to="/{-$locale}/blog"
             search={{}}
-            className="inline-flex items-center gap-1 font-medium transition-colors hover:text-primary"
+            className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-primary"
           >
-            <ArrowLeftIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            <HugeiconsIcon icon={ArrowLeft02Icon} size={14} strokeWidth={1.9} aria-hidden="true" />
             <span>{t("blog.heading")}</span>
           </Link>
-          <ChevronRightIcon className="h-3.5 w-3.5 text-muted-foreground/60" aria-hidden="true" />
+          <HugeiconsIcon
+            icon={ArrowRight01Icon}
+            size={13}
+            strokeWidth={1.8}
+            className="text-muted-foreground/60"
+            aria-hidden="true"
+          />
           <Link
             to="/{-$locale}/blog"
             search={{ articleType: article.articleType }}
@@ -290,13 +294,8 @@ function BlogArticleView({ article, isPreview }: { article: BlogArticle; isPrevi
               <ArticleTypeBadge articleType={article.articleType} size="md" />
             </Link>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
-              {publishedLabel && (
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <time dateTime={publishedIso ?? undefined}>{publishedLabel}</time>
-                </span>
-              )}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground tabular-nums">
+              {publishedLabel && <time dateTime={publishedIso ?? undefined}>{publishedLabel}</time>}
               {showUpdated && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -304,8 +303,7 @@ function BlogArticleView({ article, isPreview }: { article: BlogArticle; isPrevi
                 </>
               )}
               <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5">
-                <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
                 {t("blog.readingTime", { minutes: Math.max(1, article.readingTimeMinutes || 1) })}
               </span>
             </div>
@@ -356,10 +354,9 @@ function BlogArticleView({ article, isPreview }: { article: BlogArticle; isPrevi
                     key={tag}
                     to="/{-$locale}/blog"
                     search={{ tag }}
-                    className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                    className="inline-flex items-center rounded-full border border-border/70 bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
                   >
-                    <HashIcon className="h-3 w-3" aria-hidden="true" />
-                    <span>{tag}</span>
+                    #{tag}
                   </Link>
                 ))}
               </section>

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { ListIcon } from "lucide-react";
 import type { BlogTocItem } from "@/lib/blog-content";
 import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -68,8 +67,8 @@ export function BlogToc({ items }: { items: BlogTocItem[] }) {
       aria-label={t("blog.article.onThisPage")}
       className="rounded-xl border border-white/10 bg-card/75 p-4 backdrop-blur-sm"
     >
-      <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        <ListIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+      <div className="mb-3 flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="h-3 w-0.5 rounded-full bg-primary" aria-hidden="true" />
         <span>{t("blog.article.onThisPage")}</span>
       </div>
       <ul className="space-y-1 border-l border-border/70">

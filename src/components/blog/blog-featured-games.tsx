@@ -1,5 +1,6 @@
+import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRightIcon, Gamepad2Icon } from "lucide-react";
 import { Image } from "@/components/app/image";
 import { Link } from "@/components/app/localized-link";
 import { useCountry } from "@/hooks/use-country";
@@ -9,6 +10,7 @@ import { getImage } from "@/lib/get-image";
 import { useTranslation } from "@/lib/i18n";
 import { offerOnlyQueryOptions, offerPriceStatsQueryOptions } from "@/queries/offer";
 import type { BlogArticleGame } from "@/types/blog";
+import { CatalogOfferGlyph } from "./blog-icons";
 
 function formatCompactPrice(amount: number, currency: string, locale?: string): string {
   try {
@@ -71,7 +73,7 @@ function FeaturedGameRow({ game }: { game: BlogArticleGame }) {
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-muted-foreground/60">
-              <Gamepad2Icon className="h-4 w-4" aria-hidden="true" />
+              <CatalogOfferGlyph className="h-4 w-4" />
             </div>
           )}
         </div>
@@ -110,8 +112,11 @@ function FeaturedGameRow({ game }: { game: BlogArticleGame }) {
           </div>
         </div>
 
-        <ArrowUpRightIcon
-          className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+        <HugeiconsIcon
+          icon={ArrowUpRight01Icon}
+          size={15}
+          strokeWidth={1.8}
+          className="shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
           aria-hidden="true"
         />
       </Link>
@@ -134,9 +139,9 @@ export function BlogFeaturedGames({ games }: { games: BlogArticleGame[] }) {
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2
           id="blog-featured-games-heading"
-          className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+          className="flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground"
         >
-          <Gamepad2Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <span className="h-3 w-0.5 rounded-full bg-primary" aria-hidden="true" />
           <span>{t("blog.article.featuredGames")}</span>
         </h2>
         <span className="text-xs font-medium text-muted-foreground tabular-nums">

@@ -1,16 +1,14 @@
+import {
+  Alert02Icon,
+  Cancel01Icon,
+  File02Icon,
+  Loading03Icon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { zodSearchValidator } from "@tanstack/router-zod-adapter";
-import {
-  AlertCircleIcon,
-  FileTextIcon,
-  Gamepad2Icon,
-  HashIcon,
-  Loader2Icon,
-  RefreshCwIcon,
-  SparklesIcon,
-  XIcon,
-} from "lucide-react";
 import { z } from "zod";
 import { Link } from "@/components/app/localized-link";
 import { BLOG_ARTICLE_TYPE_META } from "@/components/blog/article-type-badge";
@@ -143,8 +141,8 @@ function BlogIndexPage() {
       <header className="flex flex-col gap-4 border-b border-border/60 pb-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              <SparklesIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
               <span>{t("blog.eyebrow")}</span>
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
@@ -201,7 +199,7 @@ function BlogIndexPage() {
                     : "border-border/70 bg-card/60 text-muted-foreground hover:border-white/20 hover:text-foreground",
                 )}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Icon className="h-3.5 w-3.5 shrink-0" />
                 <span>{t(meta.labelKey)}</span>
               </Link>
             );
@@ -217,9 +215,8 @@ function BlogIndexPage() {
                 search={{ articleType, offerId }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
               >
-                <HashIcon className="h-3 w-3" aria-hidden="true" />
-                <span>{tag}</span>
-                <XIcon className="h-3 w-3" aria-hidden="true" />
+                <span>#{tag}</span>
+                <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={2} aria-hidden="true" />
                 <span className="sr-only">{t("blog.filters.clearTag")}</span>
               </Link>
             )}
@@ -230,9 +227,8 @@ function BlogIndexPage() {
                 search={{ articleType, tag }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
               >
-                <Gamepad2Icon className="h-3 w-3" aria-hidden="true" />
                 <span>{t("blog.filters.offerFilter", { offerId })}</span>
-                <XIcon className="h-3 w-3" aria-hidden="true" />
+                <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={2} aria-hidden="true" />
                 <span className="sr-only">{t("blog.filters.clearOffer")}</span>
               </Link>
             )}
@@ -264,7 +260,7 @@ function BlogIndexPage() {
       {!isLoading && isError && (
         <section className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-destructive/30 bg-card/80 px-6 py-16 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full border border-destructive/30 bg-destructive/15 text-destructive">
-            <AlertCircleIcon className="h-6 w-6" aria-hidden="true" />
+            <HugeiconsIcon icon={Alert02Icon} size={22} strokeWidth={1.8} aria-hidden="true" />
           </div>
           <div className="space-y-1">
             <h2 className="font-display text-lg font-semibold text-foreground">
@@ -275,7 +271,7 @@ function BlogIndexPage() {
             </p>
           </div>
           <Button variant="outline" size="lg" onPress={() => void refetch()}>
-            <RefreshCwIcon className="h-4 w-4" aria-hidden="true" />
+            <HugeiconsIcon icon={RefreshIcon} size={15} strokeWidth={1.9} aria-hidden="true" />
             <span>{t("blog.actions.retry")}</span>
           </Button>
         </section>
@@ -285,7 +281,7 @@ function BlogIndexPage() {
       {!isLoading && !isError && articles.length === 0 && (
         <section className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-white/10 bg-card/70 px-6 py-20 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-background/70 text-muted-foreground">
-            <FileTextIcon className="h-6 w-6" aria-hidden="true" />
+            <HugeiconsIcon icon={File02Icon} size={22} strokeWidth={1.7} aria-hidden="true" />
           </div>
           <div className="space-y-1">
             <h2 className="font-display text-xl font-semibold text-foreground">
@@ -334,7 +330,13 @@ function BlogIndexPage() {
               >
                 {isFetchingNextPage ? (
                   <>
-                    <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <HugeiconsIcon
+                      icon={Loading03Icon}
+                      size={16}
+                      strokeWidth={2}
+                      className="animate-spin"
+                      aria-hidden="true"
+                    />
                     <span>{t("blog.actions.loadingMore")}</span>
                   </>
                 ) : (
