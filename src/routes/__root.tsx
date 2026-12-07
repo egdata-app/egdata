@@ -1,13 +1,10 @@
 import { createRootRouteWithContext } from "@tanstack/react-router";
 import { Link } from "@/components/app/localized-link";
 import { Outlet, HeadContent, Scripts } from "@tanstack/react-router";
-import { useEffect, useMemo, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, type ReactNode } from "react";
 import Navbar from "@/components/app/navbar";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { CountryProvider } from "@/providers/country";
-import { TanStackDevtools } from "@tanstack/react-devtools";
-import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import getCountryCode from "@/lib/get-country-code";
 import { parseCookieString } from "@/lib/parse-cookies";
 import { SearchProvider } from "@/providers/global-search";
@@ -43,6 +40,36 @@ import "../registerSW";
 import type { CookiesSelection } from "@/contexts/cookies";
 import { captureError } from "@/lib/pulse-telemetry";
 import { httpClient } from "@/lib/http-client";
+
+const Devtools = import.meta.env.DEV
+  ? lazy(async () => {
+      const [{ TanStackDevtools }, { ReactQueryDevtoolsPanel }, { TanStackRouterDevtoolsPanel }] =
+        await Promise.all([
+          import("@tanstack/react-devtools"),
+          import("@tanstack/react-query-devtools"),
+          import("@tanstack/react-router-devtools"),
+        ]);
+
+      return {
+        default: function RootDevtools() {
+          return (
+            <TanStackDevtools
+              plugins={[
+                {
+                  name: "Tanstack Query",
+                  render: <ReactQueryDevtoolsPanel />,
+                },
+                {
+                  name: "Tanstack Router",
+                  render: <TanStackRouterDevtoolsPanel />,
+                },
+              ]}
+            />
+          );
+        },
+      };
+    })
+  : null;
 
 async function fetchServerWebApiKey(
   headers?: Headers | Record<string, string | string[] | undefined>,
@@ -559,19 +586,10 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
           </LocaleProvider>
         </div>
 
-        {import.meta.env.DEV ? (
-          <TanStackDevtools
-            plugins={[
-              {
-                name: "Tanstack Query",
-                render: <ReactQueryDevtoolsPanel />,
-              },
-              {
-                name: "Tanstack Router",
-                render: <TanStackRouterDevtoolsPanel />,
-              },
-            ]}
-          />
+        {Devtools ? (
+          <Suspense fallback={null}>
+            <Devtools />
+          </Suspense>
         ) : null}
         <Scripts />
       </body>

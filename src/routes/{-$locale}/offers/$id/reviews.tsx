@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@/components/app/localized-link";
-import "@mdxeditor/editor/style.css";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { httpClient } from "@/lib/http-client";
 import { getV1PaginationTotal, type V1CursorPaginationMeta } from "@/lib/v1-adapters";

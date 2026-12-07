@@ -2,7 +2,7 @@ allowBuilds:
   "@parcel/watcher": true
   "@sentry-internal/node-cpu-profiler": true
   "@sentry/cli": true
-  better-sqlite3: true
+  better-sqlite3: set this to true or false
   es5-ext: false
   esbuild: true
   sharp: set this to true or false
@@ -19,7 +19,6 @@ onlyBuiltDependencies:
   - "@sentry/cli"
   - "@sentry/profiling-node"
   - "@tailwindcss/oxide"
-  - better-sqlite3
   - esbuild
   - prisma
   - simple-git-hooks

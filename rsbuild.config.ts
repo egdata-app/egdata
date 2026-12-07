@@ -156,14 +156,32 @@ export default defineConfig({
       output: {
         autoExternal: {
           exclude: [
-            "@react-spectrum/image",
-            "@react-spectrum/provider",
             "@vidstack/react",
-            "@mdxeditor/editor",
-            "@tanstack/devtools",
             "@tanstack/react-start",
+            // Handled via `externals` below so `better-auth/tanstack-start` is
+            // bundled with `@tanstack/react-start` (its dynamic import of
+            // `@tanstack/react-start/server` then shares the bundled ALS context
+            // and doesn't require `@tanstack/react-start` in prod node_modules).
+            "better-auth",
+            "@hugeicons/core-free-icons",
+            "@hugeicons/react",
+            "@radix-ui/react-icons",
+            "lucide-react",
+            "react-icons",
           ],
         },
+        externals: [
+          ({ request }, callback) => {
+            if (
+              request &&
+              (request === "better-auth" || request.startsWith("better-auth/")) &&
+              request !== "better-auth/tanstack-start"
+            ) {
+              return callback(undefined, `module ${request}`);
+            }
+            callback();
+          },
+        ],
       },
     },
   },

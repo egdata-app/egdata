@@ -13,13 +13,13 @@ RUN apk add --no-cache ca-certificates wget \
 WORKDIR /app
 
 FROM base AS prod-deps
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc .pnpmfile.cjs ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm-store \
   pnpm install --prod --frozen-lockfile --ignore-scripts --store-dir "$PNPM_STORE_PATH"
 
 FROM base AS deps
 RUN apk add --no-cache --virtual .build-deps gcc g++ make python3
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc .pnpmfile.cjs ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm-store \
   pnpm install --frozen-lockfile --store-dir "$PNPM_STORE_PATH"
 
