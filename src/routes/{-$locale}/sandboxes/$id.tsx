@@ -39,6 +39,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id")({
     };
   },
 
+  // @ts-expect-error - loader return type
   beforeLoad: async ({ context, params }) => {
     const { id } = params;
     const { country, queryClient } = context;
