@@ -1,7 +1,10 @@
 import type {
+  HardwareCompatibilityMode,
   HardwareEntry,
   HardwareFilterPlatform,
   HardwareFilterTier,
+  HardwareKind,
+  HardwareOffersSort,
 } from "../types/hardware.ts";
 import type {
   OfferRequirements,
@@ -35,11 +38,27 @@ export interface HardwareDetailSearch {
   tab: HardwareDetailTab;
   platform: "" | HardwareFilterPlatform;
   tier: "" | HardwareFilterTier;
+  mode: HardwareCompatibilityMode;
+  includeGeneric: boolean;
+  sort: HardwareOffersSort;
   q: string;
   offerType: string;
   page: number;
   pageSize: number;
   view: "cards" | "list";
+}
+
+export interface HardwareListSearch {
+  kind: "" | HardwareKind;
+  manufacturer: string;
+  q: string;
+  page: number;
+  pageSize: number;
+}
+
+export interface HardwareBrandTheme {
+  iconBoxClass: string;
+  badgeClass: string;
 }
 
 function asNonEmptyString(value: unknown): string | null {
@@ -432,6 +451,121 @@ export function extractHardwareSpecRows(entry: HardwareEntry): HardwareSpecRow[]
   return rows;
 }
 
+export function getHardwareBrandTheme(manufacturer?: string | null): HardwareBrandTheme {
+  const normalized = manufacturer?.trim().toLowerCase() ?? "";
+  if (normalized.includes("amd") || normalized.includes("ati")) {
+    return {
+      iconBoxClass: "border-red-500/25 bg-red-500/10 text-red-400",
+      badgeClass: "border-red-500/25 bg-red-500/10 text-red-300",
+    };
+  }
+  if (normalized.includes("nvidia")) {
+    return {
+      iconBoxClass: "border-emerald-500/25 bg-emerald-500/10 text-emerald-400",
+      badgeClass: "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
+    };
+  }
+  if (normalized.includes("intel")) {
+    return {
+      iconBoxClass: "border-sky-500/25 bg-sky-500/10 text-sky-400",
+      badgeClass: "border-sky-500/25 bg-sky-500/10 text-sky-300",
+    };
+  }
+  if (normalized.includes("apple")) {
+    return {
+      iconBoxClass: "border-zinc-400/25 bg-zinc-400/10 text-zinc-200",
+      badgeClass: "border-zinc-400/25 bg-zinc-400/10 text-zinc-200",
+    };
+  }
+  return {
+    iconBoxClass: "border-primary/25 bg-primary/10 text-primary",
+    badgeClass: "border-primary/25 bg-primary/10 text-primary",
+  };
+}
+
+export function extractGraphicsApiBadges(entry: HardwareEntry): string[] {
+  const researched = entry.researchedSpecs;
+  if (!researched || typeof researched !== "object") return [];
+  const rawFeatures = researched.graphicsFeatures;
+  let tokens: unknown[] = [];
+  if (Array.isArray(rawFeatures)) {
+    tokens = rawFeatures;
+  } else if (
+    rawFeatures &&
+    typeof rawFeatures === "object" &&
+    Array.isArray((rawFeatures as { value?: unknown }).value)
+  ) {
+    tokens = (rawFeatures as { value: unknown[] }).value;
+  }
+
+  const seen = new Set<string>();
+  const badges: string[] = [];
+
+  for (const raw of tokens) {
+    if (typeof raw !== "string") continue;
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+
+    let label = trimmed;
+    const colonIdx = trimmed.indexOf(":");
+    if (colonIdx > 0) {
+      const prefix = trimmed.slice(0, colonIdx).trim().toLowerCase();
+      const version = trimmed.slice(colonIdx + 1).trim();
+      if (!version) continue;
+      if (prefix === "directx") {
+        label = `DirectX ${version}`;
+      } else if (prefix === "directx-feature-level") {
+        label = `DX Feature Level ${version}`;
+      } else if (prefix === "vulkan") {
+        label = `Vulkan ${version}`;
+      } else if (prefix === "metal") {
+        label = `Metal ${version}`;
+      } else if (prefix === "opengl") {
+        label = `OpenGL ${version}`;
+      } else {
+        label = `${capitalizeWord(prefix.replace(/[-_]+/g, " "))} ${version}`;
+      }
+    }
+
+    if (!seen.has(label)) {
+      seen.add(label);
+      badges.push(label);
+    }
+  }
+
+  return badges;
+}
+
+const HEADLINE_SPEC_ORDER = [
+  "vram",
+  "memoryType",
+  "architecture",
+  "cores",
+  "threads",
+  "appleSiliconGpuCores",
+  "boostClock",
+  "baseClock",
+  "memoryBus",
+] as const;
+
+export function partitionHardwareSpecRows(entry: HardwareEntry): {
+  headline: HardwareSpecRow[];
+  secondary: HardwareSpecRow[];
+} {
+  const allRows = extractHardwareSpecRows(entry).filter((row) => row.id !== "formFactor");
+  const priorityMap = new Map<string, number>(HEADLINE_SPEC_ORDER.map((id, index) => [id, index]));
+
+  const candidates = allRows
+    .filter((row) => priorityMap.has(row.id))
+    .sort((a, b) => (priorityMap.get(a.id) ?? 99) - (priorityMap.get(b.id) ?? 99));
+
+  const headline = candidates.slice(0, 4);
+  const headlineIds = new Set(headline.map((row) => row.id));
+  const secondary = allRows.filter((row) => !headlineIds.has(row.id));
+
+  return { headline, secondary };
+}
+
 export function extractOfferHardwareIds(
   requirements: OfferRequirements | null | undefined,
 ): string[] {
@@ -680,6 +814,18 @@ export function validateHardwareDetailSearch(raw: Record<string, unknown>): Hard
     raw.platform === "windows" || raw.platform === "macos" ? raw.platform : "";
   const tier: "" | HardwareFilterTier =
     raw.tier === "minimum" || raw.tier === "recommended" ? raw.tier : "";
+  const mode: HardwareCompatibilityMode =
+    raw.mode === "strict" ||
+    raw.mode === "borderline" ||
+    raw.mode === "exact" ||
+    raw.mode === "playable"
+      ? raw.mode
+      : "playable";
+  const includeGeneric = !(raw.includeGeneric === false || raw.includeGeneric === "false");
+  const sort: HardwareOffersSort =
+    raw.sort === "lastModifiedDate" || raw.sort === "creationDate" || raw.sort === "releaseDate"
+      ? raw.sort
+      : "releaseDate";
   const q = typeof raw.q === "string" ? raw.q.slice(0, 200) : "";
   const offerType =
     typeof raw.offerType === "string" && /^[A-Za-z_]+$/.test(raw.offerType.trim())
@@ -692,6 +838,9 @@ export function validateHardwareDetailSearch(raw: Record<string, unknown>): Hard
     tab,
     platform,
     tier,
+    mode,
+    includeGeneric,
+    sort,
     q,
     offerType,
     page: Number.isSafeInteger(pageNum) && pageNum > 0 ? pageNum : 1,
@@ -708,6 +857,9 @@ export function updateHardwareDetailSearch(
     patch.tab !== undefined ||
     patch.platform !== undefined ||
     patch.tier !== undefined ||
+    patch.mode !== undefined ||
+    patch.includeGeneric !== undefined ||
+    patch.sort !== undefined ||
     patch.q !== undefined ||
     patch.offerType !== undefined ||
     patch.pageSize !== undefined;
@@ -717,4 +869,67 @@ export function updateHardwareDetailSearch(
     ...patch,
     ...(shouldResetPage ? { page: 1 } : {}),
   });
+}
+
+export function cleanHardwareDetailSearch(
+  search: HardwareDetailSearch,
+): Partial<HardwareDetailSearch> {
+  const cleaned: Partial<HardwareDetailSearch> = {};
+  if (search.tab !== "offers") cleaned.tab = search.tab;
+  if (search.platform !== "") cleaned.platform = search.platform;
+  if (search.tier !== "") cleaned.tier = search.tier;
+  if (search.mode !== "playable") cleaned.mode = search.mode;
+  if (!search.includeGeneric) cleaned.includeGeneric = false;
+  if (search.sort !== "releaseDate") cleaned.sort = search.sort;
+  if (search.q !== "") cleaned.q = search.q;
+  if (search.offerType !== "") cleaned.offerType = search.offerType;
+  if (search.page !== 1) cleaned.page = search.page;
+  if (search.pageSize !== 20) cleaned.pageSize = search.pageSize;
+  if (search.view !== "cards") cleaned.view = search.view;
+  return cleaned;
+}
+
+export function validateHardwareListSearch(raw: Record<string, unknown>): HardwareListSearch {
+  const kind: "" | HardwareKind =
+    raw.kind === "cpu" || raw.kind === "gpu" || raw.kind === "soc" ? raw.kind : "";
+  const manufacturer =
+    typeof raw.manufacturer === "string" ? raw.manufacturer.trim().slice(0, 64) : "";
+  const q = typeof raw.q === "string" ? raw.q.slice(0, 100) : "";
+  const pageNum = Number(raw.page);
+  const pageSizeNum = Number(raw.pageSize);
+
+  return {
+    kind,
+    manufacturer,
+    q,
+    page: Number.isSafeInteger(pageNum) && pageNum > 0 ? pageNum : 1,
+    pageSize: [24, 48, 72].includes(pageSizeNum) ? pageSizeNum : 24,
+  };
+}
+
+export function updateHardwareListSearch(
+  current: HardwareListSearch,
+  patch: Partial<HardwareListSearch>,
+): HardwareListSearch {
+  const shouldResetPage =
+    patch.kind !== undefined ||
+    patch.manufacturer !== undefined ||
+    patch.q !== undefined ||
+    patch.pageSize !== undefined;
+
+  return validateHardwareListSearch({
+    ...current,
+    ...patch,
+    ...(shouldResetPage ? { page: 1 } : {}),
+  });
+}
+
+export function cleanHardwareListSearch(search: HardwareListSearch): Partial<HardwareListSearch> {
+  const cleaned: Partial<HardwareListSearch> = {};
+  if (search.kind !== "") cleaned.kind = search.kind;
+  if (search.manufacturer !== "") cleaned.manufacturer = search.manufacturer;
+  if (search.q !== "") cleaned.q = search.q;
+  if (search.page !== 1) cleaned.page = search.page;
+  if (search.pageSize !== 24) cleaned.pageSize = search.pageSize;
+  return cleaned;
 }

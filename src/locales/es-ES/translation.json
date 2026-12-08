@@ -27,6 +27,7 @@
     "seeAllCollections": "Ver todas las colecciones",
     "others": "Otros",
     "releaseStats": "Estadísticas de lanzamientos",
+    "hardware": "Hardware",
     "genres": "Géneros",
     "seeAllGenres": "Ver todos los géneros",
     "other": "Otro",
@@ -2149,14 +2150,50 @@
     "kinds": {
       "cpu": "CPU",
       "gpu": "GPU",
+      "soc": "SoC",
       "other": "Hardware"
     },
     "verification": {
       "verified": "Verificado",
-      "unverified": "Sin verificar"
+      "unverified": "Sin verificar",
+      "unverifiedTooltip": "Las especificaciones son inferidas o están pendientes de verificación manual."
     },
+    "copyId": "Copiar ID de hardware",
+    "copiedId": "ID de hardware copiado",
     "specsTitle": "Especificaciones normalizadas",
     "aliasesTitle": "Alias conocidos",
+    "aliasesCount": "+{{count}} alias",
+    "performance": {
+      "title": "Puntuación de rendimiento en juegos",
+      "estimated": "Estimado",
+      "range": "Rango {{lower}}–{{upper}}",
+      "showDetails": "Ver metodología y fuentes",
+      "hideDetails": "Ocultar metodología y fuentes"
+    },
+    "compatibility": {
+      "label": "Compatibilidad",
+      "modes": {
+        "playable": "Jugable",
+        "strict": "Estricto",
+        "borderline": "En el límite",
+        "exact": "Menciones exactas"
+      },
+      "hints": {
+        "playable": "Incluye ofertas cuya puntuación requerida es menor o igual a la estimada de este hardware, además de coincidencias exactas.",
+        "strict": "Coincidencia conservadora: el límite superior requerido es menor o igual al límite inferior de este hardware.",
+        "borderline": "Coincidencia amplia: incluye rangos superpuestos donde el rendimiento puede estar en el límite.",
+        "exact": "Solo muestra ofertas de catálogo que listan explícitamente este identificador exacto de hardware en sus requisitos."
+      },
+      "includeGeneric": "Incluir requisitos genéricos",
+      "includeGenericHint": "Incluye ofertas de catálogo cuyos requisitos usan descripciones genéricas o sin restricción de hardware.",
+      "noScoreNotice": "Aún sin puntuación de rendimiento — mostrando referencias exactas y entradas genéricas."
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "releaseDate": "Lanzamientos más recientes",
+      "lastModifiedDate": "Actualizados recientemente",
+      "creationDate": "Añadidos recientemente"
+    },
     "specs": {
       "architecture": "Arquitectura",
       "cores": "Núcleos",
@@ -2185,8 +2222,27 @@
       "allTiers": "Todos",
       "offerType": "Tipo de oferta",
       "allOfferTypes": "Todos los tipos",
+      "baseGamesOnly": "Juegos base",
       "searchOffersPlaceholder": "Buscar ofertas...",
       "reset": "Restablecer filtros"
+    },
+    "directory": {
+      "eyebrow": "Requisitos del sistema",
+      "title": "Catálogo de hardware",
+      "subtitle": "Explora CPUs, GPUs y SoCs normalizados referenciados en los requisitos del sistema de Epic Games Store y consulta ofertas compatibles.",
+      "metaTitle": "Catálogo de hardware | egdata.app",
+      "metaDescription": "Explora CPUs, GPUs y SoCs normalizados en los requisitos del sistema de Epic Games Store y consulta ofertas compatibles.",
+      "searchPlaceholder": "Buscar por modelo, chip o alias (ej. RX 6600 XT, Ryzen 5, M2)...",
+      "kindLabel": "Tipo",
+      "allKinds": "Todos",
+      "gpus": "GPUs",
+      "cpus": "CPUs",
+      "socs": "SoCs",
+      "manufacturerLabel": "Fabricante",
+      "allManufacturers": "Todos",
+      "error": "No se pudo cargar el catálogo de hardware.",
+      "empty": "No se encontraron entradas en el catálogo de hardware.",
+      "noMatches": "Ninguna entrada de hardware coincide con los filtros actuales."
     },
     "views": {
       "cards": "Tarjetas",

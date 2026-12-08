@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  cleanHardwareDetailSearch,
+  cleanHardwareListSearch,
+  extractGraphicsApiBadges,
   extractHardwareHighlights,
   extractHardwareSpecRows,
   extractOfferHardwareIds,
@@ -14,8 +17,11 @@ import {
   parseRequirementMemory,
   parseRequirementNotes,
   parseRequirementStorage,
+  partitionHardwareSpecRows,
   updateHardwareDetailSearch,
+  updateHardwareListSearch,
   validateHardwareDetailSearch,
+  validateHardwareListSearch,
 } from "../../src/lib/hardware.ts";
 import type { HardwareEntry } from "../../src/types/hardware.ts";
 import type { OfferRequirements } from "../../src/types/offer-requirements.ts";
@@ -302,6 +308,9 @@ test("hardware detail URL search validation and updates reset/retain pagination 
       tab: "invalid",
       platform: "linux",
       tier: "ultra",
+      mode: "invalid",
+      includeGeneric: "false",
+      sort: "bogus",
       page: -2,
       pageSize: 99,
       view: "grid",
@@ -312,6 +321,9 @@ test("hardware detail URL search validation and updates reset/retain pagination 
       tab: "offers",
       platform: "",
       tier: "",
+      mode: "playable",
+      includeGeneric: false,
+      sort: "releaseDate",
       q: "",
       offerType: "",
       page: 1,
@@ -324,6 +336,9 @@ test("hardware detail URL search validation and updates reset/retain pagination 
     tab: "offers",
     platform: "windows",
     tier: "minimum",
+    mode: "strict",
+    includeGeneric: true,
+    sort: "creationDate",
     page: 3,
     pageSize: 40,
     view: "cards",
@@ -334,8 +349,85 @@ test("hardware detail URL search validation and updates reset/retain pagination 
   assert.equal(updateHardwareDetailSearch(current, { view: "list" }).page, 3);
   assert.equal(updateHardwareDetailSearch(current, { platform: "macos" }).page, 1);
   assert.equal(updateHardwareDetailSearch(current, { tier: "recommended" }).page, 1);
+  assert.equal(updateHardwareDetailSearch(current, { mode: "borderline" }).page, 1);
+  assert.equal(updateHardwareDetailSearch(current, { includeGeneric: false }).page, 1);
+  assert.equal(updateHardwareDetailSearch(current, { sort: "lastModifiedDate" }).page, 1);
   assert.equal(updateHardwareDetailSearch(current, { tab: "items" }).page, 1);
   assert.equal(updateHardwareDetailSearch(current, { q: "witcher" }).page, 1);
   assert.equal(updateHardwareDetailSearch(current, { offerType: "DLC" }).page, 1);
   assert.equal(updateHardwareDetailSearch(current, { pageSize: 60 }).page, 1);
+
+  assert.deepEqual(cleanHardwareDetailSearch(validateHardwareDetailSearch({})), {});
+  assert.deepEqual(
+    cleanHardwareDetailSearch(
+      validateHardwareDetailSearch({
+        mode: "strict",
+        includeGeneric: false,
+        sort: "creationDate",
+        platform: "macos",
+      }),
+    ),
+    {
+      mode: "strict",
+      includeGeneric: false,
+      sort: "creationDate",
+      platform: "macos",
+    },
+  );
+});
+
+test("partitionHardwareSpecRows, extractGraphicsApiBadges, and hardware list search helpers", () => {
+  const gpu = makeHardware({
+    specs: {
+      architecture: "RDNA 2",
+      vramGb: 8,
+      memoryType: "GDDR6",
+      memoryBusWidthBits: 128,
+      formFactor: "desktop",
+      computeUnits: 32,
+      streamProcessors: 2048,
+    },
+    researchedSpecs: {
+      graphicsFeatures: {
+        value: ["DirectX:12", "DirectX-feature-level:12_2", "Vulkan:1.3", "OpenGL:4.6"],
+      },
+    },
+  });
+
+  const { headline, secondary } = partitionHardwareSpecRows(gpu);
+  assert.deepEqual(
+    headline.map((row) => row.id),
+    ["vram", "memoryType", "architecture", "memoryBus"],
+  );
+  assert.deepEqual(
+    secondary.map((row) => row.id),
+    ["extra-computeunits", "extra-streamprocessors"],
+  );
+  assert.deepEqual(extractGraphicsApiBadges(gpu), [
+    "DirectX 12",
+    "DX Feature Level 12_2",
+    "Vulkan 1.3",
+    "OpenGL 4.6",
+  ]);
+
+  const listDefaults = validateHardwareListSearch({});
+  assert.deepEqual(listDefaults, {
+    kind: "",
+    manufacturer: "",
+    q: "",
+    page: 1,
+    pageSize: 24,
+  });
+  assert.deepEqual(cleanHardwareListSearch(listDefaults), {});
+
+  const listFiltered = updateHardwareListSearch(
+    validateHardwareListSearch({ page: 4 }),
+    { kind: "soc", manufacturer: "Apple", q: "M2" },
+  );
+  assert.equal(listFiltered.page, 1);
+  assert.deepEqual(cleanHardwareListSearch(listFiltered), {
+    kind: "soc",
+    manufacturer: "Apple",
+    q: "M2",
+  });
 });

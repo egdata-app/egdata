@@ -54,6 +54,7 @@ import {
   LogOutIcon,
   LogInIcon,
   NewspaperIcon,
+  CpuIcon,
 } from "lucide-react";
 import { httpClient } from "@/lib/http-client";
 import { useTranslation } from "@/lib/paraglide-react";
@@ -163,6 +164,7 @@ function MobileExploreMenu() {
         label={t("nav.releaseStats")}
         subtle
       />
+      <MobileNavLink to="/{-$locale}/hardware" icon={CpuIcon} label={t("nav.hardware")} subtle />
     </div>
   );
 }
@@ -260,6 +262,15 @@ const ExploreMenu = () => {
             >
               <BarChart3Icon className="w-4 h-4 text-muted-foreground" />
               {t("nav.releaseStats")}
+            </Link>
+          </li>
+          <li>
+            <Link
+              to="/{-$locale}/hardware"
+              className="flex items-center gap-2 px-2 py-2 rounded hover:bg-accent/30 focus:bg-accent/40 transition text-sm font-medium outline-none"
+            >
+              <CpuIcon className="w-4 h-4 text-muted-foreground" />
+              {t("nav.hardware")}
             </Link>
           </li>
         </ul>

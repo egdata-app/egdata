@@ -10,12 +10,14 @@ import type { ColumnFiltersState } from "@tanstack/react-table";
 import {
   AlertCircle,
   Inbox,
+  Info,
   LayoutGrid,
   List,
   RefreshCw,
   RotateCcw,
   Search,
   SearchX,
+  SlidersHorizontal,
 } from "lucide-react";
 import { OfferListItem } from "@/components/app/game-card";
 import { OfferCard } from "@/components/app/offer-card";
@@ -24,11 +26,19 @@ import { columns } from "@/components/tables/items/columns";
 import { DataTable } from "@/components/tables/items/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCountry } from "@/hooks/use-country";
 import { useLocale } from "@/hooks/use-locale";
 import {
+  cleanHardwareDetailSearch,
   formatHardwareIdFallback,
   getHardwareDisplayName,
   updateHardwareDetailSearch,
@@ -45,10 +55,16 @@ import {
   hardwareOffersQueryOptions,
   isHardwareNotFoundError,
 } from "@/queries/hardware";
-import type { HardwareEntry } from "@/types/hardware";
+import type {
+  HardwareCompatibilityMode,
+  HardwareEntry,
+  HardwareOffersSort,
+} from "@/types/hardware";
 
 const editorialTableSurface =
   "[&_.rounded-md.border]:rounded-xl [&_.rounded-md.border]:border-white/10 [&_.rounded-md.border]:bg-card/40 [&_thead_tr]:border-border/50 [&_tbody_tr]:border-border/30 [&_tbody_tr:hover]:bg-card/80";
+
+const ALL_OFFER_TYPES_KEY = "__ALL__";
 
 export const Route = createFileRoute("/{-$locale}/hardware/$id")({
   validateSearch: validateHardwareDetailSearch,
@@ -95,6 +111,9 @@ export const Route = createFileRoute("/{-$locale}/hardware/$id")({
               locale,
               platform: deps.platform,
               tier: deps.tier,
+              mode: deps.mode,
+              includeGeneric: deps.includeGeneric,
+              sort: deps.sort,
               offerType: deps.offerType,
               title: deps.q,
               page: deps.page,
@@ -160,6 +179,7 @@ function HardwareDetailRoute() {
 function HardwareDetailSkeleton() {
   return (
     <div className="space-y-6" role="status">
+      <Skeleton className="h-4 w-56" />
       <div className="rounded-xl border border-white/10 bg-card/80 p-5 md:p-6">
         <div className="flex items-start gap-4">
           <Skeleton className="size-16 rounded-xl" />
@@ -169,10 +189,9 @@ function HardwareDetailSkeleton() {
               <Skeleton className="h-5 w-20 rounded-full" />
             </div>
             <Skeleton className="h-9 w-72 max-w-full" />
-            <Skeleton className="h-6 w-48" />
           </div>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-border/60 pt-5 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-border/60 pt-5 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: static loading skeleton tiles
             <Skeleton key={index} className="h-16 rounded-lg" />
@@ -279,16 +298,19 @@ function HardwareQueryState({
 function FilterPillButton({
   active,
   onClick,
+  title,
   children,
 }: {
   active: boolean;
   onClick: () => void;
+  title?: string;
   children: React.ReactNode;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      title={title}
       aria-pressed={active}
       className={cn(
         "inline-flex cursor-pointer items-center whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
@@ -330,6 +352,9 @@ function HardwareOffersSection({
       locale,
       platform: search.platform,
       tier: search.tier,
+      mode: search.mode,
+      includeGeneric: search.includeGeneric,
+      sort: search.sort,
       offerType: search.offerType,
       title: search.q,
       page: search.page,
@@ -340,6 +365,7 @@ function HardwareOffersSection({
   const total = query.data?.total ?? null;
   const pages = total !== null ? Math.max(1, Math.ceil(total / search.pageSize)) : null;
   const canGoNext = query.data?.hasMore ?? (pages !== null && search.page < pages);
+  const compatibility = query.data?.compatibility ?? null;
 
   useEffect(() => {
     if (!query.isSuccess || query.isPlaceholderData) return;
@@ -360,14 +386,104 @@ function HardwareOffersSection({
     update,
   ]);
 
-  const filtered = Boolean(search.q || search.offerType || search.platform || search.tier);
+  const filtered = Boolean(
+    search.q ||
+    search.offerType ||
+    search.platform ||
+    search.tier ||
+    search.mode !== "playable" ||
+    !search.includeGeneric ||
+    search.sort !== "releaseDate",
+  );
   const reset = () => {
     setDraftState({ base: "", value: "" });
-    update({ q: "", offerType: "", platform: "", tier: "" });
+    update({
+      q: "",
+      offerType: "",
+      platform: "",
+      tier: "",
+      mode: "playable",
+      includeGeneric: true,
+      sort: "releaseDate",
+    });
   };
+
+  const modes: Array<{ value: HardwareCompatibilityMode; label: string; hint: string }> = [
+    {
+      value: "playable",
+      label: t("hardware.compatibility.modes.playable"),
+      hint: t("hardware.compatibility.hints.playable"),
+    },
+    {
+      value: "strict",
+      label: t("hardware.compatibility.modes.strict"),
+      hint: t("hardware.compatibility.hints.strict"),
+    },
+    {
+      value: "borderline",
+      label: t("hardware.compatibility.modes.borderline"),
+      hint: t("hardware.compatibility.hints.borderline"),
+    },
+    {
+      value: "exact",
+      label: t("hardware.compatibility.modes.exact"),
+      hint: t("hardware.compatibility.hints.exact"),
+    },
+  ];
+
+  const sortOptions: Array<{ value: HardwareOffersSort; label: string }> = [
+    { value: "releaseDate", label: t("hardware.sort.releaseDate") },
+    { value: "lastModifiedDate", label: t("hardware.sort.lastModifiedDate") },
+    { value: "creationDate", label: t("hardware.sort.creationDate") },
+  ];
+
+  const activeModeHint = modes.find((m) => m.value === search.mode)?.hint ?? "";
 
   return (
     <div className="space-y-4">
+      {/* Compatibility mode & generic toggle */}
+      <div className="flex flex-col gap-2.5 rounded-xl border border-white/10 bg-card/50 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="me-1 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+              {t("hardware.compatibility.label")}:
+            </span>
+            {modes.map((m) => (
+              <FilterPillButton
+                key={m.value}
+                active={search.mode === m.value}
+                title={m.hint}
+                onClick={() => update({ mode: m.value })}
+              >
+                {m.label}
+              </FilterPillButton>
+            ))}
+          </div>
+
+          {search.mode !== "exact" && (
+            <FilterPillButton
+              active={search.includeGeneric}
+              title={t("hardware.compatibility.includeGenericHint")}
+              onClick={() => update({ includeGeneric: !search.includeGeneric })}
+            >
+              {t("hardware.compatibility.includeGeneric")}
+            </FilterPillButton>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <Info className="size-3.5 shrink-0 text-primary/80" aria-hidden="true" />
+          <span>{activeModeHint}</span>
+          {compatibility && search.mode !== "exact" && !compatibility.hasScore && (
+            <span className="rounded-md border border-amber-400/25 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-200">
+              {t("hardware.compatibility.noScoreNotice")}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Search, Offer Type, Sort, View Toggle */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-52 flex-1">
           <Search
@@ -385,19 +501,47 @@ function HardwareOffersSection({
           />
         </div>
 
-        <select
-          className="h-10 rounded-full border border-white/10 bg-card/80 px-4 text-sm text-foreground transition-colors duration-150 hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        <Select
           aria-label={t("hardware.filters.offerType")}
-          value={search.offerType}
-          onChange={(event) => update({ offerType: event.target.value })}
+          selectedKey={search.offerType || ALL_OFFER_TYPES_KEY}
+          onSelectionChange={(key) => {
+            if (key === null) return;
+            const next = String(key);
+            update({ offerType: next === ALL_OFFER_TYPES_KEY ? "" : next });
+          }}
         >
-          <option value="">{t("hardware.filters.allOfferTypes")}</option>
-          {offerTypeValues.map((offerType) => (
-            <option key={offerType} value={offerType}>
-              {offersDictionary[offerType]}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger className="h-10 min-w-40 rounded-full border-white/10 bg-card/80 px-4 text-sm hover:border-primary/60">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="min-w-44">
+            <SelectItem id={ALL_OFFER_TYPES_KEY}>{t("hardware.filters.allOfferTypes")}</SelectItem>
+            {offerTypeValues.map((offerType) => (
+              <SelectItem key={offerType} id={offerType}>
+                {offersDictionary[offerType]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          aria-label={t("hardware.sort.label")}
+          selectedKey={search.sort}
+          onSelectionChange={(key) => {
+            if (key === null) return;
+            update({ sort: String(key) as HardwareOffersSort });
+          }}
+        >
+          <SelectTrigger className="h-10 min-w-44 rounded-full border-white/10 bg-card/80 px-4 text-sm hover:border-primary/60">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="min-w-48">
+            {sortOptions.map((option) => (
+              <SelectItem key={option.value} id={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         <div
           className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-card/80 p-1 shadow-sm"
@@ -501,20 +645,28 @@ function HardwareOffersSection({
         (total === null ? query.data.elements.length > 0 : total > 0) &&
         !query.isError && (
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-5">
-            <label className="flex items-center gap-2.5 text-xs font-medium text-muted-foreground">
+            <div className="flex items-center gap-2.5 text-xs font-medium text-muted-foreground">
               <span>{t("hardware.pagination.perPage")}</span>
-              <select
-                className="h-9 rounded-full border border-white/10 bg-card/80 px-3 text-xs text-foreground transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                value={search.pageSize}
-                onChange={(event) => update({ pageSize: Number(event.target.value) })}
+              <Select
+                aria-label={t("hardware.pagination.perPage")}
+                selectedKey={String(search.pageSize)}
+                onSelectionChange={(key) => {
+                  if (key === null) return;
+                  update({ pageSize: Number(key) });
+                }}
               >
-                {[20, 40, 60].map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <SelectTrigger className="h-9 min-w-18 rounded-full border-white/10 bg-card/80 px-3 text-xs hover:border-primary/60">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="min-w-20">
+                  {[20, 40, 60].map((size) => (
+                    <SelectItem key={size} id={String(size)}>
+                      {String(size)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="flex items-center gap-2.5">
               <Button
                 variant="outline"
@@ -643,11 +795,16 @@ function HardwareDetailPage() {
   const { id } = Route.useParams();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const { country } = useCountry();
+  const { locale } = useLocale();
 
   const update = useCallback(
     (patch: Partial<HardwareDetailSearch>, replace = false) =>
       void navigate({
-        search: (previous) => updateHardwareDetailSearch(previous, patch),
+        search: (previous) =>
+          cleanHardwareDetailSearch(
+            updateHardwareDetailSearch(previous, patch),
+          ) as HardwareDetailSearch,
         replace,
         resetScroll: false,
       }),
@@ -655,6 +812,23 @@ function HardwareDetailPage() {
   );
 
   const hardwareQuery = useQuery(hardwareDetailQueryOptions(id));
+  const offersPreviewQuery = useQuery({
+    ...hardwareOffersQueryOptions({
+      id,
+      country: country || "US",
+      locale,
+      platform: search.platform,
+      tier: search.tier,
+      mode: search.mode,
+      includeGeneric: search.includeGeneric,
+      sort: search.sort,
+      offerType: search.offerType,
+      title: search.q,
+      page: search.page,
+      limit: search.pageSize,
+    }),
+    enabled: search.tab === "offers" && Boolean(hardwareQuery.data),
+  });
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -708,6 +882,11 @@ function HardwareDetailPage() {
   }
 
   const hardware = hardwareQuery.data;
+  const isScoreMode = search.tab === "offers" && search.mode !== "exact";
+  const compatibility = offersPreviewQuery.data?.compatibility;
+  const offersTotal = offersPreviewQuery.data?.total ?? null;
+  const effectivePlatform = search.platform || compatibility?.platform || "";
+  const effectiveTier = search.tier || compatibility?.tier || (isScoreMode ? "minimum" : "");
 
   return (
     <main className="mx-auto flex min-h-[85vh] w-full max-w-[1600px] flex-col gap-8 px-4 py-6 md:px-8">
@@ -721,8 +900,13 @@ function HardwareDetailPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
             <TabsList className="h-9 rounded-lg border border-white/10 bg-card/80 p-1">
-              <TabsTrigger id="offers" className="px-3.5 py-1 text-sm">
-                {t("hardware.tabs.offers")}
+              <TabsTrigger id="offers" className="gap-1.5 px-3.5 py-1 text-sm">
+                <span>{t("hardware.tabs.offers")}</span>
+                {offersTotal !== null && (
+                  <span className="rounded-full bg-background/70 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                    {offersTotal}
+                  </span>
+                )}
               </TabsTrigger>
               <TabsTrigger id="items" className="px-3.5 py-1 text-sm">
                 {t("hardware.tabs.items")}
@@ -730,24 +914,39 @@ function HardwareDetailPage() {
             </TabsList>
 
             <div className="flex flex-wrap items-center gap-4">
+              {search.tab === "offers" && (
+                <FilterPillButton
+                  active={search.offerType === "BASE_GAME"}
+                  onClick={() =>
+                    update({ offerType: search.offerType === "BASE_GAME" ? "" : "BASE_GAME" })
+                  }
+                >
+                  {t("hardware.filters.baseGamesOnly")}
+                </FilterPillButton>
+              )}
+
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="me-1 text-xs font-medium text-muted-foreground">
                   {t("hardware.filters.platform")}:
                 </span>
+                {!isScoreMode && (
+                  <FilterPillButton
+                    active={search.platform === ""}
+                    onClick={() => update({ platform: "" })}
+                  >
+                    {t("hardware.filters.allPlatforms")}
+                  </FilterPillButton>
+                )}
                 <FilterPillButton
-                  active={search.platform === ""}
-                  onClick={() => update({ platform: "" })}
-                >
-                  {t("hardware.filters.allPlatforms")}
-                </FilterPillButton>
-                <FilterPillButton
-                  active={search.platform === "windows"}
+                  active={
+                    isScoreMode ? effectivePlatform === "windows" : search.platform === "windows"
+                  }
                   onClick={() => update({ platform: "windows" })}
                 >
                   {t("offerDetail.requirements.windows")}
                 </FilterPillButton>
                 <FilterPillButton
-                  active={search.platform === "macos"}
+                  active={isScoreMode ? effectivePlatform === "macos" : search.platform === "macos"}
                   onClick={() => update({ platform: "macos" })}
                 >
                   {t("offerDetail.requirements.macos")}
@@ -758,17 +957,24 @@ function HardwareDetailPage() {
                 <span className="me-1 text-xs font-medium text-muted-foreground">
                   {t("hardware.filters.tier")}:
                 </span>
-                <FilterPillButton active={search.tier === ""} onClick={() => update({ tier: "" })}>
-                  {t("hardware.filters.allTiers")}
-                </FilterPillButton>
+                {!isScoreMode && (
+                  <FilterPillButton
+                    active={search.tier === ""}
+                    onClick={() => update({ tier: "" })}
+                  >
+                    {t("hardware.filters.allTiers")}
+                  </FilterPillButton>
+                )}
                 <FilterPillButton
-                  active={search.tier === "minimum"}
+                  active={isScoreMode ? effectiveTier === "minimum" : search.tier === "minimum"}
                   onClick={() => update({ tier: "minimum" })}
                 >
                   {t("offerDetail.requirements.minimum")}
                 </FilterPillButton>
                 <FilterPillButton
-                  active={search.tier === "recommended"}
+                  active={
+                    isScoreMode ? effectiveTier === "recommended" : search.tier === "recommended"
+                  }
                   onClick={() => update({ tier: "recommended" })}
                 >
                   {t("offerDetail.requirements.recommended")}
