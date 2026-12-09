@@ -2,7 +2,7 @@ export const sandboxCatalogGroups = [
   { id: "games", types: ["BASE_GAME", "EDITION"] },
   { id: "dlc", types: ["DLC"] },
   { id: "addons", types: ["ADD_ON"] },
-  { id: "bundles", types: ["BUNDLE", "Bundle"] },
+  { id: "bundles", types: ["BUNDLE", "DYNAMIC_BUNDLE", "Bundle"] },
   {
     id: "ingame",
     types: [

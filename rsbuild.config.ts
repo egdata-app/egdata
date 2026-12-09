@@ -177,7 +177,10 @@ export default defineConfig({
               (request === "better-auth" || request.startsWith("better-auth/")) &&
               request !== "better-auth/tanstack-start"
             ) {
-              return callback(undefined, `module ${request}`);
+              // Omit an explicit external type so Rspack inherits the environment's
+              // externalsType: `commonjs2` in `rsbuild dev` (required by `loadBundle`'s
+              // vm runner) and `module` in production builds.
+              return callback(undefined, request);
             }
             callback();
           },

@@ -10,7 +10,10 @@ import type { SingleOffer } from "@/types/single-offer";
 
 export const OfferInBundle: React.FC<{ offer: SingleOffer }> = ({ offer }) => {
   const { country } = useCountry();
-  const shouldFetch = offer.offerType !== "BUNDLE" && !internalNamespaces.includes(offer.namespace);
+  const shouldFetch =
+    offer.offerType !== "BUNDLE" &&
+    offer.offerType !== "DYNAMIC_BUNDLE" &&
+    !internalNamespaces.includes(offer.namespace);
   const { data: bundles } = useQuery({
     queryKey: [
       "in-bundles",

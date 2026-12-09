@@ -2097,6 +2097,7 @@
       "DLC": "DLC",
       "ADDON": "Complemento",
       "BUNDLE": "Paquete",
+      "DYNAMICBUNDLE": "Paquete dinámico",
       "Bundle": "Paquete (heredado)",
       "VIRTUALCURRENCY": "Moneda virtual",
       "INGAMECURRENCY": "Moneda del juego",

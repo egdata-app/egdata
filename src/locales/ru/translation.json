@@ -2059,6 +2059,7 @@
       "DLC": "DLC",
       "ADDON": "Аддон",
       "BUNDLE": "Пакет",
+      "DYNAMICBUNDLE": "Динамический пакет",
       "Bundle": "Пакет (устаревший)",
       "VIRTUALCURRENCY": "Виртуальная валюта",
       "INGAMECURRENCY": "Внутриигроваяй валюта",

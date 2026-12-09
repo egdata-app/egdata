@@ -626,9 +626,10 @@ function OfferPage() {
         </section>
       )}
 
-      {offer.offerType === "BUNDLE" || offer.offerType === "Bundle" ? (
+      {offer.offerType === "BUNDLE" ||
+      offer.offerType === "Bundle" ||
+      offer.offerType === "DYNAMIC_BUNDLE" ? (
         <section className="w-full min-h-[50vh] flex flex-col gap-4">
-          <hr className="my-4 w-full border-border/60" />
           <Bundle id={offer.id} offer={offer} />
           <hr className="my-4 w-full border-border/60" />
         </section>

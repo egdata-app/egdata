@@ -10,7 +10,7 @@ import {
 test("groups are disjoint and retain Epic's legacy bundle spelling", () => {
   const types = sandboxCatalogGroups.flatMap((group) => [...group.types]);
   assert.equal(new Set(types).size, types.length);
-  assert.equal(sandboxCatalogTypes({ group: "bundles", types: "" }), "BUNDLE,Bundle");
+  assert.equal(sandboxCatalogTypes({ group: "bundles", types: "" }), "BUNDLE,DYNAMIC_BUNDLE,Bundle");
   assert.equal(sandboxCatalogTypes({ group: "games", types: "" }), "BASE_GAME,EDITION");
   assert.equal(sandboxCatalogTypes({ group: "dlc", types: "" }), "DLC");
 });
