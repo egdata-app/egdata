@@ -151,19 +151,54 @@ export function getVisibleEnebaOffers(
 
 /**
  * Picks the primary Eneba listing for the current platform filter.
+ * When viewing all platforms, prefers Epic Games listings when available and
+ * selects the lowest-priced valid listing within the chosen pool.
  */
 export function selectPrimaryEnebaOffer(
   data: OfferEnebaData,
   selectedPlatform: EnebaPlatform | "all",
 ): EnebaOfferListing | null {
-  if (selectedPlatform === "all") {
-    if (data.bestOffer && isValidEnebaUrl(data.bestOffer.url)) {
-      return data.bestOffer;
-    }
-    return getVisibleEnebaOffers(data, "all")[0] ?? null;
+  const visible = getVisibleEnebaOffers(data, selectedPlatform);
+  if (visible.length === 0) {
+    return null;
   }
 
-  return getVisibleEnebaOffers(data, selectedPlatform)[0] ?? null;
+  const epicVisible =
+    selectedPlatform === "all" ? visible.filter((offer) => offer.platform === "epic") : [];
+  const candidates = epicVisible.length > 0 ? epicVisible : visible;
+  const preferredSlug = data.bestOffer?.slug ?? null;
+
+  let best: EnebaOfferListing | null = null;
+
+  for (const candidate of candidates) {
+    const hasFinitePrice =
+      typeof candidate.priceAmount === "number" && Number.isFinite(candidate.priceAmount);
+    if (!hasFinitePrice) {
+      continue;
+    }
+
+    const bestHasFinitePrice =
+      best !== null && typeof best.priceAmount === "number" && Number.isFinite(best.priceAmount);
+
+    if (!bestHasFinitePrice || candidate.priceAmount! < best!.priceAmount!) {
+      best = candidate;
+    } else if (candidate.priceAmount === best!.priceAmount && candidate.slug === preferredSlug) {
+      best = candidate;
+    }
+  }
+
+  if (best) {
+    return best;
+  }
+
+  if (preferredSlug) {
+    const preferred = candidates.find((candidate) => candidate.slug === preferredSlug);
+    if (preferred) {
+      return preferred;
+    }
+  }
+
+  return candidates[0] ?? null;
 }
 
 /**

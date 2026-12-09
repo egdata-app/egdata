@@ -166,18 +166,8 @@ export function OfferEnebaBanner({
     resolvedLocale,
   );
 
-  const lowestOfferPrice = getLowestEnebaPrice(visibleOffers);
-  const useFromLowestPrice =
-    visibleOffers.length > 1 &&
-    lowestOfferPrice !== null &&
-    (primaryOffer.priceAmount === null || lowestOfferPrice.amount < primaryOffer.priceAmount);
-
-  const displayPriceAmount = useFromLowestPrice
-    ? lowestOfferPrice.amount
-    : primaryOffer.priceAmount;
-  const displayPriceCurrency = useFromLowestPrice
-    ? lowestOfferPrice.currency
-    : primaryOffer.priceCurrency;
+  const displayPriceAmount = primaryOffer.priceAmount;
+  const displayPriceCurrency = primaryOffer.priceCurrency;
   const displayPrice = formatEnebaPrice(displayPriceAmount, displayPriceCurrency, resolvedLocale);
 
   const epicEffectivePrice = getEffectivePrice(priceStats?.current);
@@ -199,6 +189,13 @@ export function OfferEnebaBanner({
   );
 
   const extraOffers = visibleOffers.filter((item) => item.slug !== primaryOffer.slug);
+  const lowestExtraPrice = getLowestEnebaPrice(extraOffers);
+  const hasCheaperExtraOffer =
+    lowestExtraPrice !== null &&
+    (primaryOffer.priceAmount === null || lowestExtraPrice.amount < primaryOffer.priceAmount);
+  const lowestExtraPriceLabel = hasCheaperExtraOffer
+    ? formatEnebaPrice(lowestExtraPrice.amount, lowestExtraPrice.currency, resolvedLocale)
+    : null;
 
   const handleListingClick = (event: MouseEvent<HTMLAnchorElement>, listing: EnebaOfferListing) => {
     const isModifiedClick =
@@ -369,11 +366,6 @@ export function OfferEnebaBanner({
                 <div className="flex flex-col items-start gap-0.5 sm:items-end">
                   {displayPrice && (
                     <div className="flex items-center gap-1.5">
-                      {useFromLowestPrice && (
-                        <span className="text-[11px] font-medium text-muted-foreground">
-                          {t("offerDetail.eneba.fromPrice")}
-                        </span>
-                      )}
                       <span className="font-display text-lg font-bold leading-none tracking-tight tabular-nums text-foreground">
                         {displayPrice}
                       </span>
@@ -438,7 +430,12 @@ export function OfferEnebaBanner({
                 <span>
                   {isExpanded
                     ? t("offerDetail.eneba.hideOptions")
-                    : t("offerDetail.eneba.moreOptions", { count: extraOffers.length })}
+                    : lowestExtraPriceLabel
+                      ? t("offerDetail.eneba.moreOptionsFrom", {
+                          count: extraOffers.length,
+                          price: lowestExtraPriceLabel,
+                        })
+                      : t("offerDetail.eneba.moreOptions", { count: extraOffers.length })}
                 </span>
                 <ChevronDown
                   className={cn(

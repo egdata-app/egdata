@@ -451,6 +451,8 @@
       "viewDeal": "Ver en Eneba",
       "moreOptions_one": "Ver {{count}} opción más",
       "moreOptions_other": "Ver {{count}} opciones más",
+      "moreOptionsFrom_one": "Ver {{count}} opción más (desde {{price}})",
+      "moreOptionsFrom_other": "Ver {{count}} opciones más (desde {{price}})",
       "hideOptions": "Ocultar opciones",
       "priceSectionHeading": "Claves de PC en Eneba",
       "priceSectionDescription": "Listados en stock compatibles para activación en {{country}}.",

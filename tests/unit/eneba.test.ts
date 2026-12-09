@@ -123,6 +123,76 @@ test("getVisibleEnebaOffers and selectPrimaryEnebaOffer handle multi-platform re
   });
 });
 
+test("selectPrimaryEnebaOffer picks cheapest listing within the preferred platform pool", () => {
+  const epicGlobal = makeListing({
+    slug: "epic-chivalry-2-global",
+    title: "Chivalry II Epic Games Key GLOBAL",
+    platform: "epic",
+    platformLabel: "Epic Games",
+    region: "global",
+    priceAmount: 5.54,
+  });
+  const epicEurope = makeListing({
+    slug: "epic-chivalry-2-europe",
+    title: "Chivalry II Epic Games Key EUROPE",
+    platform: "epic",
+    platformLabel: "Epic Games",
+    region: "europe",
+    activatableCountries: ["ES", "DE", "FR"],
+    priceAmount: 5.27,
+  });
+  const steamGlobal = makeListing({
+    slug: "steam-chivalry-2-global",
+    title: "Chivalry 2 Steam Key GLOBAL",
+    platform: "steam",
+    platformLabel: "Steam",
+    region: "global",
+    priceAmount: 3.57,
+  });
+
+  const mixedData: OfferEnebaData = {
+    offerId: "offer-chivalry",
+    available: true,
+    country: "ES",
+    edition: "standard",
+    matchMethod: "exact_publisher",
+    confidence: 0.98,
+    availablePlatforms: ["epic", "steam"],
+    lowestPriceEur: 3.57,
+    bestOffer: epicGlobal,
+    offers: [epicGlobal, epicEurope, steamGlobal],
+    updatedAt: "2026-12-09T12:00:00.000Z",
+  };
+
+  // All prefers Epic pool and picks the cheapest Epic offer (5.27), never the 3.57 Steam price
+  assert.equal(selectPrimaryEnebaOffer(mixedData, "all")?.slug, epicEurope.slug);
+  assert.equal(selectPrimaryEnebaOffer(mixedData, "epic")?.slug, epicEurope.slug);
+  assert.equal(selectPrimaryEnebaOffer(mixedData, "steam")?.slug, steamGlobal.slug);
+
+  // When no Epic offer exists, All picks the cheapest listing across remaining platforms
+  const steamWindowsData: OfferEnebaData = {
+    ...mixedData,
+    availablePlatforms: ["windows", "steam"],
+    bestOffer: makeListing({
+      slug: "windows-chivalry-2",
+      platform: "windows",
+      platformLabel: "Microsoft Store",
+      priceAmount: 9.99,
+    }),
+    offers: [
+      makeListing({
+        slug: "windows-chivalry-2",
+        platform: "windows",
+        platformLabel: "Microsoft Store",
+        priceAmount: 9.99,
+      }),
+      steamGlobal,
+    ],
+  };
+
+  assert.equal(selectPrimaryEnebaOffer(steamWindowsData, "all")?.slug, steamGlobal.slug);
+});
+
 test("resolveActivationCountryLabel resolves region names safely", () => {
   assert.equal(resolveActivationCountryLabel("US", "en-US"), "United States");
   assert.equal(resolveActivationCountryLabel("ES", "en-US"), "Spain");

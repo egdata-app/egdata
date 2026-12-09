@@ -451,6 +451,8 @@
       "viewDeal": "View on Eneba",
       "moreOptions_one": "Show {{count}} more option",
       "moreOptions_other": "Show {{count}} more options",
+      "moreOptionsFrom_one": "Show {{count}} more option (from {{price}})",
+      "moreOptionsFrom_other": "Show {{count}} more options (from {{price}})",
       "hideOptions": "Hide options",
       "priceSectionHeading": "PC keys on Eneba",
       "priceSectionDescription": "In-stock listings verified for activation in {{country}}.",
