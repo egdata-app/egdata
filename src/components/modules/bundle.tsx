@@ -11,7 +11,6 @@ import type { Price } from "@/types/price";
 import { Card, CardContent } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { buttonVariants } from "../ui/button";
-import { calculatePrice } from "@/lib/calculate-price";
 import { cn } from "@/lib/utils";
 import { EqualIcon } from "lucide-react";
 import { EGSIcon } from "../icons/egs";
@@ -19,7 +18,7 @@ import { Link } from "@/components/app/localized-link";
 import { useLocale } from "@/hooks/use-locale";
 import { getBuyLink } from "@/lib/get-build-link";
 import { useTranslation } from "@/lib/paraglide-react";
-import { getEffectivePrice } from "@/lib/effective-price";
+import { getBundlePricingSummary } from "@/lib/bundle-pricing";
 
 const trackEvent = (offers: { id: string; namespace: string }[], type: "bundle" | "single") => {
   window.umami?.track(`bundle-${type}`, {
@@ -46,8 +45,8 @@ export function Bundle({ id, offer }: { id: string; offer: SingleOffer }) {
     queryFn: () =>
       httpClient.v1Get<{
         offers: SingleOffer[];
-        totalPrice: Price;
-        bundlePrice: Price;
+        totalPrice: Price | null;
+        bundlePrice: Price | null;
       }>(`/offers/${id}/bundle`, {
         params: { country },
       }),
@@ -114,23 +113,23 @@ export function Bundle({ id, offer }: { id: string; offer: SingleOffer }) {
 
   if (isError) return null;
 
-  const effectiveBundlePrice = getEffectivePrice(collection?.bundlePrice);
-  const effectiveTotalPrice = getEffectivePrice(collection?.totalPrice);
-  const priceFmtr = new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: effectiveBundlePrice?.price.currencyCode ?? "USD",
+  const pricing = getBundlePricingSummary({
+    totalPrice: collection?.totalPrice,
+    bundlePrice: collection?.bundlePrice,
   });
 
-  const bundlePrice = calculatePrice(
-    effectiveBundlePrice?.price.discountPrice ?? 0,
-    effectiveBundlePrice?.price.currencyCode,
-  );
-  const totalPrice = calculatePrice(
-    effectiveTotalPrice?.price.discountPrice ?? 0,
-    effectiveTotalPrice?.price.currencyCode,
-  );
+  const formatCurrency = (amount: number, currencyCode: string) =>
+    new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: currencyCode,
+    }).format(amount);
 
-  const bundleIsBetter = bundlePrice < totalPrice;
+  const buyIndividually =
+    pricing.comparison === "individual_cheaper" && (collection?.offers.length ?? 0) > 0;
+  const showComparisonBadge =
+    (pricing.comparison === "bundle_cheaper" || pricing.comparison === "individual_cheaper") &&
+    pricing.difference !== null &&
+    Boolean(pricing.differenceCurrencyCode);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2">
@@ -185,33 +184,53 @@ export function Bundle({ id, offer }: { id: string; offer: SingleOffer }) {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span>{t("components.bundle.totalValueLabel")}</span>
-                <span className="font-semibold">{priceFmtr.format(totalPrice)}</span>
+                {pricing.totalPrice ? (
+                  <span className="font-semibold">
+                    {formatCurrency(pricing.totalPrice.amount, pricing.totalPrice.currencyCode)}
+                  </span>
+                ) : (
+                  <span className="font-normal text-muted-foreground">
+                    {t("common.notAvailable")}
+                  </span>
+                )}
               </div>
               <div className="flex justify-between items-center">
                 <span>{t("components.bundle.bundlePriceLabel")}</span>
-                <span className="font-semibold">{priceFmtr.format(bundlePrice)}</span>
+                {pricing.bundlePrice ? (
+                  <span className="font-semibold">
+                    {formatCurrency(pricing.bundlePrice.amount, pricing.bundlePrice.currencyCode)}
+                  </span>
+                ) : (
+                  <span className="font-normal text-muted-foreground">
+                    {t("common.notAvailable")}
+                  </span>
+                )}
               </div>
-              <div className="flex justify-between items-center">
-                <span>
-                  {bundleIsBetter
-                    ? t("components.bundle.youSave")
-                    : t("components.bundle.youPayMore")}
-                </span>
-                <Badge
-                  className={cn(
-                    "text-lg py-1 ease-in-out duration-300 transition-colors",
-                    bundleIsBetter
-                      ? "bg-badge font-bold hover:bg-badge"
-                      : "bg-red-400 font-bold hover:bg-red-500",
-                  )}
-                >
-                  {priceFmtr.format(Math.abs(totalPrice - bundlePrice))}
-                </Badge>
-              </div>
+              {showComparisonBadge &&
+                pricing.difference !== null &&
+                pricing.differenceCurrencyCode && (
+                  <div className="flex justify-between items-center">
+                    <span>
+                      {pricing.comparison === "bundle_cheaper"
+                        ? t("components.bundle.youSave")
+                        : t("components.bundle.youPayMore")}
+                    </span>
+                    <Badge
+                      className={cn(
+                        "text-lg py-1 ease-in-out duration-300 transition-colors",
+                        pricing.comparison === "bundle_cheaper"
+                          ? "bg-badge font-bold hover:bg-badge"
+                          : "bg-red-400 font-bold hover:bg-red-500",
+                      )}
+                    >
+                      {formatCurrency(pricing.difference, pricing.differenceCurrencyCode)}
+                    </Badge>
+                  </div>
+                )}
               <div className="pt-4">
                 <Link
                   to={getBuyLink({
-                    offers: bundleIsBetter ? [offer] : (collection?.offers ?? []),
+                    offers: buyIndividually ? (collection?.offers ?? []) : [offer],
                   })}
                   className={buttonVariants({
                     className:
@@ -221,16 +240,16 @@ export function Bundle({ id, offer }: { id: string; offer: SingleOffer }) {
                   rel="noreferrer noopener"
                   onClick={() => {
                     trackEvent(
-                      bundleIsBetter ? [offer] : (collection?.offers ?? []),
-                      bundleIsBetter ? "bundle" : "single",
+                      buyIndividually ? (collection?.offers ?? []) : [offer],
+                      buyIndividually ? "single" : "bundle",
                     );
                   }}
                 >
                   <EGSIcon className="w-5 h-5" />
                   <span>
-                    {bundleIsBetter
-                      ? t("components.bundle.buyBundle")
-                      : t("components.bundle.buyIndividually")}
+                    {buyIndividually
+                      ? t("components.bundle.buyIndividually")
+                      : t("components.bundle.buyBundle")}
                   </span>
                 </Link>
               </div>
