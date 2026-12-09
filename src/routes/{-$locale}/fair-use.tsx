@@ -48,6 +48,7 @@ export const Route = createFileRoute("/{-$locale}/fair-use")({
         <p className="mb-4">{t("misc.fairUse.section4Body1")}</p>
         <p className="mb-4">{t("misc.fairUse.section4Body2")}</p>
         <p className="mb-4">{t("misc.fairUse.section4Body3")}</p>
+        <p className="mb-4">{t("misc.fairUse.section4Body4")}</p>
 
         <h2 className="text-2xl font-semibold mb-2">{t("misc.fairUse.section5Title")}</h2>
         <p className="mb-4">{t("misc.fairUse.section5Body1")}</p>

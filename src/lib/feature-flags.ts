@@ -1,5 +1,6 @@
 export const FEATURE_FLAG_DEFAULTS = {
   blog: false,
+  eneba_banner: false,
 } as const;
 
 export type FeatureFlagName = keyof typeof FEATURE_FLAG_DEFAULTS;
@@ -13,6 +14,7 @@ export type FeatureFlags = {
  */
 export const FEATURE_FLAG_KEYS: Record<FeatureFlagName, string> = {
   blog: "blog",
+  eneba_banner: "eneba_banner",
 };
 
 export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {

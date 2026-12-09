@@ -26,13 +26,13 @@ export const BaseGame: React.FC<{ offer: SingleOffer }> = ({ offer }) => {
 
   return (
     <Link
-      className="flex items-center bg-muted rounded-lg shadow-lg w-full h-16 relative mt-2 overflow-hidden group"
+      className="group relative flex h-auto min-h-[72px] w-full items-center overflow-hidden rounded-xl border border-border/60 bg-muted py-3 shadow-sm"
       to="/{-$locale}/offers/$id"
       params={{ id: game.id }}
     >
-      <span className="text-foreground font-bold absolute z-20 flex-col px-5 gap-1">
-        <h6 className="text-xs">Check the base game</h6>
-        <h4 className="text-lg font-bold">{game.title}</h4>
+      <span className="relative z-20 flex flex-col gap-0.5 px-5 font-bold text-foreground">
+        <h6 className="text-xs text-foreground/80">Check the base game</h6>
+        <h4 className="text-lg font-bold leading-snug">{game.title}</h4>
       </span>
       <span
         className={cn(

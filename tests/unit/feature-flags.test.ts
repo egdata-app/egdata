@@ -30,6 +30,10 @@ test("parseFeatureFlagOverrides parses known flags and ignores unknown or malfor
   assert.deepEqual(parseFeatureFlagOverrides("blog=true, unknown=true, malformed"), {
     blog: true,
   });
+  assert.deepEqual(parseFeatureFlagOverrides("blog=true, eneba_banner=true"), {
+    blog: true,
+    eneba_banner: true,
+  });
   assert.deepEqual(parseFeatureFlagOverrides(" blog = false "), {
     blog: false,
   });
@@ -48,8 +52,18 @@ test("extractEpicAccountIdFromEmail extracts account ID only for Epic synthetic 
 });
 
 test("normalizeFeatureFlags coerces partial or malformed API payloads safely", () => {
-  assert.deepEqual(normalizeFeatureFlags({ blog: true, extra: "ignored" }), { blog: true });
-  assert.deepEqual(normalizeFeatureFlags({ blog: "true" }), { blog: false });
+  assert.deepEqual(normalizeFeatureFlags({ blog: true, extra: "ignored" }), {
+    blog: true,
+    eneba_banner: false,
+  });
+  assert.deepEqual(normalizeFeatureFlags({ eneba_banner: true }), {
+    blog: false,
+    eneba_banner: true,
+  });
+  assert.deepEqual(normalizeFeatureFlags({ blog: "true", eneba_banner: 1 }), {
+    blog: false,
+    eneba_banner: false,
+  });
   assert.deepEqual(normalizeFeatureFlags(null), DEFAULT_FEATURE_FLAGS);
 });
 
@@ -244,10 +258,17 @@ test("evaluateFeatureFlags falls back to defaults and applies FEATURE_FLAGS_OVER
   const defaults = await evaluateFeatureFlags({ country: "US", locale: "en-US" }, {});
   assert.deepEqual(defaults, DEFAULT_FEATURE_FLAGS);
   assert.equal(defaults.blog, false);
+  assert.equal(defaults.eneba_banner, false);
 
   const overridden = await evaluateFeatureFlags(
     { country: "US", locale: "en-US" },
     { FEATURE_FLAGS_OVERRIDES: "blog=true" },
   );
-  assert.deepEqual(overridden, { blog: true });
+  assert.deepEqual(overridden, { blog: true, eneba_banner: false });
+
+  const enebaOverridden = await evaluateFeatureFlags(
+    { country: "US", locale: "en-US" },
+    { FEATURE_FLAGS_OVERRIDES: "eneba_banner=true" },
+  );
+  assert.deepEqual(enebaOverridden, { blog: false, eneba_banner: true });
 });

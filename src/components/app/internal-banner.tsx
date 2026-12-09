@@ -75,7 +75,7 @@ export const InternalBanner: React.FC<{
   }
 
   return (
-    <Alert variant="destructive" className="mt-1">
+    <Alert variant="destructive" className="relative z-10">
       <ExclamationTriangleIcon className="h-4 w-4" />
       <AlertTitle className="font-bold">Epic Internal Offer</AlertTitle>
       <AlertDescription>

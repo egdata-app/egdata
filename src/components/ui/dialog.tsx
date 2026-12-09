@@ -82,7 +82,7 @@ function Dialog({
       >
         <DialogPrimitive
           data-slot="dialog"
-          className="[display:inherit] [gap:inherit] outline-none"
+          className="[display:inherit] w-full min-w-0 grid-cols-[minmax(0,1fr)] [gap:inherit] outline-none"
         >
           {children}
           {showCloseButton && (

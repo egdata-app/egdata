@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Link } from "@/components/app/localized-link";
 import { useTranslation } from "@/lib/paraglide-react";
 import i18n from "@/lib/i18n";
 
@@ -39,6 +40,24 @@ export const Route = createFileRoute("/{-$locale}/about")({
             <li>{t("about.notList.storefront")}</li>
             <li>{t("about.notList.piracy")}</li>
           </ul>
+
+          <section id="affiliate-links" className="scroll-mt-24 flex flex-col gap-2 mb-4">
+            <h2 className="text-2xl font-bold mb-2">{t("about.affiliate.title")}</h2>
+            <p className="mb-2">{t("about.affiliate.disclosure")}</p>
+            <p className="mb-2">{t("about.affiliate.merchantDisclaimer")}</p>
+            <p className="mb-2">{t("about.affiliate.launchers")}</p>
+            <p>
+              {t("about.affiliate.privacyIntro")}{" "}
+              <Link
+                to="/{-$locale}/privacy"
+                hash="affiliate-links"
+                className="text-blue-500 hover:underline"
+              >
+                {t("about.affiliate.privacyLinkLabel")}
+              </Link>
+              .
+            </p>
+          </section>
 
           <h2 className="text-2xl font-bold mb-2">{t("about.fairUseTitle")}</h2>
           <p className="mb-4">{t("about.fairUseBody")}</p>

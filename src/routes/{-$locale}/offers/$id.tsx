@@ -9,6 +9,7 @@ import {
   OfferAsciiBackground,
   useOfferAsciiEasterEgg,
 } from "@/components/app/offer-ascii-background";
+import { OfferEnebaBanner } from "@/components/app/offer-eneba-banner";
 import { getOfferHeroImageUrl, OfferHero } from "@/components/app/offer-hero";
 import { SectionsNav } from "@/components/app/offer-sections";
 import { OpenLauncher } from "@/components/app/open-launcher";
@@ -195,6 +196,11 @@ function OfferPage() {
     enabled: Boolean(offer),
   });
   const franchise = franchises[0];
+  const hasFranchiseBanner = Boolean(
+    franchise &&
+    franchise.offers.length > 1 &&
+    (!franchise.namespaces || franchise.namespaces.length > 1),
+  );
 
   const subPath = location.pathname.split(`/${id}/`)[1];
   const normalizedSubPath = subPath?.replace(/\/$/, "") ?? "";
@@ -245,6 +251,7 @@ function OfferPage() {
     "OfferImageTall",
   ])?.url;
   const heroImageUrl = getOfferHeroImageUrl(offer);
+  const placeEnebaOnLeft = offer.offerType === "BASE_GAME";
 
   return (
     <main className="flex flex-col items-start justify-start w-full min-h-screen gap-6 relative px-4 md:px-8 pb-12 max-w-[1600px] mx-auto">
@@ -588,6 +595,14 @@ function OfferPage() {
           <InternalBanner offer={offer} />
           <BaseGame offer={offer} />
           <OfferInBundle offer={offer} />
+          {placeEnebaOnLeft && (
+            <OfferEnebaBanner
+              key={offer.id}
+              offerId={offer.id}
+              namespace={offer.namespace}
+              variant="header"
+            />
+          )}
         </div>
         <div className="flex justify-start items-start flex-col gap-4">
           <div className="flex h-auto w-full flex-wrap items-center justify-start gap-2 md:h-8 md:justify-end">
@@ -609,13 +624,17 @@ function OfferPage() {
             <OfferNotificationPopover offerId={offer.id} />
           </div>
           <OfferHero offer={offer} onEasterEggTrigger={() => asciiEasterEgg.toggle(true)} />
-          {franchise &&
-            franchise.offers.length > 1 &&
-            (!franchise.namespaces || franchise.namespaces.length > 1) && (
-              <FranchiseBanner franchise={franchise} />
-            )}
+          {hasFranchiseBanner && franchise && <FranchiseBanner franchise={franchise} />}
           {offer.description && (
             <p className="px-1 text-sm leading-7 text-muted-foreground">{offer.description}</p>
+          )}
+          {!placeEnebaOnLeft && (
+            <OfferEnebaBanner
+              key={offer.id}
+              offerId={offer.id}
+              namespace={offer.namespace}
+              variant="header"
+            />
           )}
         </div>
       </header>

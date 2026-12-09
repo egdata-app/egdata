@@ -1,3 +1,4 @@
+import { OfferEnebaBanner } from "@/components/app/offer-eneba-banner";
 import { RegionalPricing } from "@/components/app/regional-pricing";
 import { generateOfferMeta } from "@/lib/generate-offer-meta";
 import { httpClient } from "@/lib/http-client";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
   component: () => {
     const { t } = useTranslation();
     const { id } = Route.useParams();
+    const loaderData = Route.useLoaderData();
 
     return (
       <section id="offer-information" className="h-full w-full">
@@ -20,6 +22,13 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
           </h2>
         </div>
         <RegionalPricing id={id} />
+        <OfferEnebaBanner
+          key={id}
+          offerId={id}
+          namespace={loaderData?.offer?.namespace}
+          variant="price"
+          className="mt-8"
+        />
       </section>
     );
   },

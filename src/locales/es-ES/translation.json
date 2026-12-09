@@ -437,6 +437,32 @@
       "topCriticAverage": "Promedio de críticos principales",
       "criticsRecommend": "Críticos recomiendan",
       "opencriticRatingAlt": "Calificación de OpenCritic"
+    },
+    "eneba": {
+      "ariaLabel": "Claves de PC disponibles en Eneba",
+      "subtitle": "Claves de PC disponibles",
+      "partnerBadge": "Afiliado",
+      "affiliateDisclosure": "Enlace de afiliado de Eneba. Si compras a través de estos enlaces, ayudas a mantener egdata sin coste adicional.",
+      "allPlatforms": "Todas",
+      "platformKey": "Clave de {{platform}}",
+      "activatableIn": "Activable en {{country}}",
+      "globalActivation": "Activación global",
+      "fromPrice": "Desde",
+      "viewDeal": "Ver en Eneba",
+      "moreOptions_one": "Ver {{count}} opción más",
+      "moreOptions_other": "Ver {{count}} opciones más",
+      "hideOptions": "Ocultar opciones",
+      "priceSectionHeading": "Claves de PC en Eneba",
+      "priceSectionDescription": "Listados en stock compatibles para activación en {{country}}.",
+      "epicStorePrice": "Epic: {{price}}",
+      "epicFree": "Gratis",
+      "nonEpicDialog": {
+        "title": "Clave de {{platform}} — no es de Epic Games Store",
+        "description": "Este listado de Eneba se activa en {{platform}}, no en Epic Games Store. Los logros, el guardado en la nube y los DLC de Epic Games Store no se aplican a claves canjeadas en otro lanzador.",
+        "dontShowAgain": "No volver a mostrar este aviso",
+        "cancel": "Cancelar",
+        "continue": "Continuar a Eneba ({{platform}})"
+      }
     }
   },
   "search": {
@@ -1197,15 +1223,23 @@
     "notIntro": "Es importante aclarar que egdata.app no es:",
     "notList": {
       "affiliated": "Afiliado con Epic Games: Somos un proyecto independiente e impulsado por la comunidad, no respaldado ni asociado oficialmente con Epic Games de ninguna manera.",
-      "storefront": "Una tienda o mercado: No vendemos juegos ni proporcionamos opciones de compra. Nos enfocamos en proporcionar información y datos sobre la Epic Games Store.",
+      "storefront": "Una tienda o mercado: No vendemos juegos directamente ni actuamos como comercio vendedor. Nos enfocamos en ofrecer datos y analítica sobre la Epic Games Store, aunque algunas páginas incluyen enlaces salientes opcionales a la Epic Games Store o a socios externos.",
       "piracy": "Una plataforma de piratería o actividades ilegales: Condenamos enérgicamente la piratería y no proporcionamos ningún medio para acceder o distribuir contenido protegido por derechos de autor ilegalmente."
+    },
+    "affiliate": {
+      "title": "Enlaces de afiliado y ofertas de terceros",
+      "disclosure": "Para ayudar a cubrir los costes de alojamiento e infraestructura, algunas páginas de ofertas de catálogo muestran enlaces de afiliado opcionales —incluidos listados de claves de PC de Eneba con un identificador de afiliado (?af_id=...) y enlaces opcionales de Apoya a un Creador de Epic Games—. Si decides realizar una compra válida a través de estos enlaces, egdata.app puede recibir una comisión sin coste adicional para ti.",
+      "merchantDisclaimer": "egdata.app no es el vendedor ni el comercio responsable. El pago, la entrega de claves, los reembolsos, el soporte al cliente, la disponibilidad de stock y el precio final, la conversión de divisa o la elegibilidad regional de activación dependen exclusivamente de Eneba y sus vendedores externos. Los precios y conversiones de divisa mostrados en egdata.app son únicamente informativos.",
+      "launchers": "Las claves de PC de terceros enlazadas a través de Eneba pueden activarse en lanzadores distintos a la Epic Games Store (como Steam, Microsoft Store, GOG, EA App o Ubisoft Connect).",
+      "privacyIntro": "Para conocer los detalles sobre privacidad, almacenamiento en el navegador y medición de clics salientes, consulta la sección de Enlaces de afiliado y de terceros de nuestra",
+      "privacyLinkLabel": "Política de privacidad"
     },
     "fairUseTitle": "Política de uso justo",
     "fairUseBody": "egdata.app está comprometido con el cumplimiento de los principios de uso justo bajo la ley de derechos de autor. Proporcionamos información y datos solo con fines informativos, con el objetivo de educar e informar al público sobre los juegos disponibles en la Epic Games Store.",
     "fairUseFactorsTitle": "Factores clave que justifican el uso justo:",
     "fairUseFactors": {
-      "nonCommercial": "Propósito no comercial, educativo:",
-      "nonCommercialBody": "Nuestro sitio web es no comercial y busca mejorar el conocimiento público sobre los juegos de la Epic Games Store.",
+      "nonCommercial": "Propósito informativo y educativo:",
+      "nonCommercialBody": "Nuestro sitio web es una base de datos informativa independiente creada para mejorar el conocimiento público sobre los juegos de la Epic Games Store. Aunque los enlaces de afiliado opcionales ayudan a cubrir costes de alojamiento e infraestructura, nuestra base de datos y analítica siguen siendo gratuitas para la comunidad.",
       "factual": "Información factual:",
       "factualBody": "Presentamos principalmente datos factuales como títulos de juegos, fechas de lanzamiento y desarrolladores, que están menos protegidos por derechos de autor.",
       "limited": "Uso limitado:",
@@ -1263,15 +1297,23 @@
     "notIntro": "Es importante aclarar que egdata.app no es:",
     "notList": {
       "affiliated": "Afiliado con Epic Games: Somos un proyecto independiente e impulsado por la comunidad, no respaldado ni asociado oficialmente con Epic Games de ninguna manera.",
-      "storefront": "Una tienda o mercado: No vendemos juegos ni proporcionamos opciones de compra. Nos enfocamos en proporcionar información y datos sobre la Epic Games Store.",
+      "storefront": "Una tienda o mercado: No vendemos juegos directamente ni actuamos como comercio vendedor. Nos enfocamos en ofrecer datos y analítica sobre la Epic Games Store, aunque algunas páginas incluyen enlaces salientes opcionales a la Epic Games Store o a socios externos.",
       "piracy": "Una plataforma de piratería o actividades ilegales: Condenamos enérgicamente la piratería y no proporcionamos ningún medio para acceder o distribuir contenido protegido por derechos de autor ilegalmente."
+    },
+    "affiliate": {
+      "title": "Enlaces de afiliado y ofertas de terceros",
+      "disclosure": "Para ayudar a cubrir los costes de alojamiento e infraestructura, algunas páginas de ofertas de catálogo muestran enlaces de afiliado opcionales —incluidos listados de claves de PC de Eneba con un identificador de afiliado (?af_id=...) y enlaces opcionales de Apoya a un Creador de Epic Games—. Si decides realizar una compra válida a través de estos enlaces, egdata.app puede recibir una comisión sin coste adicional para ti.",
+      "merchantDisclaimer": "egdata.app no es el vendedor ni el comercio responsable. El pago, la entrega de claves, los reembolsos, el soporte al cliente, la disponibilidad de stock y el precio final, la conversión de divisa o la elegibilidad regional de activación dependen exclusivamente de Eneba y sus vendedores externos. Los precios y conversiones de divisa mostrados en egdata.app son únicamente informativos.",
+      "launchers": "Las claves de PC de terceros enlazadas a través de Eneba pueden activarse en lanzadores distintos a la Epic Games Store (como Steam, Microsoft Store, GOG, EA App o Ubisoft Connect).",
+      "privacyIntro": "Para conocer los detalles sobre privacidad, almacenamiento en el navegador y medición de clics salientes, consulta la sección de Enlaces de afiliado y de terceros de nuestra",
+      "privacyLinkLabel": "Política de privacidad"
     },
     "fairUseTitle": "Política de uso justo",
     "fairUseBody": "egdata.app está comprometido con el cumplimiento de los principios de uso justo bajo la ley de derechos de autor. Proporcionamos información y datos solo con fines informativos, con el objetivo de educar e informar al público sobre los juegos disponibles en la Epic Games Store.",
     "fairUseFactorsTitle": "Factores clave que justifican el uso justo:",
     "fairUseFactors": {
-      "nonCommercial": "Propósito no comercial, educativo:",
-      "nonCommercialBody": "Nuestro sitio web es no comercial y busca mejorar el conocimiento público sobre los juegos de la Epic Games Store.",
+      "nonCommercial": "Propósito informativo y educativo:",
+      "nonCommercialBody": "Nuestro sitio web es una base de datos informativa independiente creada para mejorar el conocimiento público sobre los juegos de la Epic Games Store. Aunque los enlaces de afiliado opcionales ayudan a cubrir costes de alojamiento e infraestructura, nuestra base de datos y analítica siguen siendo gratuitas para la comunidad.",
       "factual": "Información factual:",
       "factualBody": "Presentamos principalmente datos factuales como títulos de juegos, fechas de lanzamiento y desarrolladores, que están menos protegidos por derechos de autor.",
       "limited": "Uso limitado:",
@@ -1289,6 +1331,43 @@
     "fairUseContact": "Si tienes preguntas sobre nuestra Política de Uso Justo o crees que algún contenido infringe tu derecho de autor, contáctanos en:",
     "contactTitle": "Contáctanos",
     "contactBody": "Puedes contactarnos vía"
+  },
+  "privacyPolicy": {
+    "meta": {
+      "title": "Política de privacidad - egdata.app",
+      "description": "Cómo gestiona egdata.app las cookies, el almacenamiento local, las cuentas opcionales, la analítica y los enlaces de afiliado."
+    },
+    "title": "Política de privacidad",
+    "intro": "egdata.app es una base de datos independiente creada por la comunidad sobre la Epic Games Store. Esta Política de privacidad explica qué datos se procesan al navegar por el sitio, qué preferencias se guardan en tu navegador y cómo funcionan los enlaces de afiliado salientes.",
+    "cookiesTitle": "Cookies y almacenamiento del navegador",
+    "cookiesIntro": "Utilizamos cookies esenciales y almacenamiento del navegador para que el sitio funcione correctamente y recordar tus preferencias:",
+    "cookiesList": {
+      "essential": "Cookies esenciales de preferencias y sesión: EGDATA_COUNTRY (país y divisa de la tienda seleccionados), user_locale, user_timezone y timezone_last_check (formato de idioma y zona horaria), EGDATA_PREFERENCES (vista en cuadrícula o lista), EGDATA_COOKIES_2 (tu elección sobre cookies) y cookies de sesión de Better Auth si decides iniciar sesión.",
+      "localStorage": "localStorage y sessionStorage del navegador: se usan únicamente para el estado de la interfaz y cachés temporales, incluido egdata:eneba-non-epic-notice-dismissed (guardado localmente solo si marcas no volver a ver el aviso de lanzador distinto a Epic), listas de comparación y avisos descartados."
+    },
+    "accountsTitle": "Cuentas opcionales (OAuth de Epic Games)",
+    "accountsBody": "Iniciar sesión es totalmente opcional. Si decides acceder mediante Epic Games OAuth 2.0 (ámbito basic_profile), Better Auth procesa tu identificador de cuenta de Epic y nombre visible para habilitar funciones opcionales como tu perfil y tus preferencias de notificaciones.",
+    "analyticsTitle": "Analítica y telemetría",
+    "analyticsIntro": "Utilizamos las siguientes herramientas de analítica según tus preferencias de consentimiento:",
+    "analyticsList": {
+      "selfHosted": "Analítica propia: la telemetría alojada en nuestros servidores en analytics.egdata.app (Umami) e insights.egdata.app mide vistas de página e interacciones de forma agregada, incluidos recuentos agregados de clics salientes como los enlaces de referencia de Eneba.",
+      "optionalThirdParty": "Analítica de terceros sujeta a consentimiento: Google Analytics (con Consent Mode) y Ahrefs Analytics solo se cargan si los aceptas desde el banner de preferencias de cookies."
+    },
+    "affiliateTitle": "Enlaces de afiliado y de terceros",
+    "affiliateIntro": "Algunas páginas de ofertas de catálogo y precios muestran enlaces salientes opcionales de socios para ayudar a financiar el alojamiento y desarrollo de egdata.app:",
+    "affiliateList": {
+      "disclosure": "Divulgación de afiliación: los enlaces salientes a claves de PC en Eneba incluyen un identificador de afiliado (?af_id=...), y los enlaces opcionales a la Epic Games Store pueden incluir nuestro código de creador. Si realizas una compra válida a través de ellos, egdata.app puede recibir una comisión sin coste adicional para ti.",
+      "noThirdPartyScripts": "Sin scripts ni píxeles de seguimiento de afiliados en egdata.app: no cargamos scripts de seguimiento, balizas ni píxeles publicitarios de Eneba en nuestras páginas. Los enlaces abren directamente eneba.com, donde pasan a aplicarse la política de privacidad y las cookies de atribución de Eneba.",
+      "merchantDisclaimer": "No somos el comercio vendedor: egdata.app no vende juegos ni procesa pagos. El cobro, la entrega de claves, los reembolsos, el soporte, la disponibilidad de stock y el precio final, conversión de divisa o elegibilidad regional de activación corresponden exclusivamente a Eneba y a sus vendedores. Los precios y conversiones mostrados en egdata.app son solo informativos.",
+      "launchers": "Compatibilidad de lanzadores: las claves enlazadas en Eneba pueden activarse en lanzadores de PC distintos a la Epic Games Store (como Steam, Microsoft Store, GOG, EA App o Ubisoft Connect)."
+    },
+    "rightsTitle": "Tus opciones y derechos",
+    "rightsBody": "Puedes borrar las cookies o el localStorage desde la configuración de tu navegador en cualquier momento para restablecer preferencias y avisos descartados. Conforme a la normativa de protección de datos aplicable (incluido el RGPD), también puedes solicitar acceso o eliminación de los datos opcionales de tu cuenta si iniciaste sesión.",
+    "contactTitle": "Contacto y políticas relacionadas",
+    "contactBody": "Si tienes preguntas sobre esta Política de privacidad o tus datos, puedes escribirnos a",
+    "fairUseLinkIntro": "También puedes consultar nuestra página",
+    "aboutLinkLabel": "Acerca de",
+    "fairUseLinkLabel": "Política de uso justo"
   },
   "notifications": {
     "meta": {
@@ -1493,7 +1572,7 @@
       "section3Body": "EGData App cumple con los principios de uso justo bajo la ley de derechos de autor al proporcionar información y datos de una manera que beneficia al público sin infringir los derechos de los propietarios del contenido. Estos son los factores clave que justifican nuestro uso como uso justo:",
       "section3List": {
         "purpose": "Propósito y carácter del uso:",
-        "purposeBody": "Nuestro sitio web es no comercial y tiene como objetivo educar e informar al público sobre los juegos disponibles en la Epic Games Store. Proporcionamos información crítica, reseñas y actualizaciones, mejorando el conocimiento y la apreciación del público sobre estos juegos.",
+        "purposeBody": "Nuestro sitio web es un recurso informativo independiente diseñado para educar e informar al público sobre los juegos disponibles en la Epic Games Store. Aunque los enlaces de afiliado opcionales pueden ayudar a cubrir costes de alojamiento y mantenimiento, toda la información de la base de datos se ofrece de forma gratuita para investigación, consulta y uso comunitario.",
         "nature": "Naturaleza de la obra protegida:",
         "natureBody": "Los datos que recopilamos y presentamos consisten en información factual como títulos de juegos, fechas de lanzamiento, desarrolladores y actualizaciones. La información factual está menos protegida por la ley de derechos de autor que las obras creativas.",
         "amount": "Cantidad y sustancialidad:",
@@ -1505,6 +1584,7 @@
       "section4Body1": "Nuestro Sitio rastrea y actualiza automáticamente los datos de los juegos para garantizar que la información que proporcionamos sea actual y precisa. Este proceso automatizado implica recopilar información públicamente disponible de la Epic Games Store y otras fuentes confiables.",
       "section4Body2": "Al mantener nuestra base de datos actualizada, nos aseguramos de que los usuarios tengan acceso a la última información sobre sus juegos favoritos, incluidos nuevos lanzamientos, actualizaciones y cambios en la disponibilidad.",
       "section4Body3": "En cuanto a los recursos gráficos, cargamos las imágenes directamente desde los servidores de la Epic Games Store. No almacenamos ninguna imagen en nuestros servidores.",
+      "section4Body4": "Cuando las páginas muestren listados opcionales de socios externos (como claves de PC en Eneba), los precios mostrados, las conversiones de divisa, el stock y las etiquetas de activación regional se ofrecen únicamente a título informativo. EGData App no es el vendedor ni el comercio responsable; el pago, la entrega de claves, los reembolsos, el soporte y la elegibilidad final se rigen exclusivamente por el mercado de terceros y sus vendedores, y las claves enlazadas pueden activarse en lanzadores distintos a la Epic Games Store.",
       "section5Title": "5. Aviso sobre datos filtrados",
       "section5Body1": "Cualquier dato que parezca estar filtrado en nuestro Sitio proviene de información públicamente disponible proporcionada por la Epic Games Store. No tenemos acceso a datos confidenciales o privados que no sean de acceso público. Por lo tanto, es responsabilidad de los editores proteger sus próximas propiedades intelectuales (PI), juegos, contenido descargable (DLC) y otra información confidencial dentro del portal de desarrolladores de Epic Games.",
       "section5Body2": "Se recomienda a los editores que aseguren que la información confidencial esté debidamente protegida y no se haga pública inadvertidamente. EGData App no puede ser responsable de ninguna información filtrada que haya sido obtenida de fuentes públicamente disponibles.",

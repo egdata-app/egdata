@@ -26,7 +26,7 @@ export const FranchiseBanner = ({ franchise }: { franchise: Franchise }) => {
     <Link
       to="/{-$locale}/franchises/$id"
       params={{ id: franchise._id }}
-      className="block w-full mt-2 group overflow-hidden rounded-lg relative min-h-[60px] bg-secondary/20 border border-secondary/30"
+      className="group relative flex min-h-[72px] w-full items-center overflow-hidden rounded-xl border border-border/60 bg-secondary/20 shadow-sm"
     >
       {backgroundImage && (
         <div
@@ -45,7 +45,7 @@ export const FranchiseBanner = ({ franchise }: { franchise: Franchise }) => {
         )}
       />
 
-      <div className="relative z-20 p-3 flex flex-col justify-center h-full">
+      <div className="relative z-20 flex flex-col justify-center px-5 py-3">
         <span className="text-lg font-bold text-left text-foreground drop-shadow-md">
           Check the {franchise.name} Franchise
         </span>

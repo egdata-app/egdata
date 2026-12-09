@@ -43,13 +43,13 @@ export const OfferInBundle: React.FC<{ offer: SingleOffer }> = ({ offer }) => {
 
   return (
     <Link
-      className="flex items-center bg-muted rounded-lg shadow-lg w-full h-16 relative overflow-hidden group"
+      className="group relative flex h-auto min-h-[72px] w-full items-center overflow-hidden rounded-xl border border-border/60 bg-muted py-3 shadow-sm"
       to="/{-$locale}/offers/$id"
       params={{ id: bundle.id }}
     >
-      <span className="text-foreground font-bold absolute z-20 flex-col px-5 gap-1">
-        <h6 className="text-xs">This offer is part of</h6>
-        <h4 className="text-lg font-bold">{bundle.title}</h4>
+      <span className="relative z-20 flex flex-col gap-0.5 px-5 font-bold text-foreground">
+        <h6 className="text-xs text-foreground/80">This offer is part of</h6>
+        <h4 className="text-lg font-bold leading-snug">{bundle.title}</h4>
       </span>
       <span
         className={cn(
