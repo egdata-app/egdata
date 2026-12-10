@@ -1280,7 +1280,15 @@
       "searchPlaceholder": "Buscar registros de cambios...",
       "searchButton": "Buscar",
       "loading": "Cargando...",
-      "error": "Error al obtener los datos"
+      "error": "Error al obtener los datos",
+      "subtitle": "Diferencias en vivo del catalogo de Epic Games Store entre ofertas, items, assets, compilaciones y sandboxes.",
+      "allTypes": "Todo",
+      "filteringEntity": "Filtrado por entidad",
+      "clearFilters": "Limpiar filtros",
+      "emptyTitle": "No hay cambios que coincidan con tus filtros",
+      "emptyDescription": "Prueba con otro termino de busqueda o restablece los filtros activos.",
+      "tookMs": "{{ms}} ms",
+      "totalEntries": "{{count}} entradas"
     },
     "detail": {
       "meta": {
@@ -1288,7 +1296,77 @@
       },
       "loading": "Cargando...",
       "error": "Error al cargar los detalles del cambio",
-      "notFound": "Cambio no encontrado"
+      "notFound": "Cambio no encontrado",
+      "backToChangelog": "Registro de cambios",
+      "viewEntity": "Abrir entidad",
+      "viewAllEntityChanges": "Todos los cambios de esta entidad",
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Enlace copiado",
+      "diffView": "Diferencias",
+      "rawJsonView": "JSON sin formato",
+      "summaryChanges": "{{count}} cambios de campo",
+      "recordedAt": "Registrado",
+      "notFoundDescription": "Es posible que esta entrada del registro de cambios se haya eliminado o que el ID no sea valido.",
+      "metaTitleWithEntity": "{{title}} - Registro de cambios | egdata.app"
+    },
+    "contextTypes": {
+      "offer": "Oferta",
+      "item": "Item",
+      "asset": "Asset",
+      "build": "Compilacion",
+      "sandbox": "Sandbox"
+    },
+    "actions": {
+      "insert": "Insercion",
+      "update": "Actualizacion",
+      "delete": "Eliminacion"
+    },
+    "entry": {
+      "previousValue": "Valor anterior",
+      "newValue": "Valor nuevo",
+      "before": "Antes",
+      "after": "Despues",
+      "expand": "Expandir detalles",
+      "collapse": "Contraer detalles",
+      "copyId": "Copiar ID del cambio",
+      "copyValue": "Copiar",
+      "copied": "Copiado",
+      "viewDetail": "Abrir detalle del cambio",
+      "filterByEntity": "Filtrar por esta entidad",
+      "showMoreChanges": "Mostrar {{count}} cambios mas",
+      "closePreview": "Cerrar vista previa"
+    },
+    "timeline": {
+      "today": "Hoy",
+      "yesterday": "Ayer"
+    },
+    "density": {
+      "label": "Densidad de vista",
+      "expanded": "Expandido",
+      "compact": "Compacto"
+    },
+    "charts": {
+      "analyticsTitle": "Analitica de actividad (ultimos 12 meses)",
+      "showAnalytics": "Mostrar analitica",
+      "hideAnalytics": "Ocultar analitica",
+      "totalChangesLabel": "Cambios (1a)",
+      "insertsLabel": "Inserciones",
+      "updatesLabel": "Actualizaciones",
+      "deletesLabel": "Eliminaciones",
+      "dailyTitle": "Cambios diarios",
+      "dailyDescription": "Cambios diarios del catalogo en los ultimos 12 meses",
+      "dailySeriesLabel": "Cambios diarios",
+      "weekdaysTitle": "Cambios por dia de la semana",
+      "weekdaysDescription": "Cambios acumulados agrupados por dia de la semana",
+      "weekdaysSeriesLabel": "Cambios totales",
+      "weekdaysPeak": "{{weekday}} es el dia con mas cambios",
+      "weekdaysPeakDiff": "+{{percent}}% respecto al siguiente dia con mas cambios",
+      "fieldsTitle": "Cambios por campo",
+      "fieldsDescription": "Campos modificados con mayor frecuencia",
+      "fieldsSeriesLabel": "Cambios",
+      "typesTitle": "Tipos de cambio",
+      "typesDescription": "Desglose de inserciones, actualizaciones y eliminaciones",
+      "noData": "No hay datos disponibles para mostrar."
     }
   },
   "privacy": {

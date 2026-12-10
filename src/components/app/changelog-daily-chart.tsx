@@ -1,5 +1,5 @@
 import * as React from "react";
-import { LineChart, Line, CartesianGrid, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   type ChartConfig,
@@ -7,114 +7,148 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { useLocale } from "@/hooks/use-locale";
+import { useTranslation } from "@/lib/i18n";
 import type { ChangelogStats } from "@/types/changelog";
 
-const chartConfig = {
-  views: {
-    label: "Daily Changes",
-  },
-  changes: {
-    label: "Daily Changes",
-    color: "hsl(var(--chart-1))",
-  },
-} satisfies ChartConfig;
+function parseUtcDay(dayKey: string): Date | null {
+  const parsed = new Date(`${dayKey}T00:00:00Z`);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
 
-export function ChangelogDailyChart({ chartData }: { chartData: ChangelogStats["dailyChanges"] }) {
-  // Fill the missing days from the beginning to the end
-  const filledData = React.useMemo<Record<string, number>>(() => {
-    if (!chartData) return {};
+export function ChangelogDailyChart({
+  chartData,
+}: {
+  chartData?: ChangelogStats["dailyChanges"] | null;
+}) {
+  const { t } = useTranslation();
+  const { locale } = useLocale();
+  const resolvedLocale = locale || "en-US";
 
-    const filledData: Record<string, number> = {};
-    const keys = Object.keys(chartData);
-    const sortedKeys = keys.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+  const chartConfig = React.useMemo(
+    () =>
+      ({
+        views: {
+          label: t("changelog.charts.dailySeriesLabel"),
+        },
+        changes: {
+          label: t("changelog.charts.dailySeriesLabel"),
+          color: "hsl(var(--chart-1))",
+        },
+      }) satisfies ChartConfig,
+    [t],
+  );
 
-    if (sortedKeys.length === 0) return {};
+  // Fill the missing days from the beginning to the end in UTC so date keys never shift by timezone
+  const seriesData = React.useMemo(() => {
+    if (!chartData) return [];
 
-    const startDate = new Date(sortedKeys[0]);
-    const endDate = new Date(sortedKeys[sortedKeys.length - 1]);
+    const sortedKeys = Object.keys(chartData)
+      .filter((key) => parseUtcDay(key) !== null)
+      .sort((a, b) => a.localeCompare(b));
+
+    if (sortedKeys.length === 0) return [];
+
+    const startDate = parseUtcDay(sortedKeys[0]);
+    const endDate = parseUtcDay(sortedKeys[sortedKeys.length - 1]);
+    if (!startDate || !endDate) return [];
+
+    const result: Array<{ date: string; changes: number }> = [];
 
     for (
-      let currentDate = new Date(startDate);
+      const currentDate = new Date(startDate.getTime());
       currentDate <= endDate;
-      currentDate.setDate(currentDate.getDate() + 1)
+      currentDate.setUTCDate(currentDate.getUTCDate() + 1)
     ) {
-      const year = currentDate.getFullYear();
-      const month = String(currentDate.getMonth() + 1).padStart(2, "0");
-      const day = String(currentDate.getDate()).padStart(2, "0");
+      const year = currentDate.getUTCFullYear();
+      const month = String(currentDate.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(currentDate.getUTCDate()).padStart(2, "0");
       const formattedDate = `${year}-${month}-${day}`;
 
-      filledData[formattedDate] = (chartData as Record<string, number>)[formattedDate] || 0;
+      result.push({
+        date: formattedDate,
+        changes: (chartData as Record<string, number>)[formattedDate] ?? 0,
+      });
     }
 
-    return filledData;
+    return result;
   }, [chartData]);
 
   return (
-    <Card>
-      <CardHeader className="flex flex-col items-stretch space-y-0 border-b p-0 sm:flex-row">
+    <Card className="rounded-xl border border-white/10 bg-card/80">
+      <CardHeader className="flex flex-col items-stretch space-y-0 border-b border-white/10 p-0 sm:flex-row">
         <div className="flex flex-1 flex-col justify-center gap-1 px-6 py-5 sm:py-6">
-          <CardTitle>Offer Changes</CardTitle>
-          <CardDescription>Showing daily changes for the last year</CardDescription>
+          <CardTitle>{t("changelog.charts.dailyTitle")}</CardTitle>
+          <CardDescription>{t("changelog.charts.dailyDescription")}</CardDescription>
         </div>
       </CardHeader>
       <CardContent className="px-2 sm:p-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
-          <LineChart
-            accessibilityLayer
-            data={Object.entries(filledData || {}).map(([key, value]) => ({
-              date: key,
-              changes: value,
-            }))}
-            margin={{
-              left: 12,
-              right: 12,
-            }}
-          >
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="date"
-              tickLine={true}
-              axisLine={false}
-              tickMargin={8}
-              minTickGap={32}
-              tickFormatter={(value) => {
-                const date = new Date(value);
-                return date.toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                });
+        {seriesData.length === 0 ? (
+          <div className="flex h-[250px] items-center justify-center text-sm text-muted-foreground">
+            {t("changelog.charts.noData")}
+          </div>
+        ) : (
+          <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+            <LineChart
+              accessibilityLayer
+              data={seriesData}
+              margin={{
+                left: 12,
+                right: 12,
               }}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              tickFormatter={(value) => value}
-            />
-            <ChartTooltip
-              content={
-                <ChartTooltipContent
-                  className="w-[150px]"
-                  nameKey="views"
-                  labelFormatter={(value) => {
-                    return new Date(value).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    });
-                  }}
-                />
-              }
-            />
-            <Line
-              type="monotone"
-              dataKey={"changes"}
-              stroke={"var(--color-changes)"}
-              strokeWidth={2}
-              dot={false}
-            />
-          </LineChart>
-        </ChartContainer>
+            >
+              <CartesianGrid vertical={false} />
+              <XAxis
+                dataKey="date"
+                tickLine={true}
+                axisLine={false}
+                tickMargin={8}
+                minTickGap={32}
+                tickFormatter={(value) => {
+                  const date = parseUtcDay(String(value));
+                  if (!date) return String(value);
+                  return date.toLocaleDateString(resolvedLocale, {
+                    month: "short",
+                    day: "numeric",
+                    timeZone: "UTC",
+                  });
+                }}
+              />
+              <YAxis
+                allowDecimals={false}
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                tickFormatter={(value) => Number(value).toLocaleString(resolvedLocale)}
+              />
+              <ChartTooltip
+                content={
+                  <ChartTooltipContent
+                    className="w-[170px]"
+                    nameKey="views"
+                    labelFormatter={(value) => {
+                      const date = parseUtcDay(String(value));
+                      if (!date) return String(value ?? "");
+                      return date.toLocaleDateString(resolvedLocale, {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      });
+                    }}
+                  />
+                }
+              />
+              <Line
+                type="monotone"
+                dataKey="changes"
+                stroke="var(--color-changes)"
+                strokeWidth={2}
+                dot={false}
+              />
+            </LineChart>
+          </ChartContainer>
+        )}
       </CardContent>
     </Card>
   );

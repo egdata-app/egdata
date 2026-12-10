@@ -1,10 +1,22 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { zodSearchValidator } from "@tanstack/router-zod-adapter";
+import { useDebounce } from "@uidotdev/usehooks";
+import { BarChart3, ChevronDown, ChevronUp, Loader2, Search, X } from "lucide-react";
+import { z } from "zod";
 import { ChangelogDailyChart } from "@/components/app/changelog-daily-chart";
 import { ChangelogFieldsChart } from "@/components/app/changelog-fields.chart";
 import { ChangelogTypesChart } from "@/components/app/changelog-types-chart";
 import { ChangelogWeekdaysChart } from "@/components/app/changelog-weekdays-chart";
-import { ChangeTracker } from "@/components/app/changelog/item";
+import {
+  ChangelogDensityToggle,
+  ChangelogEmptyState,
+  ChangelogSkeleton,
+  ChangelogTimeline,
+} from "@/components/app/changelog/timeline";
 import { DynamicPagination } from "@/components/app/dynamic-pagination";
-import type { Change } from "@/components/modules/changelist";
+import { Link } from "@/components/app/localized-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,31 +27,52 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
+import { useLocale } from "@/hooks/use-locale";
 import { ClientOnly } from "@/lib/cllient-only";
 import { generateOfferMeta } from "@/lib/generate-offer-meta";
 import { httpClient } from "@/lib/http-client";
+import i18n, { useTranslation } from "@/lib/i18n";
+import { offerChangeFields } from "@/lib/offer-change-fields";
 import {
   fetchV1CursorPageAt,
   getV1TotalPages,
   type V1CursorPaginationMeta,
 } from "@/lib/v1-adapters";
-import { offerChangeFields } from "@/lib/offer-change-fields";
 import { offerOnlyQueryOptions, resolveQueryLocale } from "@/queries/offer";
-import type { ChangelogStats } from "@/types/changelog";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { Link } from "@/components/app/localized-link";
-import { useDebounce } from "@uidotdev/usehooks";
-import { Loader2 } from "lucide-react";
-import { useState } from "react";
-import { useLocale } from "@/hooks/use-locale";
-import { useTranslation } from "@/lib/paraglide-react";
-import i18n from "@/lib/i18n";
+import type { ChangelogActionType, ChangelogEntry, ChangelogStats } from "@/types/changelog";
+
+const changelogSearchSchema = z.object({
+  query: z
+    .preprocess(
+      (value) => (typeof value === "string" && value.trim().length > 0 ? value : undefined),
+      z.string().optional(),
+    )
+    .optional(),
+  type: z
+    .preprocess(
+      (value) =>
+        value === "insert" || value === "update" || value === "delete" ? value : undefined,
+      z.enum(["insert", "update", "delete"]).optional(),
+    )
+    .optional(),
+  field: z
+    .preprocess(
+      (value) => (typeof value === "string" && value.trim().length > 0 ? value : undefined),
+      z.string().optional(),
+    )
+    .optional(),
+  page: z
+    .preprocess((value) => {
+      const num =
+        typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+      return Number.isInteger(num) && num >= 1 ? num : undefined;
+    }, z.number().int().min(1).optional())
+    .optional(),
+});
 
 type ChangelogWithPagination = {
-  elements: Change[];
+  elements: ChangelogEntry[];
   page: number;
   limit: number;
   totalCount: number | null;
@@ -48,7 +81,13 @@ type ChangelogWithPagination = {
   hasPreviousPage: boolean;
 };
 
-const getChangelog = (id: string, page: number, query?: string, field?: string, type?: string) => {
+const getChangelog = (
+  id: string,
+  page: number,
+  query?: string,
+  field?: string,
+  type?: ChangelogActionType,
+) => {
   const trimmedQuery = query?.trim() || undefined;
   const limit = 20;
   return {
@@ -56,19 +95,22 @@ const getChangelog = (id: string, page: number, query?: string, field?: string, 
     queryFn: async () => {
       try {
         const { envelope, resolvedPage, hasMore, total } = await fetchV1CursorPageAt<
-          Change[],
+          ChangelogEntry[],
           V1CursorPaginationMeta
         >(
           (cursor) =>
-            httpClient.v1GetEnvelope<Change[], V1CursorPaginationMeta>(`/offers/${id}/changelog`, {
-              params: {
-                cursor,
-                limit,
-                query: trimmedQuery,
-                field,
-                type,
+            httpClient.v1GetEnvelope<ChangelogEntry[], V1CursorPaginationMeta>(
+              `/offers/${id}/changelog`,
+              {
+                params: {
+                  cursor,
+                  limit,
+                  query: trimmedQuery,
+                  field,
+                  type,
+                },
               },
-            }),
+            ),
           page,
           `offer-changelog:${id}:${trimmedQuery ?? ""}:${field ?? ""}:${type ?? ""}`,
         );
@@ -94,18 +136,31 @@ const getChangelog = (id: string, page: number, query?: string, field?: string, 
 export const Route = createFileRoute("/{-$locale}/offers/$id/changelog")({
   component: ChangelogPage,
 
-  loader: async ({ params, context }) => {
+  validateSearch: zodSearchValidator(changelogSearchSchema),
+
+  loaderDeps: ({ search }) => ({
+    query: search.query,
+    type: search.type,
+    field: search.field,
+    page: search.page ?? 1,
+  }),
+
+  loader: async ({ params, context, deps }) => {
     const { queryClient, locale, cookies } = context;
     const { id } = params;
     const resolvedLocale = resolveQueryLocale(
       import.meta.env.SSR ? locale : (locale ?? cookies?.user_locale),
     );
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
+    const page = deps.page ?? 1;
+    const query = deps.query?.trim() || undefined;
+    const field = deps.field;
+    const type = deps.type;
 
     if (import.meta.env.SSR) {
       const [offer] = await Promise.all([
         queryClient.ensureQueryData(offerQuery).catch(() => null),
-        queryClient.prefetchQuery(getChangelog(id, 1)),
+        queryClient.prefetchQuery(getChangelog(id, page, query, field, type)),
       ]);
 
       return {
@@ -117,7 +172,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/changelog")({
     }
 
     const cachedOffer = queryClient.getQueryData(offerQuery.queryKey);
-    void queryClient.prefetchQuery(getChangelog(id, 1));
+    void queryClient.prefetchQuery(getChangelog(id, page, query, field, type));
 
     return {
       id,
@@ -159,7 +214,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/changelog")({
   },
 });
 
-const changelogTypes = {
+const changelogTypes: Record<ChangelogActionType, { label: string; color: string }> = {
   update: {
     label: "Update",
     color: "hsl(var(--chart-1))",
@@ -177,15 +232,50 @@ const changelogTypes = {
 function ChangelogPage() {
   const { t } = useTranslation();
   const { id } = Route.useParams();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { locale } = useLocale();
-  const [page, setPage] = useState(1);
-  const [query, setQuery] = useState<string | undefined>(undefined);
-  const debouncedQuery = useDebounce(query, 500);
-  const [field, setField] = useState<string | undefined>(undefined);
-  const [type, setType] = useState<string | undefined>(undefined);
-  const { data, isLoading, isFetching } = useQuery(
-    getChangelog(id, page, debouncedQuery, field, type),
-  );
+  const resolvedLocale = locale || "en-US";
+
+  const page = search.page ?? 1;
+  const type = search.type;
+  const field = search.field;
+  const urlQuery = search.query?.trim() || undefined;
+
+  const [searchInput, setSearchInput] = useState(search.query ?? "");
+  const debouncedQuery = useDebounce(searchInput, 450);
+  const [compact, setCompact] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
+
+  const lastNavigatedQueryRef = useRef<string | undefined>(urlQuery);
+
+  // Sync external URL changes (e.g. browser back/forward) into the local input
+  useEffect(() => {
+    if (urlQuery !== lastNavigatedQueryRef.current) {
+      lastNavigatedQueryRef.current = urlQuery;
+      setSearchInput(search.query ?? "");
+    }
+  }, [urlQuery, search.query]);
+
+  // Push debounced search input changes to the URL search params
+  useEffect(() => {
+    const normalizedDebounced = debouncedQuery.trim() || undefined;
+    if (normalizedDebounced === urlQuery) return;
+
+    lastNavigatedQueryRef.current = normalizedDebounced;
+    void navigate({
+      search: (prev) => ({
+        ...prev,
+        query: normalizedDebounced,
+        page: undefined,
+      }),
+      replace: true,
+      resetScroll: false,
+    });
+  }, [debouncedQuery, urlQuery, navigate]);
+
+  const { data, isLoading, isFetching } = useQuery(getChangelog(id, page, urlQuery, field, type));
+
   const { data: stats } = useQuery({
     queryKey: ["changelog-stats", { id }],
     queryFn: () =>
@@ -198,62 +288,70 @@ function ChangelogPage() {
       }),
   });
 
-  const { data: offer } = useQuery(offerOnlyQueryOptions(id, locale));
+  const { data: offer } = useQuery(offerOnlyQueryOptions(id, resolvedLocale));
 
-  if (isLoading) {
-    return (
-      <section className="flex flex-col gap-4 mt-6">
-        <div className="border-b border-border/60 pb-3 mb-5">
-          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            {t("offerDetail.changelog.title")}
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {Array.from({ length: 8 }).map((_, index) => (
-            <div
-              // biome-ignore lint/suspicious/noArrayIndexKey: This is a fallback component
-              key={index}
-              className="rounded-xl border border-white/10 bg-card/80 p-5 flex flex-col gap-4"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <Skeleton className="h-5 w-20 rounded-md" />
-                <Skeleton className="h-4 w-24 rounded-md" />
-              </div>
-              <Skeleton className="h-4 w-3/4 rounded-md" />
-              <Skeleton className="h-40 w-full rounded-lg" />
-            </div>
-          ))}
-        </div>
-      </section>
+  const elements = data?.elements;
+  const sortedEntries = useMemo(() => {
+    const items = Array.isArray(elements) ? elements : [];
+    return [...items].sort(
+      (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
     );
-  }
+  }, [elements]);
 
-  if (!data) {
-    return (
-      <section className="flex flex-col gap-4 mt-6">
-        <div className="border-b border-border/60 pb-3 mb-5">
-          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            {t("offerDetail.changelog.title")}
-          </h2>
-        </div>
-        <div className="rounded-xl border border-white/10 bg-card/80 px-6 py-16 text-center">
-          <p className="font-display text-lg sm:text-xl font-semibold text-muted-foreground">
-            {t("offerDetail.changelog.noChangelog")}
-          </p>
-        </div>
-      </section>
+  const fieldOptions = useMemo(() => {
+    if (!field || offerChangeFields.includes(field)) return offerChangeFields;
+    return [field, ...offerChangeFields];
+  }, [field]);
+
+  const statsSummary = useMemo(() => {
+    if (!stats) return null;
+    const inserts = stats.changeTypes?.insert ?? 0;
+    const updates = stats.changeTypes?.update ?? 0;
+    const deletes = stats.changeTypes?.delete ?? 0;
+    const dailyTotal = Object.values(stats.dailyChanges ?? {}).reduce(
+      (sum, count) => sum + (typeof count === "number" ? count : 0),
+      0,
     );
-  }
-  const changelogItems = Array.isArray(data.elements) ? data.elements : [];
+    const total = inserts + updates + deletes || dailyTotal;
+    return { total, inserts, updates, deletes };
+  }, [stats]);
+
+  const hasActiveFilters = Boolean(type || field || searchInput.trim() || urlQuery);
+
+  const handleResetFilters = () => {
+    lastNavigatedQueryRef.current = undefined;
+    setSearchInput("");
+    void navigate({
+      search: {},
+      replace: true,
+      resetScroll: false,
+    });
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    const safePage = Math.max(1, nextPage);
+    void navigate({
+      search: (prev) => ({
+        ...prev,
+        page: safePage > 1 ? safePage : undefined,
+      }),
+      resetScroll: false,
+    });
+    window.scrollTo({
+      top: document.getElementById("changelog-title")?.offsetTop,
+      behavior: "smooth",
+    });
+  };
 
   return (
-    <section className="flex flex-col gap-4 mt-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between border-b border-border/60 pb-3 mb-5">
+    <section className="mt-6 flex flex-col gap-5">
+      {/* Section Header */}
+      <div className="flex flex-col gap-3 border-b border-border/60 pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="inline-flex flex-wrap items-center gap-2.5">
           <TooltipTrigger>
-            <span tabIndex={0} className="inline-flex gap-2 items-center">
+            <span tabIndex={0} className="inline-flex items-center gap-2">
               <h2
-                className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground underline decoration-dotted underline-offset-4 decoration-border/60"
+                className="font-display text-xl font-bold tracking-tight text-foreground underline decoration-dotted decoration-border/60 underline-offset-4 sm:text-2xl"
                 id="changelog-title"
               >
                 {t("offerDetail.changelog.title")}
@@ -261,7 +359,7 @@ function ChangelogPage() {
             </span>
             <Tooltip
               placement="top start"
-              className="bg-background border border-white/10 flex-col items-start gap-1 p-3 shadow-lg"
+              className="flex-col items-start gap-1 border border-white/10 bg-background p-3 shadow-lg"
             >
               <p className="text-sm text-muted-foreground">{t("offerDetail.changelog.tooltip")}</p>
               <p className="text-sm text-muted-foreground">
@@ -269,7 +367,7 @@ function ChangelogPage() {
                 <Link
                   to="/{-$locale}/sandboxes/$id/changelog"
                   params={{ id: offer?.namespace ?? "epic" }}
-                  className="underline decoration-dotted underline-offset-4 decoration-border/60 hover:text-foreground transition-colors duration-150"
+                  className="underline decoration-dotted decoration-border/60 underline-offset-4 transition-colors duration-150 hover:text-foreground"
                 >
                   {t("offerDetail.changelog.sandboxChangelog")}
                 </Link>
@@ -277,170 +375,237 @@ function ChangelogPage() {
               </p>
             </Tooltip>
           </TooltipTrigger>
-          {data.totalCount !== null && (
+          {data?.totalCount !== null && data?.totalCount !== undefined && (
             <span className="inline-flex items-center rounded-full border border-white/10 bg-card/80 px-2.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
-              {data.totalCount.toLocaleString(locale)}
+              {data.totalCount.toLocaleString(resolvedLocale)}
             </span>
           )}
-          {isFetching && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap gap-2 items-center">
-            <Select
-              selectedKey={type ?? "all"}
-              onSelectionChange={(value) => {
-                const str = String(value);
-                setType(str === "all" ? undefined : str);
-                setPage(1);
-              }}
-              placeholder={t("offerDetail.changelog.allTypes")}
-            >
-              <SelectTrigger className="w-[140px] border-white/10 bg-card/80 transition-colors duration-150 hover:border-primary/60">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem id="all">{t("offerDetail.changelog.allTypes")}</SelectItem>
-                <Separator className="my-2" />
-                <SelectItem id="insert" textValue={t("offerDetail.changelog.typeInsert")}>
-                  <ChangeTypeBubble type="insert" />
-                </SelectItem>
-                <SelectItem id="update" textValue={t("offerDetail.changelog.typeUpdate")}>
-                  <ChangeTypeBubble type="update" />
-                </SelectItem>
-                <SelectItem id="delete" textValue={t("offerDetail.changelog.typeDelete")}>
-                  <ChangeTypeBubble type="delete" />
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <Select
-              selectedKey={field ?? "all"}
-              onSelectionChange={(value) => {
-                const str = String(value);
-                setField(str === "all" ? undefined : str);
-                setPage(1);
-              }}
-              placeholder={t("offerDetail.changelog.selectField")}
-            >
-              <SelectTrigger className="w-[160px] border-white/10 bg-card/80 transition-colors duration-150 hover:border-primary/60">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem id="all">{t("offerDetail.changelog.allFields")}</SelectItem>
-                <Separator className="my-2" />
-                {offerChangeFields.map((field) => (
-                  <SelectItem key={field} id={field}>
-                    {field}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              placeholder={t("offerDetail.changelog.search")}
-              className="w-full sm:w-48 border-white/10 bg-card/80 transition-colors duration-150 hover:border-primary/60"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setPage(1);
-              }}
+          {isFetching && (
+            <Loader2
+              className="size-4 animate-spin text-muted-foreground"
+              aria-label={t("changelog.index.loading")}
             />
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-white/10 bg-card/80 transition-colors duration-150 hover:border-primary/60"
-              onPress={() => {
-                setPage(page - 1);
-              }}
-              isDisabled={page === 1}
-            >
-              {t("offerDetail.changelog.previous")}
-            </Button>
-            <div className="flex items-center gap-2">
-              <p className="text-sm text-muted-foreground tabular-nums whitespace-nowrap">
-                {data.totalPages !== null
-                  ? t("offerDetail.changelog.pageOf", { page, totalPages: data.totalPages })
-                  : `Page ${page}`}
-              </p>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <ChangelogDensityToggle compact={compact} onChange={setCompact} />
+        </div>
+      </div>
+
+      {/* Compact Stats KPI Strip + Collapsible Analytics Panel */}
+      {stats && statsSummary && (
+        <div className="overflow-hidden rounded-xl border border-white/10 bg-card/80">
+          <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-6">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  {t("changelog.charts.totalChangesLabel")}
+                </span>
+                <span className="font-mono text-base font-semibold text-foreground tabular-nums">
+                  {statsSummary.total.toLocaleString(resolvedLocale)}
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-emerald-400/90">
+                  {t("changelog.charts.insertsLabel")}
+                </span>
+                <span className="font-mono text-base font-semibold text-emerald-400 tabular-nums">
+                  +{statsSummary.inserts.toLocaleString(resolvedLocale)}
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-sky-400/90">
+                  {t("changelog.charts.updatesLabel")}
+                </span>
+                <span className="font-mono text-base font-semibold text-sky-400 tabular-nums">
+                  ~{statsSummary.updates.toLocaleString(resolvedLocale)}
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-rose-400/90">
+                  {t("changelog.charts.deletesLabel")}
+                </span>
+                <span className="font-mono text-base font-semibold text-rose-400 tabular-nums">
+                  -{statsSummary.deletes.toLocaleString(resolvedLocale)}
+                </span>
+              </div>
             </div>
+
             <Button
               variant="outline"
               size="sm"
-              className="border-white/10 bg-card/80 transition-colors duration-150 hover:border-primary/60"
-              onPress={() => {
-                setPage(page + 1);
-              }}
-              isDisabled={!data.hasNextPage}
+              onPress={() => setShowAnalytics((prev) => !prev)}
+              aria-expanded={showAnalytics}
+              className="self-start border-white/10 bg-background/50 transition-colors hover:border-primary/50 sm:self-auto"
             >
-              {t("offerDetail.changelog.next")}
+              <BarChart3 className="size-3.5 text-primary" aria-hidden="true" />
+              <span>
+                {showAnalytics
+                  ? t("changelog.charts.hideAnalytics")
+                  : t("changelog.charts.showAnalytics")}
+              </span>
+              {showAnalytics ? (
+                <ChevronUp className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              )}
             </Button>
           </div>
+
+          {showAnalytics && (
+            <ClientOnly>
+              <div className="flex flex-col gap-4 border-t border-white/10 p-4">
+                <ChangelogDailyChart chartData={stats.dailyChanges} />
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  <ChangelogWeekdaysChart chartData={stats.weekdayChanges} />
+                  <ChangelogFieldsChart chartData={stats.changeFields} />
+                  <ChangelogTypesChart chartData={stats.changeTypes} />
+                </div>
+              </div>
+            </ClientOnly>
+          )}
         </div>
-      </div>
-      <div className="flex flex-col w-full gap-4 [&>[data-slot=card]]:rounded-xl [&>[data-slot=card]]:border [&>[data-slot=card]]:border-white/10 [&>[data-slot=card]]:bg-card/80 [&>[data-slot=card]]:transition-[box-shadow,border-color,background-color] [&>[data-slot=card]]:duration-200 [&>[data-slot=card]]:ease-out [&>[data-slot=card]:hover]:bg-card [&>[data-slot=card]:hover]:border-primary/60 [&>[data-slot=card]:hover]:shadow-lg [&>[data-slot=card]:hover]:shadow-black/35">
-        {changelogItems
-          .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-          .map((changelist) => (
-            <ChangeTracker
-              _id={changelist._id}
-              key={changelist._id}
-              timestamp={changelist.timestamp}
-              // @ts-expect-error
-              document={changelist.document}
-              // @ts-expect-error
-              metadata={changelist.metadata}
-            />
-          ))}
-        {changelogItems.length === 0 && (
-          <div className="rounded-xl border border-white/10 bg-card/80 px-6 py-12 text-center">
-            <p className="text-sm font-medium text-muted-foreground">
-              {t("offerDetail.common.noChangesFound")}
-            </p>
-          </div>
-        )}
-      </div>
-      <div className="[&_button]:transition-colors [&_button]:duration-150">
-        <DynamicPagination
-          cursorMode
-          currentPage={page}
-          totalPages={data.totalPages}
-          hasMore={data.hasNextPage}
-          setPage={(page) => {
-            setPage(page);
-            window.scrollTo({
-              top: document.getElementById("changelog-title")?.offsetTop,
-              behavior: "smooth",
+      )}
+
+      {/* Filter Toolbar */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-card/60 p-2.5">
+        <Select
+          selectedKey={type ?? "all"}
+          onSelectionChange={(value) => {
+            const str = value == null ? "all" : String(value);
+            const nextType =
+              str === "insert" || str === "update" || str === "delete" ? str : undefined;
+            void navigate({
+              search: (prev) => ({
+                ...prev,
+                type: nextType,
+                page: undefined,
+              }),
+              resetScroll: false,
             });
           }}
-        />
-      </div>
-      <ClientOnly>
-        <div className="flex flex-col gap-4 mt-2 [&_[data-slot=card]]:rounded-xl [&_[data-slot=card]]:border [&_[data-slot=card]]:border-white/10 [&_[data-slot=card]]:bg-card/80">
-          <ChangelogDailyChart chartData={stats?.dailyChanges as ChangelogStats["dailyChanges"]} />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <ChangelogWeekdaysChart chartData={stats?.weekdayChanges || {}} />
-            <ChangelogFieldsChart chartData={stats?.changeFields || {}} />
-            <ChangelogTypesChart
-              chartData={stats?.changeTypes || ({} as ChangelogStats["changeTypes"])}
-            />
-          </div>
+          placeholder={t("offerDetail.changelog.allTypes")}
+        >
+          <SelectTrigger className="w-[145px] border-white/10 bg-background/60 transition-colors duration-150 hover:border-primary/60">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem id="all">{t("offerDetail.changelog.allTypes")}</SelectItem>
+            <Separator className="my-2" />
+            <SelectItem id="insert" textValue={t("offerDetail.changelog.typeInsert")}>
+              <ChangeTypeBubble type="insert" />
+            </SelectItem>
+            <SelectItem id="update" textValue={t("offerDetail.changelog.typeUpdate")}>
+              <ChangeTypeBubble type="update" />
+            </SelectItem>
+            <SelectItem id="delete" textValue={t("offerDetail.changelog.typeDelete")}>
+              <ChangeTypeBubble type="delete" />
+            </SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select
+          selectedKey={field ?? "all"}
+          onSelectionChange={(value) => {
+            const str = value == null ? "all" : String(value);
+            void navigate({
+              search: (prev) => ({
+                ...prev,
+                field: str === "all" ? undefined : str,
+                page: undefined,
+              }),
+              resetScroll: false,
+            });
+          }}
+          placeholder={t("offerDetail.changelog.selectField")}
+        >
+          <SelectTrigger className="w-[175px] border-white/10 bg-background/60 transition-colors duration-150 hover:border-primary/60">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem id="all">{t("offerDetail.changelog.allFields")}</SelectItem>
+            <Separator className="my-2" />
+            {fieldOptions.map((option) => (
+              <SelectItem key={option} id={option}>
+                {option}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
+          <Search
+            className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            placeholder={t("offerDetail.changelog.search")}
+            className="w-full border-white/10 bg-background/60 pl-8 transition-colors duration-150 hover:border-primary/60"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
         </div>
-      </ClientOnly>
+
+        {hasActiveFilters && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onPress={handleResetFilters}
+            className="ml-auto text-muted-foreground hover:text-foreground"
+          >
+            <X className="size-3.5" aria-hidden="true" />
+            <span>{t("changelog.index.clearFilters")}</span>
+          </Button>
+        )}
+      </div>
+
+      {/* Feed / Loading / Empty States */}
+      {isLoading ? (
+        <ChangelogSkeleton count={4} />
+      ) : !data || sortedEntries.length === 0 ? (
+        <ChangelogEmptyState
+          title={
+            hasActiveFilters
+              ? t("changelog.index.emptyTitle")
+              : t("offerDetail.changelog.noChangelog")
+          }
+          description={hasActiveFilters ? t("changelog.index.emptyDescription") : undefined}
+          onReset={hasActiveFilters ? handleResetFilters : undefined}
+          resetLabel={hasActiveFilters ? t("changelog.index.clearFilters") : undefined}
+        />
+      ) : (
+        <ChangelogTimeline entries={sortedEntries} searchQuery={debouncedQuery} compact={compact} />
+      )}
+
+      {/* Pagination */}
+      {data && (sortedEntries.length > 0 || page > 1) && (
+        <div className="[&_button]:transition-colors [&_button]:duration-150">
+          <DynamicPagination
+            cursorMode
+            currentPage={page}
+            totalPages={data.totalPages}
+            hasMore={data.hasNextPage}
+            setPage={handlePageChange}
+          />
+        </div>
+      )}
     </section>
   );
 }
 
-function ChangeTypeBubble({ type }: { type: string }) {
+function ChangeTypeBubble({ type }: { type: ChangelogActionType }) {
   const { t } = useTranslation();
-  const entry = changelogTypes[type as keyof typeof changelogTypes];
-  const labelMap: Record<string, string> = {
+  const entry = changelogTypes[type];
+  const labelMap: Record<ChangelogActionType, string> = {
     update: t("offerDetail.changelog.typeUpdate"),
     delete: t("offerDetail.changelog.typeDelete"),
     insert: t("offerDetail.changelog.typeInsert"),
   };
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: entry?.color }} />
+      <span className="size-2 rounded-full" style={{ backgroundColor: entry?.color }} />
       {labelMap[type] ?? entry?.label}
     </span>
   );

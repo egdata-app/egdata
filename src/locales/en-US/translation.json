@@ -1280,7 +1280,15 @@
       "searchPlaceholder": "Search changelogs...",
       "searchButton": "Search",
       "loading": "Loading...",
-      "error": "Error fetching data"
+      "error": "Error fetching data",
+      "subtitle": "Live catalog diffs across Epic Games Store offers, items, assets, builds, and sandboxes.",
+      "allTypes": "All",
+      "filteringEntity": "Filtered by entity",
+      "clearFilters": "Clear filters",
+      "emptyTitle": "No changes match your filters",
+      "emptyDescription": "Try a different search term or reset your active filters.",
+      "tookMs": "{{ms}} ms",
+      "totalEntries": "{{count}} entries"
     },
     "detail": {
       "meta": {
@@ -1288,7 +1296,77 @@
       },
       "loading": "Loading...",
       "error": "Error loading change details",
-      "notFound": "Change not found"
+      "notFound": "Change not found",
+      "backToChangelog": "Changelog",
+      "viewEntity": "Open entity",
+      "viewAllEntityChanges": "All changes for this entity",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "diffView": "Diffs",
+      "rawJsonView": "Raw JSON",
+      "summaryChanges": "{{count}} field changes",
+      "recordedAt": "Recorded",
+      "notFoundDescription": "This changelog entry may have been removed or the ID is invalid.",
+      "metaTitleWithEntity": "{{title}} - Changelog | egdata.app"
+    },
+    "contextTypes": {
+      "offer": "Offer",
+      "item": "Item",
+      "asset": "Asset",
+      "build": "Build",
+      "sandbox": "Sandbox"
+    },
+    "actions": {
+      "insert": "Insert",
+      "update": "Update",
+      "delete": "Delete"
+    },
+    "entry": {
+      "previousValue": "Previous value",
+      "newValue": "New value",
+      "before": "Before",
+      "after": "After",
+      "expand": "Expand details",
+      "collapse": "Collapse details",
+      "copyId": "Copy change ID",
+      "copyValue": "Copy",
+      "copied": "Copied",
+      "viewDetail": "Open change detail",
+      "filterByEntity": "Filter by this entity",
+      "showMoreChanges": "Show {{count}} more changes",
+      "closePreview": "Close preview"
+    },
+    "timeline": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "density": {
+      "label": "View density",
+      "expanded": "Expanded",
+      "compact": "Compact"
+    },
+    "charts": {
+      "analyticsTitle": "Activity analytics (last 12 months)",
+      "showAnalytics": "Show analytics",
+      "hideAnalytics": "Hide analytics",
+      "totalChangesLabel": "Changes (1y)",
+      "insertsLabel": "Inserts",
+      "updatesLabel": "Updates",
+      "deletesLabel": "Deletes",
+      "dailyTitle": "Daily Changes",
+      "dailyDescription": "Daily catalog changes over the last 12 months",
+      "dailySeriesLabel": "Daily changes",
+      "weekdaysTitle": "Changes by Weekday",
+      "weekdaysDescription": "Accumulated changes grouped by day of the week",
+      "weekdaysSeriesLabel": "Total changes",
+      "weekdaysPeak": "{{weekday}} has the most changes",
+      "weekdaysPeakDiff": "+{{percent}}% compared to the next highest day",
+      "fieldsTitle": "Changes by Field",
+      "fieldsDescription": "Most frequently modified fields",
+      "fieldsSeriesLabel": "Changes",
+      "typesTitle": "Change Types",
+      "typesDescription": "Breakdown of inserts, updates, and deletes",
+      "noData": "No data available to display."
     }
   },
   "privacy": {

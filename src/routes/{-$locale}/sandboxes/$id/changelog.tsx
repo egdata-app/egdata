@@ -1,51 +1,52 @@
+import * as React from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import type { DehydratedState } from "@tanstack/react-query";
+import { dehydrate, HydrationBoundary, keepPreviousData, useQuery } from "@tanstack/react-query";
+import { FileClock, RefreshCw } from "lucide-react";
 import { SandboxQueryState } from "@/components/app/sandbox-catalog";
-import { ChangeTracker } from "@/components/app/changelog/item";
 import { DynamicPagination } from "@/components/app/dynamic-pagination";
 import { formatSandboxCount, SandboxPageHeader } from "@/components/app/sandbox-layout";
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  ChangelogDensityToggle,
+  ChangelogSkeleton,
+  ChangelogTimeline,
+} from "@/components/app/changelog/timeline";
 import { getQueryClient } from "@/lib/client";
 import { generateSandboxMeta } from "@/lib/generate-sandbox-meta";
+import { getFetchedQuery } from "@/lib/get-fetched-query";
+import { httpClient } from "@/lib/http-client";
+import i18n, { useTranslation } from "@/lib/i18n";
+import {
+  fetchV1CursorPageAt,
+  getV1TotalPages,
+  type V1CursorPaginationMeta,
+} from "@/lib/v1-adapters";
 import {
   sandboxBaseGameQueryOptions,
   sandboxQueryOptions,
   type SandboxBaseGame,
   type SandboxIdentity,
 } from "@/queries/sandbox";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
-import { httpClient } from "@/lib/http-client";
-import {
-  fetchV1CursorPageAt,
-  getV1TotalPages,
-  type V1CursorPaginationMeta,
-} from "@/lib/v1-adapters";
-import type { SingleItem } from "@/types/single-item";
-import type { SingleOffer } from "@/types/single-offer";
-import type { DehydratedState } from "@tanstack/react-query";
-import { dehydrate, HydrationBoundary, keepPreviousData, useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { FileClock, RefreshCw } from "lucide-react";
-import { useState } from "react";
-import { useTranslation } from "@/lib/paraglide-react";
-import i18n from "@/lib/i18n";
+import type { ChangelogEntry } from "@/types/changelog";
 
-interface ChangelogResponse {
-  hits: (OfferHit | ItemHit | AssetHit | Hit)[];
-  query: string;
-  processingTimeMs: number;
+interface SandboxChangelogResponse {
+  hits: ChangelogEntry[];
   limit: number;
-  offset: number;
   estimatedTotalHits: number;
   hasMore?: boolean;
   totalPages?: number | null;
 }
 
-async function fetchSandboxChangelogPage(id: string, page: number): Promise<ChangelogResponse> {
+async function fetchSandboxChangelogPage(
+  id: string,
+  page: number,
+): Promise<SandboxChangelogResponse> {
   const { envelope, hasMore, total } = await fetchV1CursorPageAt<
-    { hits: ChangelogResponse["hits"] },
+    { hits: ChangelogEntry[] },
     V1CursorPaginationMeta
   >(
     (cursor) =>
-      httpClient.v1GetEnvelope<{ hits: ChangelogResponse["hits"] }, V1CursorPaginationMeta>(
+      httpClient.v1GetEnvelope<{ hits: ChangelogEntry[] }, V1CursorPaginationMeta>(
         `/sandboxes/${id}/changelog`,
         { params: { cursor, limit: 20 } },
       ),
@@ -55,55 +56,11 @@ async function fetchSandboxChangelogPage(id: string, page: number): Promise<Chan
   const hits = Array.isArray(envelope?.data?.hits) ? envelope.data.hits : [];
   return {
     hits,
-    query: "",
-    processingTimeMs: 0,
     limit: envelope?.meta?.pagination?.limit ?? 20,
-    offset: 0,
     estimatedTotalHits: total ?? hits.length,
     hasMore,
     totalPages: getV1TotalPages(envelope?.meta?.pagination, 20),
   };
-}
-
-interface DefaultHit {
-  _id: string;
-  timestamp: string;
-  metadata: Metadata;
-}
-
-interface Metadata {
-  changes: Change[];
-  contextId: string;
-  contextType: string;
-}
-
-interface Change {
-  changeType: "insert" | "update" | "delete";
-  field: string;
-  newValue: unknown;
-  oldValue: unknown;
-}
-
-interface OfferHit extends DefaultHit {
-  metadata: Metadata & { contextType: "offer" };
-  document: SingleOffer;
-}
-
-interface ItemHit extends DefaultHit {
-  metadata: Metadata & { contextType: "item" };
-  document: SingleItem;
-}
-
-interface AssetHit extends DefaultHit {
-  metadata: Metadata & { contextType: "asset" };
-  document: SingleItem;
-}
-
-interface Hit {
-  _id: string;
-  timestamp: string;
-  metadata: Metadata;
-  document: null;
 }
 
 export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
@@ -115,7 +72,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
 
     return (
       <HydrationBoundary state={dehydratedState}>
-        <RouteComponent />
+        <SandboxChangelogPage />
       </HydrationBoundary>
     );
   },
@@ -124,7 +81,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
     const { country, queryClient } = context;
 
     await queryClient.prefetchQuery({
-      queryKey: ["changelog", { id: params.id, page: 1, limit: 20 }],
+      queryKey: ["sandbox-changelog", { id: params.id, page: 1, limit: 20 }],
       queryFn: () => fetchSandboxChangelogPage(params.id, 1),
     });
 
@@ -163,7 +120,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
       sandboxBaseGameQueryOptions(id, ctx.loaderData?.country).queryKey,
     );
 
-    if (!sandbox)
+    if (!sandbox) {
       return {
         meta: [
           {
@@ -172,6 +129,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
           },
         ],
       };
+    }
 
     return {
       meta: generateSandboxMeta(sandbox, offer, i18n.t("sandboxes.metaChangelogTitle")),
@@ -179,10 +137,12 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
   },
 });
 
-function RouteComponent() {
+function SandboxChangelogPage() {
   const { t } = useTranslation();
   const { id } = Route.useParams();
-  const [page, setPage] = useState(1);
+  const [page, setPage] = React.useState(1);
+  const [compact, setCompact] = React.useState(false);
+
   const {
     data,
     isPending: isLoading,
@@ -191,9 +151,19 @@ function RouteComponent() {
     refetch,
   } = useQuery({
     placeholderData: keepPreviousData,
-    queryKey: ["changelog", { id, page, limit: 20 }],
+    queryKey: ["sandbox-changelog", { id, page, limit: 20 }],
     queryFn: () => fetchSandboxChangelogPage(id, page),
   });
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const validHits = React.useMemo(
+    () => (data?.hits ?? []).filter((hit) => Boolean(hit?.metadata)),
+    [data?.hits],
+  );
 
   if (isLoading) {
     return (
@@ -205,21 +175,7 @@ function RouteComponent() {
           description={t("sandboxes.changelogDescription")}
           stats={[{ label: t("sandboxes.totalChangesLabel"), value: "—" }]}
         />
-        <div className="grid w-full grid-cols-1 gap-4">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div
-              // biome-ignore lint/suspicious/noArrayIndexKey: skeleton placeholders
-              key={index}
-              className="flex flex-col gap-4 rounded-xl border border-white/10 bg-card/60 p-5"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <Skeleton className="h-5 w-36 rounded-md" />
-                <Skeleton className="h-4 w-28 rounded-md" />
-              </div>
-              <Skeleton className="h-20 w-full rounded-lg" />
-            </div>
-          ))}
-        </div>
+        <ChangelogSkeleton count={4} />
       </div>
     );
   }
@@ -240,45 +196,34 @@ function RouteComponent() {
           },
         ]}
       >
-        {isFetching && (
-          <span
-            role="status"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-card/80 px-3 py-1 text-xs text-muted-foreground"
-          >
-            <RefreshCw className="size-3 animate-spin" />
-            {t("sandboxCatalog.refreshing")}
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {isFetching && (
+            <span
+              role="status"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-card/80 px-3 py-1 text-xs text-muted-foreground"
+            >
+              <RefreshCw className="size-3 animate-spin" />
+              {t("sandboxCatalog.refreshing")}
+            </span>
+          )}
+          <ChangelogDensityToggle compact={compact} onChange={setCompact} />
+        </div>
       </SandboxPageHeader>
 
-      <div className="flex w-full flex-col gap-4 [&>[data-slot=card]]:rounded-xl [&>[data-slot=card]]:border [&>[data-slot=card]]:border-white/10 [&>[data-slot=card]]:bg-card/80 [&>[data-slot=card]]:transition-[box-shadow,border-color,background-color] [&>[data-slot=card]]:duration-200 [&>[data-slot=card]]:ease-out [&>[data-slot=card]:hover]:border-primary/60 [&>[data-slot=card]:hover]:bg-card [&>[data-slot=card]:hover]:shadow-lg [&>[data-slot=card]:hover]:shadow-black/35">
-        {data?.hits
-          .filter((hit) => hit.metadata)
-          .map((hit) => (
-            <ChangeTracker
-              key={hit._id}
-              {...({
-                _id: hit._id,
-                document: hit.document,
-                metadata: hit.metadata,
-                timestamp: hit.timestamp,
-              } as Parameters<typeof ChangeTracker>[0])}
-            />
-          ))}
-      </div>
+      {validHits.length === 0 ? (
+        <SandboxQueryState empty />
+      ) : (
+        <ChangelogTimeline entries={validHits} compact={compact} />
+      )}
 
-      {data?.hits?.length === 0 && <SandboxQueryState empty />}
-
-      {(data?.hits?.length ?? 0) > 0 && (
-        <div className="[&_button]:transition-colors [&_button]:duration-150">
-          <DynamicPagination
-            cursorMode
-            totalPages={data?.totalPages ?? null}
-            hasMore={data?.hasMore}
-            currentPage={page}
-            setPage={setPage}
-          />
-        </div>
+      {validHits.length > 0 && (
+        <DynamicPagination
+          cursorMode
+          totalPages={data?.totalPages ?? null}
+          hasMore={data?.hasMore}
+          currentPage={page}
+          setPage={handlePageChange}
+        />
       )}
     </div>
   );

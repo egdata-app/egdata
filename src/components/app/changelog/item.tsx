@@ -1,419 +1,308 @@
-import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { ChevronDown, ChevronRight } from "lucide-react";
-import type { SingleOffer } from "@/types/single-offer";
-import type { SingleItem } from "@/types/single-item";
-import type { SingleBuild } from "@/types/builds";
-import type { Asset } from "@/types/asset";
+import * as React from "react";
+import { Check, ChevronDown, ChevronRight, Copy, ExternalLink, Filter, Hash } from "lucide-react";
 import { Link } from "@/components/app/localized-link";
-import { type JsonValue, JsonVisualizer } from "../json-tree";
-import { calculateSize } from "@/lib/calculate-size";
-import { cn } from "@/lib/utils";
 import { useLocale } from "@/hooks/use-locale";
-import { Separator } from "@/components/ui/separator";
-import { DateTime } from "luxon";
-import { localizeHref } from "@/lib/paraglide-strategy";
-import { parseKeyImage } from "@/utils/parse-key-image";
+import { useTranslation } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+import {
+  resolveChangelogDocument,
+  type ChangelogDocument,
+  type ChangelogMetadata,
+} from "@/types/changelog";
+import {
+  correctChanges,
+  countChangeActions,
+  formatAbsoluteTime,
+  formatFieldLabel,
+  formatRelativeTime,
+  getChangelogEntityInfo,
+} from "./utils";
+import { ChangelogDiffRow } from "./value-diff";
 
-interface Metadata {
-  contextType: "offer" | "item" | "asset" | "build" | "sandbox";
-  contextId: string;
-  changes: Change[];
-}
+const MAX_VISIBLE_CHANGES = 6;
 
-interface Change {
-  changeType: "insert" | "update" | "delete";
-  field: string;
-  oldValue: unknown;
-  newValue: unknown;
-}
+const CONTEXT_BADGE_STYLES: Record<string, string> = {
+  offer: "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30",
+  item: "bg-violet-500/15 text-violet-300 ring-1 ring-violet-500/30",
+  asset: "bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30",
+  build: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30",
+  sandbox: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30",
+};
 
-interface ChangeTrackerProps {
+export interface ChangelogEntryCardProps {
   _id: string;
   timestamp: string;
-  metadata: Metadata;
-  document: unknown;
+  metadata: ChangelogMetadata;
+  document?: ChangelogDocument;
+  searchQuery?: string;
+  compact?: boolean;
+  defaultExpanded?: boolean;
+  showEntityHeader?: boolean;
+  onFilterByEntity?: (contextId: string, contextType: string) => void;
 }
 
-interface OfferChange extends ChangeTrackerProps {
-  metadata: Metadata & { contextType: "offer" };
-  document: SingleOffer;
-}
-
-interface ItemChange extends ChangeTrackerProps {
-  metadata: Metadata & { contextType: "item" };
-  document: SingleItem;
-}
-
-interface BuildChange extends ChangeTrackerProps {
-  metadata: Metadata & { contextType: "build" };
-  document: SingleBuild;
-}
-
-interface AssetChange extends ChangeTrackerProps {
-  metadata: Metadata & { contextType: "asset" };
-  document: Asset;
-}
-
-/**
- * Some images changes are detected as insert and delete, instead of update
- * Find
- */
-function correctChanges(changes: Change[]): Change[] {
-  const getKeyImageType = (value: unknown): string | null => {
-    if (!value || typeof value !== "object") return null;
-
-    const maybeType = (value as { type?: unknown }).type;
-    return typeof maybeType === "string" ? maybeType : null;
-  };
-
-  const inserts: Change[] = [];
-  const deletes: Change[] = [];
-  const others: Change[] = [];
-
-  // Separate changes into inserts, deletes, and others
-  for (const change of changes) {
-    if (change.field === "keyImages") {
-      if (change.changeType === "insert") {
-        inserts.push(change);
-      } else if (change.changeType === "delete") {
-        deletes.push(change);
-      } else {
-        others.push(change);
-      }
-    } else {
-      others.push(change);
-    }
-  }
-
-  const updatedChanges: Change[] = [];
-  const usedDeletes = new Set<Change>();
-
-  // Match inserts with deletes to form updates
-  for (const insert of inserts) {
-    const newValueType = getKeyImageType(insert.newValue);
-
-    if (!newValueType) {
-      updatedChanges.push(insert);
-      continue;
-    }
-
-    const matchingDelete = deletes.find(
-      (del) => !usedDeletes.has(del) && getKeyImageType(del.oldValue) === newValueType,
-    );
-
-    if (matchingDelete) {
-      // Form an update change
-      updatedChanges.push({
-        changeType: "update",
-        field: "keyImages",
-        oldValue: matchingDelete.oldValue,
-        newValue: insert.newValue,
-      });
-      usedDeletes.add(matchingDelete); // Mark this delete as used
-    } else {
-      // No matching delete, keep as insert
-      updatedChanges.push(insert);
-    }
-  }
-
-  // Add remaining unmatched deletes
-  const unmatchedDeletes = deletes.filter((del) => !usedDeletes.has(del));
-  updatedChanges.push(...unmatchedDeletes);
-
-  // Add all other changes
-  updatedChanges.push(...others);
-
-  // sorting (:
-  return updatedChanges.sort((a, b) => {
-    if (a.field === b.field) {
-      if (a.changeType === b.changeType) {
-        return String(a.oldValue).localeCompare(String(b));
-      }
-
-      return a.changeType.localeCompare(b.changeType);
-    }
-
-    return a.field.localeCompare(b.field);
-  });
-}
-
-export function ChangeTracker({
+export function ChangelogEntryCard({
   _id,
   timestamp,
   metadata,
   document,
-}: OfferChange | ItemChange | BuildChange | AssetChange) {
-  const { timezone } = useLocale();
-  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
+  searchQuery,
+  compact = false,
+  defaultExpanded = false,
+  showEntityHeader = true,
+  onFilterByEntity,
+}: ChangelogEntryCardProps) {
+  const { locale: rawLocale, timezone: rawTimezone } = useLocale();
+  const locale = rawLocale ?? "en-US";
+  const timezone = rawTimezone ?? "UTC";
+  const { t } = useTranslation();
 
-  const toggleRow = (id: string) => {
-    const newExpandedRows = new Set(expandedRows);
-    if (expandedRows.has(id)) {
-      newExpandedRows.delete(id);
-    } else {
-      newExpandedRows.add(id);
-    }
-    setExpandedRows(newExpandedRows);
+  const [compactExpanded, setCompactExpanded] = React.useState(false);
+  const [showAllChanges, setShowAllChanges] = React.useState(defaultExpanded);
+  const [copiedId, setCopiedId] = React.useState(false);
+
+  const isBodyOpen = !compact || compactExpanded;
+
+  const resolvedDoc = resolveChangelogDocument({ document, metadata });
+  const entity = React.useMemo(
+    () => getChangelogEntityInfo(metadata.contextType, metadata.contextId, resolvedDoc),
+    [metadata.contextType, metadata.contextId, resolvedDoc],
+  );
+
+  const normalizedChanges = React.useMemo(
+    () => correctChanges(Array.isArray(metadata.changes) ? metadata.changes : []),
+    [metadata.changes],
+  );
+
+  const actionCounts = React.useMemo(
+    () => countChangeActions(normalizedChanges),
+    [normalizedChanges],
+  );
+
+  const visibleChanges = showAllChanges
+    ? normalizedChanges
+    : normalizedChanges.slice(0, MAX_VISIBLE_CHANGES);
+  const hiddenCount = normalizedChanges.length - visibleChanges.length;
+
+  const contextLabelMap: Record<string, string> = {
+    offer: t("changelog.contextTypes.offer"),
+    item: t("changelog.contextTypes.item"),
+    asset: t("changelog.contextTypes.asset"),
+    build: t("changelog.contextTypes.build"),
+    sandbox: t("changelog.contextTypes.sandbox"),
   };
 
-  const getActionStyle = (action: "update" | "delete" | "insert") => {
-    switch (action) {
-      case "update":
-        return "bg-blue-500/20 text-primary";
-      case "delete":
-        return "bg-red-500/20 text-red-400";
-      case "insert":
-        return "bg-primary/20 text-primary";
-      default:
-        return "bg-muted/30 text-muted-foreground";
-    }
-  };
+  const contextLabel = contextLabelMap[metadata.contextType] ?? metadata.contextType;
+  const relativeTime = formatRelativeTime(timestamp, locale);
+  const absoluteTime = formatAbsoluteTime(timestamp, locale, timezone);
 
-  const getContextTypeStyle = (contextType: "offer" | "item" | "asset" | "build" | "sandbox") => {
-    switch (contextType) {
-      case "offer":
-        return "bg-blue-500/20 text-primary";
-      case "item":
-        return "bg-primary/20 text-primary";
-      case "asset":
-        return "bg-red-500/20 text-red-400";
-      case "build":
-        return "bg-yellow-500/20 text-yellow-400";
-      case "sandbox":
-        return "bg-primary/15 text-primary";
-      default:
-        return "bg-muted/30 text-muted-foreground";
+  const handleCopyId = () => {
+    try {
+      void navigator.clipboard.writeText(_id);
+      setCopiedId(true);
+      window.setTimeout(() => setCopiedId(false), 1600);
+    } catch {
+      // Clipboard unavailable
     }
   };
 
   return (
-    <Card className="w-full">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-        <div className="flex items-center gap-4">
-          <div
-            className={cn(
-              "rounded px-3 py-1.5 text-sm font-medium",
-              getContextTypeStyle(metadata.contextType),
-            )}
-          >
-            {metadata.contextType}
-          </div>
-          <a
-            className="text-lg font-medium truncate max-w-[300px] underline decoration-dotted decoration-muted-foreground/40 underline-offset-4"
-            href={localizeHref(`/${metadata.contextType}s/${metadata.contextId}`)}
-          >
-            {document && "title" in document ? document?.title : metadata.contextId}
-          </a>
-          <Link
-            to="/{-$locale}/changelog/$id"
-            params={{ id: _id }}
-            className="text-sm text-primary hover:underline font-mono"
-          >
-            {_id.slice(0, 10)}
-          </Link>
-        </div>
-        <div className="flex items-center gap-4 text-sm text-muted-foreground font-mono">
-          <span>{metadata.changes.length} changes</span>
-          <Separator orientation="vertical" className="h-4 w-px bg-muted-foreground" />
-          <span>
-            {new Date(timestamp).toLocaleDateString("en-UK", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-              hour: "numeric",
-              minute: "numeric",
-              timeZone: timezone,
-              timeZoneName: "short",
-            })}
-          </span>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <Table className="min-w-[760px]">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Action</TableHead>
-              <TableHead className="w-[400px]">Type</TableHead>
-              <TableHead className="w-1/3">Old value</TableHead>
-              <TableHead className="w-1/3">New value</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {correctChanges(metadata.changes).map((change, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: index is the only key
-              <React.Fragment key={index}>
-                <TableRow className="group">
-                  <TableCell>
-                    <span
-                      className={cn(
-                        "rounded px-2 py-1 text-xs font-medium",
-                        getActionStyle(change.changeType),
-                      )}
-                    >
-                      {change.changeType}
-                    </span>
-                  </TableCell>
-                  <TableCell className="font-mono text-sm w-[400px]">{change.field}</TableCell>
-                  <TableCell className="text-red-400 line-through w-1/3">
-                    {ValueToString(change.oldValue, "", change.field, true)}
-                  </TableCell>
-                  <TableCell className="text-primary w-1/3">
-                    {ValueToString(change.newValue, "", change.field, true)}
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => toggleRow(index.toString())}
-                      className="opacity-0 group-hover:opacity-100"
-                    >
-                      {expandedRows.has(index.toString()) ? (
-                        <ChevronDown className="h-4 w-4" />
-                      ) : (
-                        <ChevronRight className="h-4 w-4" />
-                      )}
-                    </Button>
-                  </TableCell>
-                </TableRow>
-                {expandedRows.has(index.toString()) && (
-                  <TableRow>
-                    <TableCell colSpan={5} className="bg-muted/50 px-8">
-                      <div className="grid gap-4 py-4">
-                        <div className="grid gap-2">
-                          <div className="text-sm font-medium text-red-400">Previous value:</div>
-                          <div className="text-sm text-muted-foreground">
-                            {ValueToString(change.oldValue, "", change.field)}
-                          </div>
-                        </div>
-                        <div className="grid gap-2">
-                          <div className="text-sm font-medium text-primary">New value:</div>
-                          <div className="text-sm text-muted-foreground">
-                            {ValueToString(change.newValue, "", change.field)}
-                          </div>
-                        </div>
-                      </div>
-                    </TableCell>
-                  </TableRow>
+    <article
+      data-slot="changelog-card"
+      className="overflow-hidden rounded-xl border border-white/10 bg-card/80 transition-[border-color,background-color,box-shadow] duration-200 hover:border-primary/40 hover:bg-card hover:shadow-lg hover:shadow-black/25"
+    >
+      {/* Card Header */}
+      <header className="flex flex-col gap-3 border-b border-white/8 bg-white/[0.015] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          {compact && (
+            <button
+              type="button"
+              onClick={() => setCompactExpanded((prev) => !prev)}
+              aria-expanded={isBodyOpen}
+              aria-label={isBodyOpen ? t("changelog.entry.collapse") : t("changelog.entry.expand")}
+              className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              {isBodyOpen ? (
+                <ChevronDown className="size-4" />
+              ) : (
+                <ChevronRight className="size-4" />
+              )}
+            </button>
+          )}
+
+          {showEntityHeader && entity.thumbnailUrl && (
+            <div className="hidden size-10 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-muted/40 sm:block">
+              <img
+                src={entity.thumbnailUrl}
+                alt={entity.title}
+                loading="lazy"
+                className="size-full object-cover"
+              />
+            </div>
+          )}
+
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={cn(
+                  "inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider",
+                  CONTEXT_BADGE_STYLES[metadata.contextType] ??
+                    "bg-muted/40 text-muted-foreground ring-1 ring-white/10",
                 )}
-              </React.Fragment>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+              >
+                {contextLabel}
+              </span>
+
+              {showEntityHeader &&
+                (entity.href ? (
+                  <a
+                    href={entity.href}
+                    className="truncate text-sm font-semibold text-foreground transition-colors hover:text-primary hover:underline underline-offset-4 max-w-[260px] sm:max-w-[380px]"
+                  >
+                    {entity.title}
+                  </a>
+                ) : (
+                  <span className="truncate font-mono text-sm font-medium text-foreground max-w-[260px] sm:max-w-[380px]">
+                    {entity.title}
+                  </span>
+                ))}
+
+              <Link
+                to="/{-$locale}/changelog/$id"
+                params={{ id: _id }}
+                title={t("changelog.entry.viewDetail")}
+                className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary"
+              >
+                <Hash className="size-3" aria-hidden="true" />
+                {_id.slice(0, 8)}
+              </Link>
+            </div>
+
+            {compact && !isBodyOpen && normalizedChanges.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                {normalizedChanges.slice(0, 4).map((c, idx) => (
+                  <span
+                    // biome-ignore lint/suspicious/noArrayIndexKey: compact preview pills
+                    key={idx}
+                    className="rounded bg-muted/50 px-1.5 py-0.5 font-mono text-[10px]"
+                  >
+                    {formatFieldLabel(c.field)}
+                  </span>
+                ))}
+                {normalizedChanges.length > 4 && (
+                  <span className="text-[10px] text-muted-foreground/80">
+                    +{normalizedChanges.length - 4}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right metadata: action tallies + timestamp + quick actions */}
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
+          {/* Action tally pills */}
+          <div className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums">
+            {actionCounts.insert > 0 && (
+              <span
+                title={t("changelog.actions.insert")}
+                className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-medium text-emerald-400"
+              >
+                +{actionCounts.insert}
+              </span>
+            )}
+            {actionCounts.update > 0 && (
+              <span
+                title={t("changelog.actions.update")}
+                className="rounded bg-sky-500/15 px-1.5 py-0.5 font-medium text-sky-400"
+              >
+                ~{actionCounts.update}
+              </span>
+            )}
+            {actionCounts.delete > 0 && (
+              <span
+                title={t("changelog.actions.delete")}
+                className="rounded bg-rose-500/15 px-1.5 py-0.5 font-medium text-rose-400"
+              >
+                -{actionCounts.delete}
+              </span>
+            )}
+          </div>
+
+          <time
+            dateTime={timestamp}
+            title={absoluteTime}
+            className="text-xs text-muted-foreground tabular-nums"
+          >
+            {relativeTime}
+          </time>
+
+          <div className="flex items-center gap-0.5">
+            {onFilterByEntity && (
+              <button
+                type="button"
+                onClick={() => onFilterByEntity(metadata.contextId, metadata.contextType)}
+                title={t("changelog.entry.filterByEntity")}
+                aria-label={t("changelog.entry.filterByEntity")}
+                className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <Filter className="size-3.5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleCopyId}
+              title={copiedId ? t("changelog.entry.copied") : t("changelog.entry.copyId")}
+              aria-label={copiedId ? t("changelog.entry.copied") : t("changelog.entry.copyId")}
+              className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              {copiedId ? (
+                <Check className="size-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="size-3.5" />
+              )}
+            </button>
+            <Link
+              to="/{-$locale}/changelog/$id"
+              params={{ id: _id }}
+              title={t("changelog.entry.viewDetail")}
+              aria-label={t("changelog.entry.viewDetail")}
+              className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <ExternalLink className="size-3.5" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Diff Rows */}
+      {isBodyOpen && (
+        <div className="divide-y divide-white/5">
+          {visibleChanges.map((change, index) => (
+            <ChangelogDiffRow
+              // biome-ignore lint/suspicious/noArrayIndexKey: field+type may repeat in a single batch
+              key={`${change.field}-${change.changeType}-${index}`}
+              change={change}
+              searchQuery={searchQuery}
+              defaultExpanded={defaultExpanded}
+            />
+          ))}
+
+          {hiddenCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAllChanges(true)}
+              className="flex w-full items-center justify-center gap-1.5 bg-white/[0.02] py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-white/[0.05] hover:text-foreground"
+            >
+              <ChevronDown className="size-3.5" />
+              {t("changelog.entry.showMoreChanges", { count: hiddenCount })}
+            </button>
+          )}
+        </div>
+      )}
+    </article>
   );
 }
 
-function ValueToString(value: unknown, query: string, field?: string, short?: boolean) {
-  const { timezone } = useLocale();
-
-  const highlightText = (text: string, query: string) => {
-    if (!query) return text;
-    const parts = text.split(new RegExp(`(${query})`, "gi"));
-    return parts.map((part, i) =>
-      part.toLowerCase() === query.toLowerCase() ? (
-        // biome-ignore lint/suspicious/noArrayIndexKey: index is the only key
-        <mark key={i}>{part}</mark>
-      ) : (
-        part
-      ),
-    );
-  };
-
-  if (value === null) return "N/A";
-
-  if (field === "asset" && short) {
-    return (
-      <span className="font-mono">{(value as { artifactId?: string } | null)?.artifactId}</span>
-    );
-  }
-
-  if (field === "keyImages" && value !== null) {
-    const typedValue = value as { url?: unknown; md5?: unknown; type?: unknown };
-    const url = typeof typedValue.url === "string" ? typedValue.url : null;
-    const md5 = typeof typedValue.md5 === "string" ? typedValue.md5 : "key-image";
-    const type = typeof typedValue.type === "string" ? typedValue.type : "media-kind";
-
-    if (!url) {
-      return <JsonVisualizer data={value as JsonValue} />;
-    }
-
-    const parsedMedia = parseKeyImage({ type, url, md5 });
-
-    if (parsedMedia.mediaType === "video") {
-      return (
-        <div className="flex items-start justify-start gap-2">
-          <div>
-            <p>Video {parsedMedia.videoId}</p>
-
-            {parsedMedia.coverUrl && (
-              <img
-                src={parsedMedia.coverUrl}
-                alt={parsedMedia.videoId}
-                className="w-1/2 max-w-64 h-auto object-cover rounded-lg"
-              />
-            )}
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <div className="flex items-start justify-start gap-2">
-        <img
-          src={parsedMedia.imageUrl}
-          alt={parsedMedia.md5}
-          className="w-1/2 max-w-64 h-auto object-cover rounded-lg"
-        />
-      </div>
-    );
-  }
-
-  if (field?.includes("Date") && typeof value === "string") {
-    return DateTime.fromISO(value, { zone: timezone }).setLocale("en-GB").toLocaleString({
-      weekday: undefined,
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "numeric",
-      minute: "numeric",
-      second: "numeric",
-      timeZoneName: "short",
-    });
-  }
-
-  if (field === "tags" && value !== null) {
-    const typedValue = value as { id: string; name: string };
-    return <span className="font-medium">{typedValue.name}</span>;
-  }
-
-  if (field?.includes("Bytes")) {
-    return <span className="font-mono">{calculateSize(value as number)}</span>;
-  }
-
-  if (typeof value === "number") {
-    return value.toLocaleString();
-  }
-
-  if (typeof value === "string") {
-    if (short) return value.length > 50 ? `${value.slice(0, 50)}...` : value;
-    return <>{highlightText(value, query)}</>;
-  }
-
-  if (typeof value === "object") {
-    return <JsonVisualizer data={value as JsonValue} />;
-  }
-
-  return value?.toString() || "N/A";
-}
+/** Backwards-compatible alias for existing imports. */
+export const ChangeTracker = ChangelogEntryCard;
