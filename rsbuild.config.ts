@@ -119,6 +119,9 @@ export default defineConfig({
   output: {
     manifest: true,
     assetPrefix: assetPrefix || "/",
+    dataUriLimit: {
+      font: 0,
+    },
     sourceMap: {
       css: true,
       js: "source-map",

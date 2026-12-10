@@ -40,6 +40,12 @@ import "../registerSW";
 import type { CookiesSelection } from "@/contexts/cookies";
 import { captureError } from "@/lib/pulse-telemetry";
 import { httpClient } from "@/lib/http-client";
+import plusJakartaSansLatinUrl from "@/assets/fonts/plus-jakarta-sans/plus-jakarta-sans-latin.woff2?url";
+import soraLatinUrl from "@/assets/fonts/sora/sora-latin.woff2?url";
+
+const staticAssetOrigin = /^https?:\/\//.test(plusJakartaSansLatinUrl)
+  ? new URL(plusJakartaSansLatinUrl).origin
+  : null;
 
 const Devtools = import.meta.env.DEV
   ? lazy(async () => {
@@ -261,6 +267,9 @@ export const Route = createRootRouteWithContext<Context>()({
       { rel: "preconnect", href: "https://cdn1.epicgames.com/" },
       { rel: "preconnect", href: "https://api.egdata.app/" },
       { rel: "preconnect", href: "https://cdn.egdata.app/" },
+      ...(staticAssetOrigin
+        ? [{ rel: "preconnect", href: staticAssetOrigin, crossOrigin: "anonymous" as const }]
+        : []),
       {
         rel: "icon",
         type: "image/png",
@@ -282,16 +291,16 @@ export const Route = createRootRouteWithContext<Context>()({
       { rel: "mask-icon", href: "/safari-pinned-tab.svg", color: "#5bbad5" },
       {
         rel: "preload",
-        href: "/fonts/plus-jakarta-sans/plus-jakarta-sans-latin.woff2",
+        href: plusJakartaSansLatinUrl,
         as: "font",
         type: "font/woff2",
         crossOrigin: "anonymous",
       },
       {
         rel: "preload",
-        href: "https://cdn.egdata.app/fonts/sora/Sora-VariableFont_wght.ttf",
+        href: soraLatinUrl,
         as: "font",
-        type: "font/ttf",
+        type: "font/woff2",
         crossOrigin: "anonymous",
       },
     ],

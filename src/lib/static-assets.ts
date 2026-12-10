@@ -180,7 +180,7 @@ function isNotModified(request: Request, headers: Headers) {
 function getCacheControl(path: string, fileExt: string, url: URL) {
   if (path === "sw.js") return getServiceWorkerCacheControl(url);
   if (HASHED_SW_FILENAME.test(path)) return STATIC_IMMUTABLE_CACHE;
-  if (path.startsWith("static/")) return STATIC_IMMUTABLE_CACHE;
+  if (path.startsWith("assets/") || path.startsWith("static/")) return STATIC_IMMUTABLE_CACHE;
   if (fileExt === ".html") return HTML_CACHE;
   return DEFAULT_CACHE;
 }
