@@ -129,12 +129,19 @@ export function countChangeActions(
 }
 
 export function formatFieldLabel(field: string): string {
-  const spaced = field
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .replace(/[_-]+/g, " ")
-    .trim();
-  if (!spaced) return field;
-  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+  const parts = field
+    .split(".")
+    .map((segment) => {
+      const spaced = segment
+        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+        .replace(/[_-]+/g, " ")
+        .trim();
+      if (!spaced) return segment;
+      return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+    })
+    .filter(Boolean);
+
+  return parts.length > 0 ? parts.join(" · ") : field;
 }
 
 export interface ChangelogEntityInfo {

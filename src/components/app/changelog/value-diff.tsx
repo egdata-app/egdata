@@ -458,8 +458,8 @@ export function ChangelogDiffRow({
 
         <div className="flex flex-col gap-2 py-2.5 pl-3.5 pr-3 sm:flex-row sm:items-start sm:gap-4">
           {/* Left column: action badge + field name */}
-          <div className="flex shrink-0 items-center justify-between gap-2 sm:w-56 sm:flex-col sm:items-start sm:gap-1">
-            <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 shrink-0 items-center justify-between gap-2 overflow-hidden sm:w-64 sm:flex-col sm:items-start sm:gap-1">
+            <div className="flex w-full min-w-0 items-center gap-2">
               <span
                 className={cn(
                   "inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
@@ -468,11 +468,17 @@ export function ChangelogDiffRow({
               >
                 {actionLabels[change.changeType] ?? change.changeType}
               </span>
-              <span className="truncate text-xs font-medium text-foreground">
+              <span
+                title={formatFieldLabel(change.field)}
+                className="min-w-0 flex-1 truncate text-xs font-medium text-foreground"
+              >
                 {formatFieldLabel(change.field)}
               </span>
             </div>
-            <span className="truncate font-mono text-[11px] text-muted-foreground/80">
+            <span
+              title={change.field}
+              className="max-w-full truncate font-mono text-[11px] text-muted-foreground/80"
+            >
               {change.field}
             </span>
           </div>
