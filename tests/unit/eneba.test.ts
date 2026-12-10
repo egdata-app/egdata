@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  EPIC_CREATOR_CODE_ID,
+  buildEpicCreatorReferralUrl,
   formatEnebaPrice,
   formatEnebaRegion,
   getEnebaPlatformDisplayName,
   getLowestEnebaPrice,
   getVisibleEnebaOffers,
+  isEpicStoreCheaperThanEneba,
   isGlobalEnebaListing,
   isValidEnebaUrl,
   normalizeEnebaCountry,
@@ -214,4 +217,74 @@ test("computeEnebaSavingsPercent calculates exact savings only for matching curr
   assert.equal(computeEnebaSavingsPercent(7.2, "EUR", 0, "EUR"), null);
   assert.equal(computeEnebaSavingsPercent(7.2, "EUR", 19.99, "USD"), null);
   assert.equal(computeEnebaSavingsPercent(null, "EUR", 19.99, "EUR"), null);
+});
+
+test("buildEpicCreatorReferralUrl resolves slugs, bundles, attribution params, and unavailable states", () => {
+  const nowMs = Date.parse("2026-12-10T12:00:00Z");
+
+  assert.equal(
+    buildEpicCreatorReferralUrl(
+      {
+        namespace: "ns-alan",
+        offerType: "BASE_GAME",
+        customAttributes: { "com.epicgames.app.productSlug": { value: "alan-wake-2-pp" } },
+      },
+      nowMs,
+    ),
+    `https://store.epicgames.com/product/alan-wake-2?utm_source=egdata.app&epic_creator_id=${EPIC_CREATOR_CODE_ID}&epic_game_id=ns-alan`,
+  );
+
+  assert.equal(
+    buildEpicCreatorReferralUrl(
+      {
+        namespace: "ns-bundle",
+        offerType: "DYNAMIC_BUNDLE",
+        offerMappings: [{ pageSlug: "chivalry-trilogy" }],
+      },
+      nowMs,
+    ),
+    `https://store.epicgames.com/bundles/chivalry-trilogy?utm_source=egdata.app&epic_creator_id=${EPIC_CREATOR_CODE_ID}&epic_game_id=ns-bundle`,
+  );
+
+  assert.equal(
+    buildEpicCreatorReferralUrl(
+      {
+        namespace: "ns-dlc",
+        offerType: "DLC",
+        urlSlug: "/game-dlc-pack",
+        expiryDate: "2026-12-15T00:00:00Z",
+      },
+      nowMs,
+    ),
+    `https://store.epicgames.com/product/game-dlc-pack?utm_source=egdata.app&epic_creator_id=${EPIC_CREATOR_CODE_ID}&epic_game_id=ns-dlc`,
+  );
+
+  assert.equal(
+    buildEpicCreatorReferralUrl({ namespace: "ue", urlSlug: "unreal-asset" }, nowMs),
+    null,
+  );
+  assert.equal(
+    buildEpicCreatorReferralUrl(
+      { namespace: "ns-code", isCodeRedemptionOnly: true, urlSlug: "code-only" },
+      nowMs,
+    ),
+    null,
+  );
+  assert.equal(
+    buildEpicCreatorReferralUrl(
+      { namespace: "ns-exp", urlSlug: "expired-offer", expiryDate: "2026-12-01T00:00:00Z" },
+      nowMs,
+    ),
+    null,
+  );
+});
+
+test("isEpicStoreCheaperThanEneba compares matching currencies and treats free EGS as cheaper", () => {
+  assert.equal(isEpicStoreCheaperThanEneba(9.99, "EUR", 14.99, "EUR"), true);
+  assert.equal(isEpicStoreCheaperThanEneba(14.99, "USD", 14.99, "usd"), false);
+  assert.equal(isEpicStoreCheaperThanEneba(19.99, "EUR", 14.99, "EUR"), false);
+  assert.equal(isEpicStoreCheaperThanEneba(0, "USD", 4.99, "EUR"), true);
+  assert.equal(isEpicStoreCheaperThanEneba(0, "USD", 0, "EUR"), false);
+  assert.equal(isEpicStoreCheaperThanEneba(9.99, "USD", 14.99, "EUR"), false);
+  assert.equal(isEpicStoreCheaperThanEneba(null, "EUR", 14.99, "EUR"), false);
 });

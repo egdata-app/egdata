@@ -19,16 +19,19 @@ import { useFeatureFlag } from "@/hooks/use-feature-flags";
 import { useLocale } from "@/hooks/use-locale";
 import {
   ENEBA_NON_EPIC_NOTICE_STORAGE_KEY,
+  buildEpicCreatorReferralUrl,
   computeEnebaSavingsPercent,
   formatEnebaPrice,
   formatEnebaRegion,
   getEnebaPlatformDisplayName,
   getLowestEnebaPrice,
   getVisibleEnebaOffers,
+  isEpicStoreCheaperThanEneba,
   isGlobalEnebaListing,
   resolveActivationCountryLabel,
   selectPrimaryEnebaOffer,
   shouldConfirmNonEpicEnebaListing,
+  type EpicOfferLinkInput,
 } from "@/lib/eneba";
 import { calculatePrice } from "@/lib/calculate-price";
 import { getEffectivePrice } from "@/lib/effective-price";
@@ -42,6 +45,7 @@ import type { EnebaOfferListing, EnebaPlatform } from "@/types/eneba";
 interface OfferEnebaBannerProps {
   offerId: string;
   namespace?: string;
+  offer?: EpicOfferLinkInput | null;
   variant?: "header" | "price";
   className?: string;
 }
@@ -93,9 +97,36 @@ function trackEnebaClick({
   }
 }
 
+function trackEpicReferralClick({
+  offerId,
+  namespace,
+  price,
+  currency,
+  variant,
+}: {
+  offerId: string;
+  namespace?: string;
+  price: number | null;
+  currency: string;
+  variant: "header" | "price";
+}) {
+  try {
+    window.umami?.track("epic-referral-click", {
+      offerId,
+      namespace,
+      price,
+      currency,
+      placement: variant,
+    });
+  } catch {
+    // Analytics should never block navigation
+  }
+}
+
 export function OfferEnebaBanner({
   offerId,
   namespace,
+  offer,
   variant = "header",
   className,
 }: OfferEnebaBannerProps) {
@@ -188,13 +219,39 @@ export function OfferEnebaBanner({
     epicCurrency,
   );
 
-  const extraOffers = visibleOffers.filter((item) => item.slug !== primaryOffer.slug);
-  const lowestExtraPrice = getLowestEnebaPrice(extraOffers);
-  const hasCheaperExtraOffer =
-    lowestExtraPrice !== null &&
-    (primaryOffer.priceAmount === null || lowestExtraPrice.amount < primaryOffer.priceAmount);
-  const lowestExtraPriceLabel = hasCheaperExtraOffer
-    ? formatEnebaPrice(lowestExtraPrice.amount, lowestExtraPrice.currency, resolvedLocale)
+  const epicReferralUrl = buildEpicCreatorReferralUrl(offer);
+  const canHighlightEpic =
+    Boolean(epicReferralUrl) && (effectivePlatform === "all" || effectivePlatform === "epic");
+  const isEpicCheaperThanPrimary =
+    canHighlightEpic &&
+    isEpicStoreCheaperThanEneba(
+      epicMajorAmount,
+      epicCurrency,
+      primaryOffer.priceAmount,
+      primaryOffer.priceCurrency,
+    );
+  const lowestAllVisible = getLowestEnebaPrice(visibleOffers);
+  const isEpicCheaperThanAllVisible =
+    isEpicCheaperThanPrimary &&
+    (lowestAllVisible === null ||
+      isEpicStoreCheaperThanEneba(
+        epicMajorAmount,
+        epicCurrency,
+        lowestAllVisible.amount,
+        lowestAllVisible.currency,
+      ));
+
+  const secondaryOffers = isEpicCheaperThanPrimary
+    ? visibleOffers
+    : visibleOffers.filter((item) => item.slug !== primaryOffer.slug);
+  const lowestSecondaryPrice = getLowestEnebaPrice(secondaryOffers);
+  const showLowestSecondaryPrice =
+    lowestSecondaryPrice !== null &&
+    (isEpicCheaperThanPrimary ||
+      primaryOffer.priceAmount === null ||
+      lowestSecondaryPrice.amount < primaryOffer.priceAmount);
+  const lowestSecondaryPriceLabel = showLowestSecondaryPrice
+    ? formatEnebaPrice(lowestSecondaryPrice.amount, lowestSecondaryPrice.currency, resolvedLocale)
     : null;
 
   const handleListingClick = (event: MouseEvent<HTMLAnchorElement>, listing: EnebaOfferListing) => {
@@ -232,41 +289,75 @@ export function OfferEnebaBanner({
   return (
     <>
       <aside
-        aria-label={t("offerDetail.eneba.ariaLabel")}
+        aria-label={
+          isEpicCheaperThanPrimary
+            ? t("offerDetail.eneba.epicStoreTitle")
+            : t("offerDetail.eneba.ariaLabel")
+        }
         className={cn(
-          "@container/eneba relative w-full overflow-hidden rounded-xl border border-[#7C4DFF]/25 bg-card/80 text-card-foreground shadow-sm transition-[border-color,box-shadow,background-color] duration-200 ease-out hover:border-[#8B5CF6]/45 hover:bg-card hover:shadow-lg hover:shadow-black/30",
+          "@container/eneba relative w-full overflow-hidden rounded-xl border bg-card/80 text-card-foreground shadow-sm transition-[border-color,box-shadow,background-color] duration-200 ease-out hover:bg-card hover:shadow-lg hover:shadow-black/30",
+          isEpicCheaperThanPrimary
+            ? "border-primary/30 hover:border-primary/50"
+            : "border-[#7C4DFF]/25 hover:border-[#8B5CF6]/45",
           variant === "header" ? "p-3.5" : "p-5 sm:p-6",
           className,
         )}
       >
-        {/* Subtle Eneba violet atmosphere blended into egdata's dark-slate card */}
+        {/* Subtle store atmosphere blended into egdata's dark-slate card */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(70,24,172,0.16)_0%,rgba(43,18,97,0.07)_52%,transparent_100%)]"
+          className={cn(
+            "pointer-events-none absolute inset-0",
+            isEpicCheaperThanPrimary
+              ? "bg-[linear-gradient(135deg,rgba(0,120,242,0.14)_0%,rgba(0,120,242,0.05)_52%,transparent_100%)]"
+              : "bg-[linear-gradient(135deg,rgba(70,24,172,0.16)_0%,rgba(43,18,97,0.07)_52%,transparent_100%)]",
+          )}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -end-10 -top-12 size-40 rounded-full bg-[#5825CC]/14 blur-3xl"
+          className={cn(
+            "pointer-events-none absolute -end-10 -top-12 size-40 rounded-full blur-3xl",
+            isEpicCheaperThanPrimary ? "bg-primary/14" : "bg-[#5825CC]/14",
+          )}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#7C4DFF]/55 via-[#5825CC]/25 to-transparent"
+          className={cn(
+            "pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r to-transparent",
+            isEpicCheaperThanPrimary
+              ? "from-primary/55 via-primary/25"
+              : "from-[#7C4DFF]/55 via-[#5825CC]/25",
+          )}
         />
 
         <div
           className={cn("relative z-10 flex flex-col", variant === "header" ? "gap-2.5" : "gap-3")}
         >
-          {/* Top header row: in @xl+ containers, platform chips sit inline between logo and partner pill */}
+          {/* Top header row: in @xl+ containers, platform chips sit inline between logo and affiliate pill */}
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-white/8 pb-2.5">
             <div className="order-1 flex min-w-0 items-center gap-2">
-              <EnebaLogo className="h-4 w-auto shrink-0 text-foreground/95" />
+              {isEpicCheaperThanPrimary ? (
+                <>
+                  <EnebaPlatformIcon
+                    platform="epic"
+                    className="size-4 shrink-0 text-foreground/95"
+                  />
+                  <span className="truncate text-xs font-semibold text-foreground/95">
+                    {t("offerDetail.eneba.epicStoreTitle")}
+                  </span>
+                </>
+              ) : (
+                <EnebaLogo className="h-4 w-auto shrink-0 text-foreground/95" />
+              )}
               <span aria-hidden="true" className="text-xs text-muted-foreground/50">
                 •
               </span>
               <span className="truncate text-xs font-medium text-muted-foreground">
-                {variant === "price"
-                  ? t("offerDetail.eneba.priceSectionHeading")
-                  : t("offerDetail.eneba.subtitle")}
+                {isEpicCheaperThanPrimary
+                  ? t("offerDetail.eneba.epicHighlightSubtitle")
+                  : variant === "price"
+                    ? t("offerDetail.eneba.priceSectionHeading")
+                    : t("offerDetail.eneba.subtitle")}
               </span>
             </div>
 
@@ -277,9 +368,14 @@ export function OfferEnebaBanner({
                   onClick={() => setSelectedPlatform("all")}
                   aria-pressed={effectivePlatform === "all"}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C4DFF]/50",
+                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2",
+                    isEpicCheaperThanPrimary
+                      ? "focus-visible:ring-primary/50"
+                      : "focus-visible:ring-[#7C4DFF]/50",
                     effectivePlatform === "all"
-                      ? "border-[#7C4DFF]/50 bg-[#4618AC]/25 text-foreground"
+                      ? isEpicCheaperThanPrimary
+                        ? "border-primary/50 bg-primary/20 text-foreground"
+                        : "border-[#7C4DFF]/50 bg-[#4618AC]/25 text-foreground"
                       : "border-white/10 bg-background/40 text-muted-foreground hover:border-white/20 hover:text-foreground",
                   )}
                 >
@@ -296,9 +392,14 @@ export function OfferEnebaBanner({
                       onClick={() => setSelectedPlatform(platform)}
                       aria-pressed={active}
                       className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C4DFF]/50",
+                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2",
+                        isEpicCheaperThanPrimary
+                          ? "focus-visible:ring-primary/50"
+                          : "focus-visible:ring-[#7C4DFF]/50",
                         active
-                          ? "border-[#7C4DFF]/50 bg-[#4618AC]/25 text-foreground"
+                          ? isEpicCheaperThanPrimary
+                            ? "border-primary/50 bg-primary/20 text-foreground"
+                            : "border-[#7C4DFF]/50 bg-[#4618AC]/25 text-foreground"
                           : "border-white/10 bg-background/40 text-muted-foreground hover:border-white/20 hover:text-foreground",
                       )}
                     >
@@ -315,13 +416,20 @@ export function OfferEnebaBanner({
                 <Link
                   to="/{-$locale}/privacy"
                   hash="affiliate-links"
-                  className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-background/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-[#7C4DFF]/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C4DFF]/50"
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full border border-white/10 bg-background/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2",
+                    isEpicCheaperThanPrimary
+                      ? "hover:border-primary/40 focus-visible:ring-primary/50"
+                      : "hover:border-[#7C4DFF]/40 focus-visible:ring-[#7C4DFF]/50",
+                  )}
                 >
                   {t("offerDetail.eneba.partnerBadge")}
                 </Link>
                 <Tooltip>
                   <p className="max-w-xs text-xs leading-relaxed">
-                    {t("offerDetail.eneba.affiliateDisclosure")}
+                    {isEpicCheaperThanPrimary
+                      ? t("offerDetail.eneba.epicAffiliateDisclosure")
+                      : t("offerDetail.eneba.affiliateDisclosure")}
                   </p>
                 </Tooltip>
               </TooltipTrigger>
@@ -329,82 +437,169 @@ export function OfferEnebaBanner({
           </div>
 
           {/* Primary listing row */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-background/60 text-foreground/90">
-                <EnebaPlatformIcon platform={primaryOffer.platform} className="size-4.5" />
-              </div>
+          {isEpicCheaperThanPrimary && epicReferralUrl ? (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-background/60 text-foreground/90">
+                  <EnebaPlatformIcon platform="epic" className="size-4.5" />
+                </div>
 
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-sm font-semibold text-foreground">
-                    {t("offerDetail.eneba.platformKey", { platform: primaryPlatformName })}
-                  </span>
-                  {primaryRegionLabel && (
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="truncate text-sm font-semibold text-foreground">
+                      {t("offerDetail.eneba.epicStoreTitle")}
+                    </span>
                     <span className="rounded-md border border-white/10 bg-background/55 px-1.5 py-0.5 text-[11px] font-medium text-foreground/85">
-                      {primaryRegionLabel}
+                      {t("offerDetail.eneba.officialStoreBadge")}
                     </span>
-                  )}
-                </div>
+                  </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-[#63E3C2]/90">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 shrink-0 rounded-full bg-[#63E3C2]"
-                  />
-                  <span className="truncate">
-                    {isGlobalEnebaListing(primaryOffer)
-                      ? t("offerDetail.eneba.globalActivation")
-                      : t("offerDetail.eneba.activatableIn", { country: activationCountryName })}
-                  </span>
+                  <div className="flex items-center gap-1.5 text-xs text-[#63E3C2]/90">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 shrink-0 rounded-full bg-[#63E3C2]"
+                    />
+                    <span className="truncate">
+                      {t("offerDetail.eneba.epicDirectRegion", {
+                        country: activationCountryName,
+                      })}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex items-center justify-between gap-3 sm:justify-end">
-              {(displayPrice || epicPriceLabel) && (
-                <div className="flex flex-col items-start gap-0.5 sm:items-end">
-                  {displayPrice && (
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-display text-lg font-bold leading-none tracking-tight tabular-nums text-foreground">
-                        {displayPrice}
-                      </span>
-                      {savingsPercent !== null && (
-                        <span className="inline-flex items-center rounded-full border border-[#63E3C2]/30 bg-[#63E3C2]/12 px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-[#63E3C2]">
-                          -{savingsPercent}%
+              <div className="flex items-center justify-between gap-3 sm:justify-end">
+                {(epicPriceLabel || displayPrice) && (
+                  <div className="flex flex-col items-start gap-0.5 sm:items-end">
+                    {epicPriceLabel && (
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-display text-lg font-bold leading-none tracking-tight tabular-nums text-foreground">
+                          {epicPriceLabel}
                         </span>
-                      )}
-                    </div>
-                  )}
-                  {epicPriceLabel && (
-                    <span className="text-[11px] leading-none text-muted-foreground tabular-nums">
-                      {t("offerDetail.eneba.epicStorePrice", { price: epicPriceLabel })}
-                    </span>
-                  )}
-                </div>
-              )}
+                        {isEpicCheaperThanAllVisible && (
+                          <span className="inline-flex items-center rounded-full border border-[#63E3C2]/30 bg-[#63E3C2]/12 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#63E3C2]">
+                            {t("offerDetail.eneba.bestPriceBadge")}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    {displayPrice && (
+                      <span className="text-[11px] leading-none text-muted-foreground tabular-nums">
+                        {t("offerDetail.eneba.enebaComparePrice", { price: displayPrice })}
+                      </span>
+                    )}
+                  </div>
+                )}
 
-              <a
-                href={primaryOffer.url}
-                target="_blank"
-                rel="noopener noreferrer sponsored"
-                onClick={(event) => handleListingClick(event, primaryOffer)}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#FAD318]/35 bg-[#FAD318]/14 px-3.5 py-2 text-xs font-semibold text-[#FDE68A] transition-[background-color,border-color,color] duration-150 hover:border-[#FAD318]/60 hover:bg-[#FAD318]/22 hover:text-[#FEF08A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAD318]/50"
-              >
-                <span>{t("offerDetail.eneba.viewDeal")}</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </a>
+                <a
+                  href={epicReferralUrl}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  onClick={() =>
+                    trackEpicReferralClick({
+                      offerId,
+                      namespace,
+                      price: epicMajorAmount,
+                      currency: epicCurrency,
+                      variant,
+                    })
+                  }
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-primary/45 bg-primary/18 px-3.5 py-2 text-xs font-semibold text-sky-200 transition-[background-color,border-color,color] duration-150 hover:border-primary/70 hover:bg-primary/28 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                >
+                  <span>{t("offerDetail.eneba.viewOnEpic")}</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-background/60 text-foreground/90">
+                  <EnebaPlatformIcon platform={primaryOffer.platform} className="size-4.5" />
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="truncate text-sm font-semibold text-foreground">
+                      {t("offerDetail.eneba.platformKey", { platform: primaryPlatformName })}
+                    </span>
+                    {primaryRegionLabel && (
+                      <span className="rounded-md border border-white/10 bg-background/55 px-1.5 py-0.5 text-[11px] font-medium text-foreground/85">
+                        {primaryRegionLabel}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-xs text-[#63E3C2]/90">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 shrink-0 rounded-full bg-[#63E3C2]"
+                    />
+                    <span className="truncate">
+                      {isGlobalEnebaListing(primaryOffer)
+                        ? t("offerDetail.eneba.globalActivation")
+                        : t("offerDetail.eneba.activatableIn", { country: activationCountryName })}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 sm:justify-end">
+                {(displayPrice || epicPriceLabel) && (
+                  <div className="flex flex-col items-start gap-0.5 sm:items-end">
+                    {displayPrice && (
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-display text-lg font-bold leading-none tracking-tight tabular-nums text-foreground">
+                          {displayPrice}
+                        </span>
+                        {savingsPercent !== null && (
+                          <span className="inline-flex items-center rounded-full border border-[#63E3C2]/30 bg-[#63E3C2]/12 px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-[#63E3C2]">
+                            -{savingsPercent}%
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    {epicPriceLabel && (
+                      <span className="text-[11px] leading-none text-muted-foreground tabular-nums">
+                        {t("offerDetail.eneba.epicStorePrice", { price: epicPriceLabel })}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <a
+                  href={primaryOffer.url}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  onClick={(event) => handleListingClick(event, primaryOffer)}
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#FAD318]/35 bg-[#FAD318]/14 px-3.5 py-2 text-xs font-semibold text-[#FDE68A] transition-[background-color,border-color,color] duration-150 hover:border-[#FAD318]/60 hover:bg-[#FAD318]/22 hover:text-[#FEF08A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAD318]/50"
+                >
+                  <span>{t("offerDetail.eneba.viewDeal")}</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          )}
 
           {/* Price tab: descriptive note + full compact listing comparison */}
           {variant === "price" && (
             <div className="flex flex-col gap-2 border-t border-white/8 pt-3">
-              <p className="text-xs text-muted-foreground">
-                {t("offerDetail.eneba.priceSectionDescription", {
-                  country: activationCountryName,
-                })}
-              </p>
+              {isEpicCheaperThanPrimary ? (
+                <div className="flex items-center gap-2">
+                  <EnebaLogo className="h-3.5 w-auto shrink-0 text-foreground/90" />
+                  <p className="text-xs text-muted-foreground">
+                    {t("offerDetail.eneba.priceSectionDescription", {
+                      country: activationCountryName,
+                    })}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {t("offerDetail.eneba.priceSectionDescription", {
+                    country: activationCountryName,
+                  })}
+                </p>
+              )}
               <div className="divide-y divide-white/8 rounded-lg border border-white/10 bg-background/45">
                 {visibleOffers.map((listing) => (
                   <EnebaCompactRow
@@ -418,24 +613,36 @@ export function OfferEnebaBanner({
             </div>
           )}
 
-          {/* Header variant: subtle expandable list for extra offers */}
-          {variant === "header" && extraOffers.length > 0 && (
+          {/* Header variant: subtle expandable list for secondary offers */}
+          {variant === "header" && secondaryOffers.length > 0 && (
             <div className="border-t border-white/8 pt-2.5">
               <button
                 type="button"
                 onClick={() => setIsExpanded((prev) => !prev)}
                 aria-expanded={isExpanded}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C4DFF]/50 rounded-sm"
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2",
+                  isEpicCheaperThanPrimary
+                    ? "focus-visible:ring-primary/50"
+                    : "focus-visible:ring-[#7C4DFF]/50",
+                )}
               >
                 <span>
                   {isExpanded
                     ? t("offerDetail.eneba.hideOptions")
-                    : lowestExtraPriceLabel
-                      ? t("offerDetail.eneba.moreOptionsFrom", {
-                          count: extraOffers.length,
-                          price: lowestExtraPriceLabel,
-                        })
-                      : t("offerDetail.eneba.moreOptions", { count: extraOffers.length })}
+                    : isEpicCheaperThanPrimary
+                      ? lowestSecondaryPriceLabel
+                        ? t("offerDetail.eneba.enebaOptionsFrom", {
+                            count: secondaryOffers.length,
+                            price: lowestSecondaryPriceLabel,
+                          })
+                        : t("offerDetail.eneba.enebaOptions", { count: secondaryOffers.length })
+                      : lowestSecondaryPriceLabel
+                        ? t("offerDetail.eneba.moreOptionsFrom", {
+                            count: secondaryOffers.length,
+                            price: lowestSecondaryPriceLabel,
+                          })
+                        : t("offerDetail.eneba.moreOptions", { count: secondaryOffers.length })}
                 </span>
                 <ChevronDown
                   className={cn(
@@ -448,7 +655,7 @@ export function OfferEnebaBanner({
 
               {isExpanded && (
                 <div className="mt-2.5 divide-y divide-white/8 rounded-lg border border-white/10 bg-background/45">
-                  {extraOffers.map((listing) => (
+                  {secondaryOffers.map((listing) => (
                     <EnebaCompactRow
                       key={listing.slug}
                       listing={listing}

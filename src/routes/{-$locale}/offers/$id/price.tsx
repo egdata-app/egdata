@@ -26,6 +26,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
           key={id}
           offerId={id}
           namespace={loaderData?.offer?.namespace}
+          offer={loaderData?.offer}
           variant="price"
           className="mt-8"
         />

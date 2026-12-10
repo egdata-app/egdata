@@ -600,6 +600,7 @@ function OfferPage() {
               key={offer.id}
               offerId={offer.id}
               namespace={offer.namespace}
+              offer={offer}
               variant="header"
             />
           )}
@@ -633,6 +634,7 @@ function OfferPage() {
               key={offer.id}
               offerId={offer.id}
               namespace={offer.namespace}
+              offer={offer}
               variant="header"
             />
           )}

@@ -2,6 +2,18 @@ import { getCountryName } from "./country-names.ts";
 import type { EnebaOfferListing, EnebaPlatform, OfferEnebaData } from "../types/eneba.ts";
 
 export const ENEBA_NON_EPIC_NOTICE_STORAGE_KEY = "egdata:eneba-non-epic-notice-dismissed";
+export const EPIC_CREATOR_CODE_ID = "ac7b3a70e3ce4652b49c38e648001d9e";
+
+export interface EpicOfferLinkInput {
+  namespace?: string | null;
+  offerType?: string | null;
+  customAttributes?: Record<string, { value?: string | null } | undefined> | null;
+  offerMappings?: Array<{ pageSlug?: string | null }> | null;
+  urlSlug?: string | null;
+  productSlug?: string | null;
+  isCodeRedemptionOnly?: boolean | null;
+  expiryDate?: string | null;
+}
 
 const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/;
 
@@ -289,4 +301,89 @@ export function resolveActivationCountryLabel(countryCode: string, locale: strin
   }
 
   return getCountryName(normalized) || normalized;
+}
+
+/**
+ * Builds a direct Epic Games Store URL with the site's Support-A-Creator
+ * attribution parameters, or returns null when the offer cannot be purchased on EGS.
+ */
+export function buildEpicCreatorReferralUrl(
+  offer: EpicOfferLinkInput | null | undefined,
+  nowMs = Date.now(),
+): string | null {
+  if (!offer || offer.namespace === "ue" || offer.isCodeRedemptionOnly === true) {
+    return null;
+  }
+
+  if (typeof offer.expiryDate === "string" && offer.expiryDate.trim()) {
+    const expiryMs = Date.parse(offer.expiryDate);
+    if (Number.isFinite(expiryMs) && expiryMs < nowMs) {
+      return null;
+    }
+  }
+
+  const urlType: "product" | "url" = offer.offerType === "BASE_GAME" ? "product" : "url";
+  const isBundle = offer.offerType === "BUNDLE" || offer.offerType === "DYNAMIC_BUNDLE";
+  const urlNamespace = isBundle ? "bundles" : "product";
+  const rawSlug =
+    offer.customAttributes?.["com.epicgames.app.productSlug"]?.value ??
+    offer.offerMappings?.[0]?.pageSlug ??
+    offer.urlSlug ??
+    (urlType === "product" ? offer.productSlug : offer.urlSlug);
+
+  if (typeof rawSlug !== "string") {
+    return null;
+  }
+
+  const normalizedSlug = rawSlug.replaceAll("-pp", "").trim().replace(/^\/+/, "");
+  if (!normalizedSlug) {
+    return null;
+  }
+
+  try {
+    const url = new URL(`https://store.epicgames.com/${urlNamespace}/${normalizedSlug}`);
+    url.searchParams.set("utm_source", "egdata.app");
+    url.searchParams.set("epic_creator_id", EPIC_CREATOR_CODE_ID);
+    const trimmedNamespace = offer.namespace?.trim();
+    if (trimmedNamespace) {
+      url.searchParams.set("epic_game_id", trimmedNamespace);
+    }
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Returns true when the current Epic Games Store price is strictly cheaper than
+ * the compared Eneba price (in matching currencies, or free vs any paid listing).
+ */
+export function isEpicStoreCheaperThanEneba(
+  epicAmount: number | null | undefined,
+  epicCurrency: string | null | undefined,
+  enebaAmount: number | null | undefined,
+  enebaCurrency: string | null | undefined,
+): boolean {
+  if (
+    typeof epicAmount !== "number" ||
+    !Number.isFinite(epicAmount) ||
+    epicAmount < 0 ||
+    typeof enebaAmount !== "number" ||
+    !Number.isFinite(enebaAmount) ||
+    enebaAmount < 0
+  ) {
+    return false;
+  }
+
+  if (epicAmount === 0 && enebaAmount > 0) {
+    return true;
+  }
+
+  const normalizedEpic = epicCurrency?.trim().toUpperCase();
+  const normalizedEneba = enebaCurrency?.trim().toUpperCase();
+  if (!normalizedEpic || !normalizedEneba || normalizedEpic !== normalizedEneba) {
+    return false;
+  }
+
+  return epicAmount < enebaAmount;
 }
