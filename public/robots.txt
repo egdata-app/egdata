@@ -28,3 +28,4 @@ Sitemap: https://api.egdata.app/sandboxes/sitemap.xml
 Sitemap: https://api.egdata.app/items/sitemap.xml
 Sitemap: https://api.egdata.app/profiles/sitemap.xml
 Sitemap: https://api.egdata.app/promotions-sitemap.xml
+Sitemap: https://api.egdata.app/blog/sitemap.xml
