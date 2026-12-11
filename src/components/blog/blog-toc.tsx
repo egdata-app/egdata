@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 const ACTIVE_HEADING_OFFSET_PX = 120;
 
-export function BlogToc({ items }: { items: BlogTocItem[] }) {
+export function BlogToc({ items, className }: { items: BlogTocItem[]; className?: string }) {
   const { t } = useTranslation();
   const [activeId, setActiveId] = useState<string | null>(items[0]?.id ?? null);
 
@@ -65,13 +65,16 @@ export function BlogToc({ items }: { items: BlogTocItem[] }) {
   return (
     <nav
       aria-label={t("blog.article.onThisPage")}
-      className="rounded-xl border border-white/10 bg-card/75 p-4 backdrop-blur-sm"
+      className={cn(
+        "flex min-h-0 flex-col rounded-xl border border-white/10 bg-card/75 p-4 backdrop-blur-sm",
+        className,
+      )}
     >
-      <div className="mb-3 flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="mb-3 flex shrink-0 items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground">
         <span className="h-3 w-0.5 rounded-full bg-primary" aria-hidden="true" />
         <span>{t("blog.article.onThisPage")}</span>
       </div>
-      <ul className="space-y-1 border-l border-border/70">
+      <ul className="min-h-0 space-y-1 overflow-y-auto border-l border-border/70 pr-1 [color-scheme:dark] [scrollbar-width:thin] [scrollbar-color:var(--color-border)_transparent]">
         {items.map((item) => {
           const isActive = activeId === item.id;
           return (

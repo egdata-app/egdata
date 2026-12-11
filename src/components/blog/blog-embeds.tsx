@@ -15,8 +15,10 @@ import { useLocale } from "@/hooks/use-locale";
 import type { BlogOfferBundleBlock, BlogRankingBadgeSegment } from "@/lib/blog-content";
 import { getBuyLink } from "@/lib/build-buy-link";
 import { calculatePrice } from "@/lib/calculate-price";
+import { getEffectivePrice } from "@/lib/effective-price";
 import { getImage } from "@/lib/get-image";
 import { useTranslation } from "@/lib/i18n";
+import { isPlaceholderPrice, isPlaceholderPriceAmount } from "@/lib/placeholder-price";
 import { cn } from "@/lib/utils";
 import { offerOnlyQueryOptions, offerPriceStatsQueryOptions } from "@/queries/offer";
 import type { BlogArticleGame } from "@/types/blog";
@@ -198,7 +200,11 @@ export function BlogOfferSpotlightBundle({
   const coverUrl = useOfferCover(offer?.keyImages);
   const namespace = offer?.namespace ?? bundle.namespace ?? fallbackGame?.namespace;
 
-  const livePrice = priceStats?.current?.price;
+  const effectivePrice = getEffectivePrice(priceStats?.current);
+  const hasPlaceholderPrice = isPlaceholderPrice(offer, effectivePrice);
+  const isPendingPlaceholderCheck = offer === undefined && isPlaceholderPriceAmount(effectivePrice);
+  const livePrice =
+    hasPlaceholderPrice || isPendingPlaceholderCheck ? undefined : effectivePrice?.price;
   const liveIsFree = livePrice?.discountPrice === 0;
   const liveHasDiscount = Boolean(
     livePrice && livePrice.originalPrice > 0 && livePrice.discountPrice < livePrice.originalPrice,
@@ -360,6 +366,10 @@ export function BlogOfferSpotlightBundle({
                       {primaryPriceLabel}
                     </span>
                   )
+                ) : hasPlaceholderPrice ? (
+                  <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+                    {t("components.offerCard.comingSoon")}
+                  </span>
                 ) : (
                   <span className="text-xs text-muted-foreground">
                     {t("blog.embeds.viewOfferDetails")}
@@ -483,7 +493,11 @@ export function BlogOfferCardEmbed({
   const title = offer?.title ?? fallbackGame?.title ?? offerId;
   const coverUrl = useOfferCover(offer?.keyImages);
 
-  const currentPrice = priceStats?.current?.price;
+  const effectivePrice = getEffectivePrice(priceStats?.current);
+  const hasPlaceholderPrice = isPlaceholderPrice(offer, effectivePrice);
+  const isPendingPlaceholderCheck = offer === undefined && isPlaceholderPriceAmount(effectivePrice);
+  const currentPrice =
+    hasPlaceholderPrice || isPendingPlaceholderCheck ? undefined : effectivePrice?.price;
   const isFree = currentPrice?.discountPrice === 0;
   const hasDiscount =
     currentPrice &&
@@ -544,7 +558,11 @@ export function BlogOfferCardEmbed({
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-baseline gap-2 tabular-nums">
-              {currentPrice ? (
+              {hasPlaceholderPrice ? (
+                <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+                  {t("components.offerCard.comingSoon")}
+                </span>
+              ) : currentPrice ? (
                 <>
                   {hasDiscount && (
                     <span className="rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
@@ -702,7 +720,12 @@ export function BlogPriceCalloutEmbed({
   const coverUrl = useOfferCover(offer?.keyImages);
   const formattedEndDate = formatDeadline(endDate, locale, timezone);
 
-  const livePrice = priceStats?.current?.price;
+  const effectivePriceFromStats = getEffectivePrice(priceStats?.current);
+  const hasPlaceholderPrice = isPlaceholderPrice(offer, effectivePriceFromStats);
+  const isPendingPlaceholderCheck =
+    offer === undefined && isPlaceholderPriceAmount(effectivePriceFromStats);
+  const livePrice =
+    hasPlaceholderPrice || isPendingPlaceholderCheck ? undefined : effectivePriceFromStats?.price;
   const liveLabel = livePrice
     ? livePrice.discountPrice === 0
       ? t("common.free")

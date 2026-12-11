@@ -369,9 +369,14 @@ function BlogArticleView({ article, isPreview }: { article: BlogArticle; isPrevi
           {/* Desktop Sidebar */}
           {hasSidebar && (
             <aside className="hidden lg:col-span-4 lg:block">
-              <div className="sticky top-24 flex max-h-[calc(100vh-7rem)] flex-col gap-5 overflow-y-auto pr-1">
-                <BlogToc items={toc} />
-                <BlogFeaturedGames games={article.games} />
+              <div className="sticky top-24 flex max-h-[calc(100vh-7rem)] flex-col gap-5">
+                <BlogToc
+                  items={toc}
+                  className={
+                    article.games.length > 0 ? "max-h-[min(22rem,40vh)] shrink-0" : "min-h-0"
+                  }
+                />
+                <BlogFeaturedGames games={article.games} className="min-h-0" />
               </div>
             </aside>
           )}

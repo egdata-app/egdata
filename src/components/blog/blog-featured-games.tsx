@@ -6,8 +6,11 @@ import { Link } from "@/components/app/localized-link";
 import { useCountry } from "@/hooks/use-country";
 import { useLocale } from "@/hooks/use-locale";
 import { calculatePrice } from "@/lib/calculate-price";
+import { getEffectivePrice } from "@/lib/effective-price";
 import { getImage } from "@/lib/get-image";
 import { useTranslation } from "@/lib/i18n";
+import { isPlaceholderPrice, isPlaceholderPriceAmount } from "@/lib/placeholder-price";
+import { cn } from "@/lib/utils";
 import { offerOnlyQueryOptions, offerPriceStatsQueryOptions } from "@/queries/offer";
 import type { BlogArticleGame } from "@/types/blog";
 import { CatalogOfferGlyph } from "./blog-icons";
@@ -40,7 +43,11 @@ function FeaturedGameRow({ game }: { game: BlogArticleGame }) {
       ])?.url
     : undefined;
 
-  const currentPrice = priceStats?.current?.price;
+  const effectivePrice = getEffectivePrice(priceStats?.current);
+  const hasPlaceholderPrice = isPlaceholderPrice(offer, effectivePrice);
+  const isPendingPlaceholderCheck = offer === undefined && isPlaceholderPriceAmount(effectivePrice);
+  const currentPrice =
+    hasPlaceholderPrice || isPendingPlaceholderCheck ? undefined : effectivePrice?.price;
   const isFree = currentPrice?.discountPrice === 0;
   const hasDiscount =
     currentPrice &&
@@ -83,7 +90,11 @@ function FeaturedGameRow({ game }: { game: BlogArticleGame }) {
             {offer?.title ?? game.title}
           </p>
           <div className="mt-0.5 flex items-center gap-1.5 tabular-nums">
-            {currentPrice ? (
+            {hasPlaceholderPrice ? (
+              <span className="text-xs font-medium text-muted-foreground">
+                {t("components.offerCard.comingSoon")}
+              </span>
+            ) : currentPrice ? (
               <>
                 {hasDiscount && (
                   <span className="rounded bg-primary/20 px-1 py-px text-[0.625rem] font-bold text-primary">
@@ -124,7 +135,13 @@ function FeaturedGameRow({ game }: { game: BlogArticleGame }) {
   );
 }
 
-export function BlogFeaturedGames({ games }: { games: BlogArticleGame[] }) {
+export function BlogFeaturedGames({
+  games,
+  className,
+}: {
+  games: BlogArticleGame[];
+  className?: string;
+}) {
   const { t } = useTranslation();
 
   if (games.length === 0) {
@@ -134,9 +151,12 @@ export function BlogFeaturedGames({ games }: { games: BlogArticleGame[] }) {
   return (
     <section
       aria-labelledby="blog-featured-games-heading"
-      className="rounded-xl border border-white/10 bg-card/75 p-4 backdrop-blur-sm"
+      className={cn(
+        "flex min-h-0 flex-col rounded-xl border border-white/10 bg-card/75 p-4 backdrop-blur-sm",
+        className,
+      )}
     >
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
         <h2
           id="blog-featured-games-heading"
           className="flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-wider text-muted-foreground"
@@ -148,7 +168,7 @@ export function BlogFeaturedGames({ games }: { games: BlogArticleGame[] }) {
           {games.length}
         </span>
       </div>
-      <ul className="space-y-1">
+      <ul className="min-h-0 space-y-1 overflow-y-auto pr-1 [color-scheme:dark] [scrollbar-width:thin] [scrollbar-color:var(--color-border)_transparent]">
         {games.map((game) => (
           <FeaturedGameRow key={`${game.offerId}-${game.namespace}`} game={game} />
         ))}

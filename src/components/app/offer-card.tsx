@@ -13,6 +13,7 @@ import { useLocale } from "@/hooks/use-locale";
 import { platformIcons } from "./platform-icons";
 import useExtension from "@/hooks/use-extension";
 import { getEffectivePrice } from "@/lib/effective-price";
+import { isPlaceholderPrice } from "@/lib/placeholder-price";
 
 export function GameCard({ offer }: { offer: SingleOffer }) {
   const { locale } = useLocale();
@@ -25,6 +26,7 @@ export function GameCard({ offer }: { offer: SingleOffer }) {
   const isReleased = offer.releaseDate ? new Date(offer.releaseDate) < new Date() : false;
   const isPreOrder = offer.prePurchase;
   const isFree = price?.price.discountPrice === 0;
+  const hasPlaceholderPrice = isPlaceholderPrice(offer, price);
 
   const gradientImage = getImage(offer.keyImages, [
     "OfferImageTall",
@@ -94,7 +96,7 @@ export function GameCard({ offer }: { offer: SingleOffer }) {
                   {fmt.format(price.price.discountPrice / 100)}
                 </span>
               )}
-              {!isReleased && !isPreOrder && !price && (
+              {!isReleased && !isPreOrder && (!price || hasPlaceholderPrice) && (
                 <span className="text-xs font-medium text-muted-foreground">Coming Soon</span>
               )}
             </div>
@@ -271,6 +273,7 @@ function OfferPrice({
   const isReleased = offer.releaseDate ? new Date(offer.releaseDate) < new Date() : false;
   const isPreOrder = offer.prePurchase;
   const isFree = price?.price.discountPrice === 0;
+  const hasPlaceholderPrice = isPlaceholderPrice(offer, price);
 
   if (!price) return null;
 
@@ -339,13 +342,13 @@ function OfferPrice({
           renderPrice()
         ) : isPreOrder ? (
           renderPrice()
-        ) : price.price.discountPrice !== 0 ? (
+        ) : price.price.discountPrice !== 0 && !hasPlaceholderPrice ? (
           renderPrice()
         ) : (
           <span className="text-xs font-medium text-muted-foreground">Coming Soon</span>
         )}
       </div>
-      {price.price.discount > 0 && renderDiscountBadge()}
+      {price.price.discount > 0 && !hasPlaceholderPrice && renderDiscountBadge()}
     </div>
   );
 }
