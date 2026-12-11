@@ -1150,7 +1150,60 @@
     "timeToBeat": "Time to beat",
     "achievements": "Achievements",
     "loadMore": "Load more",
-    "free": "Free"
+    "free": "Free",
+    "eyebrow": "Franchise",
+    "offersCount_one": "{{count}} offer",
+    "offersCount_other": "{{count}} offers",
+    "onSaleBadge": "{{count}} on sale · up to -{{discount}}%",
+    "startingFrom": "From {{price}}",
+    "updated": "Updated {{time}}",
+    "timeToBeatBreakdown": "Main: {{hastily}} · Main + Extras: {{normally}} · Completionist: {{completely}}",
+    "achievementsValue": "{{count}} ({{xp}} XP)",
+    "notFoundHeading": "Franchise not found",
+    "notFoundDescription": "We couldn't find a franchise matching this URL or it has no offers available.",
+    "errorHeading": "Couldn't load this franchise",
+    "errorDescription": "Something went wrong while fetching this franchise's offers. Please try again.",
+    "retry": "Try again",
+    "browseSearch": "Browse catalog",
+    "filters": {
+      "all": "All",
+      "games": "Base games",
+      "editions": "Editions & bundles",
+      "addons": "DLC & add-ons",
+      "extras": "Extras",
+      "onSale": "On sale",
+      "searchPlaceholder": "Filter offers...",
+      "reset": "Reset filters",
+      "loadedScopeHint": "Filtering and sorting apply to the {{loaded}} of {{total}} offers currently loaded."
+    },
+    "sort": {
+      "label": "Sort by",
+      "default": "Featured",
+      "releaseDesc": "Newest first",
+      "releaseAsc": "Chronological",
+      "priceAsc": "Price: low to high",
+      "priceDesc": "Price: high to low",
+      "discountDesc": "Biggest discount",
+      "titleAsc": "Title (A–Z)"
+    },
+    "emptyFiltered": {
+      "title": "No offers match your filters",
+      "description": "Try clearing your active filters or loading more offers from this franchise."
+    },
+    "card": {
+      "comingSoon": "Coming soon",
+      "prePurchase": "Pre-purchase",
+      "earlyAccess": "Early access",
+      "owned": "Owned",
+      "giveaway": "Freebie",
+      "duplicateOfferTooltip": "Separate Epic Games Store catalog offer ({{id}})"
+    },
+    "banner": {
+      "eyebrow": "Franchise",
+      "title": "Explore the {{name}} franchise",
+      "offersCount_one": "{{count}} catalog offer",
+      "offersCount_other": "{{count}} catalog offers"
+    }
   },
   "stats": {
     "creations": {

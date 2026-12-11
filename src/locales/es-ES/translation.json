@@ -1150,7 +1150,60 @@
     "timeToBeat": "Tiempo para completar",
     "achievements": "Logros",
     "loadMore": "Cargar más",
-    "free": "Gratis"
+    "free": "Gratis",
+    "eyebrow": "Franquicia",
+    "offersCount_one": "{{count}} oferta",
+    "offersCount_other": "{{count}} ofertas",
+    "onSaleBadge": "{{count}} en descuento · hasta -{{discount}}%",
+    "startingFrom": "Desde {{price}}",
+    "updated": "Actualizado {{time}}",
+    "timeToBeatBreakdown": "Historia: {{hastily}} · Historia + extras: {{normally}} · Completista: {{completely}}",
+    "achievementsValue": "{{count}} ({{xp}} XP)",
+    "notFoundHeading": "Franquicia no encontrada",
+    "notFoundDescription": "No pudimos encontrar una franquicia con esta URL o no tiene ofertas disponibles.",
+    "errorHeading": "No se pudo cargar esta franquicia",
+    "errorDescription": "Algo salió mal al obtener las ofertas de esta franquicia. Inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "browseSearch": "Explorar catálogo",
+    "filters": {
+      "all": "Todas",
+      "games": "Juegos base",
+      "editions": "Ediciones y lotes",
+      "addons": "DLC y complementos",
+      "extras": "Extras",
+      "onSale": "En descuento",
+      "searchPlaceholder": "Filtrar ofertas...",
+      "reset": "Restablecer filtros",
+      "loadedScopeHint": "El filtrado y el orden se aplican a las {{loaded}} de {{total}} ofertas cargadas actualmente."
+    },
+    "sort": {
+      "label": "Ordenar por",
+      "default": "Destacados",
+      "releaseDesc": "Más recientes primero",
+      "releaseAsc": "Cronológico",
+      "priceAsc": "Precio: menor a mayor",
+      "priceDesc": "Precio: mayor a menor",
+      "discountDesc": "Mayor descuento",
+      "titleAsc": "Título (A–Z)"
+    },
+    "emptyFiltered": {
+      "title": "Ninguna oferta coincide con tus filtros",
+      "description": "Prueba a limpiar los filtros activos o cargar más ofertas de esta franquicia."
+    },
+    "card": {
+      "comingSoon": "Próximamente",
+      "prePurchase": "Reserva anticipada",
+      "earlyAccess": "Acceso anticipado",
+      "owned": "En propiedad",
+      "giveaway": "Regalo",
+      "duplicateOfferTooltip": "Oferta de catálogo independiente en Epic Games Store ({{id}})"
+    },
+    "banner": {
+      "eyebrow": "Franquicia",
+      "title": "Explora la franquicia {{name}}",
+      "offersCount_one": "{{count}} oferta de catálogo",
+      "offersCount_other": "{{count}} ofertas de catálogo"
+    }
   },
   "stats": {
     "creations": {
