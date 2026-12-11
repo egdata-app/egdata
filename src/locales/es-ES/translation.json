@@ -1174,6 +1174,7 @@
       "onSale": "En descuento",
       "searchPlaceholder": "Filtrar ofertas...",
       "reset": "Restablecer filtros",
+      "groupByGame": "Agrupar duplicados",
       "loadedScopeHint": "El filtrado y el orden se aplican a las {{loaded}} de {{total}} ofertas cargadas actualmente."
     },
     "sort": {
@@ -1196,6 +1197,14 @@
       "earlyAccess": "Acceso anticipado",
       "owned": "En propiedad",
       "giveaway": "Regalo",
+      "expired": "Expirada",
+      "codeOnly": "Solo código",
+      "regionRestricted": "Variante regional",
+      "regionOnly": "Solo {{regions}}",
+      "otherOffers_one": "{{count}} otra oferta",
+      "otherOffers_other": "{{count}} otras ofertas",
+      "moreVariants": "+{{count}} más",
+      "showLessVariants": "Mostrar menos",
       "duplicateOfferTooltip": "Oferta de catálogo independiente en Epic Games Store ({{id}})"
     },
     "banner": {

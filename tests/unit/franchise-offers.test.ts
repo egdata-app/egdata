@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   computeFranchiseSummary,
+  computeOfferVariantTags,
   filterAndSortFranchiseOffers,
   getDuplicateTitleOfferIds,
   getOfferCategory,
   getOfferPricingState,
+  groupFranchiseOffersByNamespace,
+  isOfferExpired,
   pickFranchiseHeroImage,
 } from "../../src/lib/franchise-offers.ts";
 import type { Price } from "../../src/types/price.ts";
@@ -314,5 +317,191 @@ test("filterAndSortFranchiseOffers filters and pushes missing dates/prices to th
   assert.deepEqual(
     bySellerQuery.map((o) => o.id),
     ["dlc-sale"],
+  );
+});
+
+test("isOfferExpired parses expiryDate and ignores placeholder years >= 2090", () => {
+  assert.equal(isOfferExpired(makeOffer({ expiryDate: null }), NOW), false);
+  assert.equal(isOfferExpired(makeOffer({ expiryDate: "2099-12-31T23:59:59.000Z" }), NOW), false);
+  assert.equal(isOfferExpired(makeOffer({ expiryDate: "2026-12-11T10:00:00.000Z" }), NOW), true);
+  assert.equal(isOfferExpired(makeOffer({ expiryDate: "2026-12-12T00:00:00.000Z" }), NOW), false);
+  assert.equal(isOfferExpired(makeOffer({ expiryDate: "not-a-date" }), NOW), false);
+});
+
+test("groupFranchiseOffersByNamespace picks active Subnautica 2 release over expired prePurchase", () => {
+  const expiredPrePurchase = makeOffer({
+    id: "sub2-prepurchase",
+    namespace: "ns-sub2",
+    title: "Subnautica 2",
+    offerType: "BASE_GAME",
+    prePurchase: true,
+    expiryDate: "2026-11-01T00:00:00.000Z",
+    releaseDate: "2026-06-01T00:00:00.000Z",
+  });
+  const activeRelease = makeOffer({
+    id: "sub2-active",
+    namespace: "ns-sub2",
+    title: "Subnautica 2",
+    offerType: "BASE_GAME",
+    prePurchase: false,
+    expiryDate: null,
+    releaseDate: "2026-12-01T00:00:00.000Z",
+  });
+
+  const groups = groupFranchiseOffersByNamespace([expiredPrePurchase, activeRelease], NOW);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].key, "ns-sub2");
+  assert.equal(groups[0].primary.id, "sub2-active");
+  assert.deepEqual(groups[0].primaryTags, []);
+  assert.equal(groups[0].variants.length, 1);
+  assert.equal(groups[0].variants[0].offer.id, "sub2-prepurchase");
+  assert.deepEqual(groups[0].variants[0].tags, [{ kind: "pre-purchase" }, { kind: "expired" }]);
+});
+
+test("groupFranchiseOffersByNamespace differentiates multi-platform offers (Fall Guys Windows/Android/iOS)", () => {
+  const androidOffer = makeOffer({
+    id: "fg-android",
+    namespace: "ns-fallguys",
+    title: "Fall Guys",
+    tags: [{ id: "39071", name: "Android" }],
+  });
+  const iosOffer = makeOffer({
+    id: "fg-ios",
+    namespace: "ns-fallguys",
+    title: "Fall Guys",
+    tags: [{ id: "39070", name: "iOS" }],
+  });
+  const windowsOffer = makeOffer({
+    id: "fg-windows",
+    namespace: "ns-fallguys",
+    title: "Fall Guys",
+    tags: [{ id: "9547", name: "Windows" }],
+  });
+
+  const groups = groupFranchiseOffersByNamespace([androidOffer, iosOffer, windowsOffer], NOW);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].primary.id, "fg-windows");
+  assert.deepEqual(groups[0].primaryTags, [{ kind: "platform", platform: "Windows" }]);
+  assert.deepEqual(
+    groups[0].variants.map((v) => ({ id: v.offer.id, tags: v.tags })),
+    [
+      { id: "fg-android", tags: [{ kind: "platform", platform: "Android" }] },
+      { id: "fg-ios", tags: [{ kind: "platform", platform: "iOS" }] },
+    ],
+  );
+});
+
+test("groupFranchiseOffersByNamespace tags region whitelist and blacklist differences", () => {
+  const globalOffer = makeOffer({
+    id: "global-offer",
+    namespace: "ns-region",
+    title: "Regional Game",
+    countriesWhitelist: null,
+    countriesBlacklist: null,
+  });
+  const jpKrOffer = makeOffer({
+    id: "jpkr-offer",
+    namespace: "ns-region",
+    title: "Regional Game",
+    countriesWhitelist: ["JP", "KR"],
+    countriesBlacklist: null,
+  });
+  const blacklistedOffer = makeOffer({
+    id: "blacklist-offer",
+    namespace: "ns-region",
+    title: "Regional Game",
+    countriesWhitelist: null,
+    countriesBlacklist: ["CN", "DE"],
+  });
+
+  const groups = groupFranchiseOffersByNamespace([jpKrOffer, blacklistedOffer, globalOffer], NOW);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].primary.id, "global-offer");
+  assert.deepEqual(groups[0].primaryTags, []);
+  assert.deepEqual(
+    groups[0].variants.map((v) => ({ id: v.offer.id, tags: v.tags })),
+    [
+      {
+        id: "blacklist-offer",
+        tags: [{ kind: "region", mode: "blacklist", countries: ["CN", "DE"] }],
+      },
+      {
+        id: "jpkr-offer",
+        tags: [{ kind: "region", mode: "whitelist", countries: ["JP", "KR"] }],
+      },
+    ],
+  );
+});
+
+test("groupFranchiseOffersByNamespace tags code-only, edition, and giveaway variants in same namespace", () => {
+  const baseOffer = makeOffer({
+    id: "base-1",
+    namespace: "ns-mix",
+    title: "Epic Game",
+    offerType: "BASE_GAME",
+    isCodeRedemptionOnly: false,
+  });
+  const codeOnlyOffer = makeOffer({
+    id: "code-1",
+    namespace: "ns-mix",
+    title: "Epic Game",
+    offerType: "BASE_GAME",
+    isCodeRedemptionOnly: true,
+  });
+  const editionOffer = makeOffer({
+    id: "edition-1",
+    namespace: "ns-mix",
+    title: "Epic Game Deluxe Edition",
+    offerType: "EDITION",
+    isCodeRedemptionOnly: false,
+    giveaway: {
+      id: "gw-1",
+      namespace: "ns-mix",
+      startDate: "2026-12-10T00:00:00.000Z",
+      endDate: "2026-12-17T00:00:00.000Z",
+    },
+  });
+
+  const groups = groupFranchiseOffersByNamespace([editionOffer, codeOnlyOffer, baseOffer], NOW);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].primary.id, "base-1");
+  assert.deepEqual(groups[0].primaryTags, []);
+  assert.deepEqual(
+    groups[0].variants.map((v) => ({ id: v.offer.id, tags: v.tags })),
+    [
+      { id: "code-1", tags: [{ kind: "code-only" }] },
+      {
+        id: "edition-1",
+        tags: [{ kind: "edition", offerType: "EDITION" }, { kind: "giveaway" }],
+      },
+    ],
+  );
+});
+
+test("computeOfferVariantTags falls back to short offer-id only for identical-title variants with no other tags", () => {
+  const offerA = makeOffer({
+    id: "aaa111222333",
+    namespace: "ns-dup",
+    title: "Identical Game",
+  });
+  const offerB = makeOffer({
+    id: "bbb444555666",
+    namespace: "ns-dup",
+    title: " identical game ",
+  });
+  const distinctTitleOffer = makeOffer({
+    id: "ccc777888999",
+    namespace: "ns-dup",
+    title: "Different Title",
+  });
+
+  const groups = groupFranchiseOffersByNamespace([offerB, offerA], NOW);
+  assert.equal(groups[0].primary.id, "aaa111222333");
+  assert.deepEqual(groups[0].primaryTags, []);
+  assert.deepEqual(groups[0].variants[0].tags, [{ kind: "offer-id", shortId: "bbb444" }]);
+
+  assert.deepEqual(
+    computeOfferVariantTags([offerA, distinctTitleOffer], distinctTitleOffer, offerA, NOW),
+    [],
   );
 });

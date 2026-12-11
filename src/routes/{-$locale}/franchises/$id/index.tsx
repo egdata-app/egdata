@@ -24,10 +24,14 @@ import {
   computeFranchiseSummary,
   filterAndSortFranchiseOffers,
   type FranchiseOfferCategory,
+  type FranchiseOfferGroup,
   type FranchiseSortOption,
   type FranchiseSummary,
   getDuplicateTitleOfferIds,
   getOfferPricingState,
+  groupFranchiseOffersByNamespace,
+  type OfferPricingState,
+  type OfferVariantTag,
   pickFranchiseHeroImage,
 } from "@/lib/franchise-offers";
 import { getFetchedQuery } from "@/lib/get-fetched-query";
@@ -197,6 +201,7 @@ function FranchisePage() {
   const [onSaleOnly, setOnSaleOnly] = useState(false);
   const [sortBy, setSortBy] = useState<FranchiseSortOption>("default");
   const [searchQuery, setSearchQuery] = useState("");
+  const [groupByGame, setGroupByGame] = useState(true);
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, refetch } =
     useInfiniteQuery({
@@ -223,6 +228,20 @@ function FranchisePage() {
 
   const summary = useMemo(() => computeFranchiseSummary(allOffers), [allOffers]);
   const duplicateTitleIds = useMemo(() => getDuplicateTitleOfferIds(allOffers), [allOffers]);
+  const groupedAllOffers = useMemo(() => groupFranchiseOffersByNamespace(allOffers), [allOffers]);
+  const hasDuplicateNamespaces = allOffers.length > groupedAllOffers.length;
+  const variantTagsByOfferId = useMemo(() => {
+    const map = new Map<string, OfferVariantTag[]>();
+    for (const group of groupedAllOffers) {
+      if (group.variants.length > 0) {
+        map.set(group.primary.id, group.primaryTags);
+        for (const variant of group.variants) {
+          map.set(variant.offer.id, variant.tags);
+        }
+      }
+    }
+    return map;
+  }, [groupedAllOffers]);
   const heroImage = useMemo(() => pickFranchiseHeroImage(allOffers), [allOffers]);
   const filteredOffers = useMemo(
     () =>
@@ -233,6 +252,10 @@ function FranchisePage() {
         sortBy,
       }),
     [allOffers, category, onSaleOnly, searchQuery, sortBy],
+  );
+  const groupedFilteredOffers = useMemo(
+    () => groupFranchiseOffersByNamespace(filteredOffers),
+    [filteredOffers],
   );
 
   if (isLoading) {
@@ -284,8 +307,10 @@ function FranchisePage() {
     setSearchQuery("");
   };
 
+  const renderedCount = groupByGame ? groupedFilteredOffers.length : filteredOffers.length;
+
   const gridClass =
-    filteredOffers.length <= 3
+    renderedCount <= 3
       ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full"
       : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 w-full";
 
@@ -314,6 +339,9 @@ function FranchisePage() {
           onSearchQueryChange={setSearchQuery}
           sortBy={sortBy}
           onSortByChange={setSortBy}
+          hasDuplicateNamespaces={hasDuplicateNamespaces}
+          groupByGame={groupByGame}
+          onToggleGroupByGame={() => setGroupByGame((prev) => !prev)}
           hasActiveFilters={hasActiveFilters}
           onResetFilters={resetFilters}
         />
@@ -334,13 +362,25 @@ function FranchisePage() {
         </Card>
       ) : (
         <div className={gridClass}>
-          {filteredOffers.map((offer) => (
-            <FranchiseOfferCard
-              key={offer.id}
-              offer={offer}
-              isDuplicateTitle={duplicateTitleIds.has(offer.id)}
-            />
-          ))}
+          {groupByGame
+            ? groupedFilteredOffers.map((group) => (
+                <FranchiseOfferCard
+                  key={group.key}
+                  offer={group.primary}
+                  group={group}
+                  isDuplicateTitle={duplicateTitleIds.has(group.primary.id)}
+                />
+              ))
+            : filteredOffers.map((offer) => (
+                <FranchiseOfferCard
+                  key={offer.id}
+                  offer={offer}
+                  variantTags={
+                    duplicateTitleIds.has(offer.id) ? variantTagsByOfferId.get(offer.id) : undefined
+                  }
+                  isDuplicateTitle={duplicateTitleIds.has(offer.id)}
+                />
+              ))}
         </div>
       )}
 
@@ -560,6 +600,9 @@ function FranchiseToolbar({
   onSearchQueryChange,
   sortBy,
   onSortByChange,
+  hasDuplicateNamespaces,
+  groupByGame,
+  onToggleGroupByGame,
   hasActiveFilters,
   onResetFilters,
 }: {
@@ -575,6 +618,9 @@ function FranchiseToolbar({
   onSearchQueryChange: (value: string) => void;
   sortBy: FranchiseSortOption;
   onSortByChange: (sort: FranchiseSortOption) => void;
+  hasDuplicateNamespaces: boolean;
+  groupByGame: boolean;
+  onToggleGroupByGame: () => void;
   hasActiveFilters: boolean;
   onResetFilters: () => void;
 }) {
@@ -658,6 +704,23 @@ function FranchiseToolbar({
               <span className="text-muted-foreground">{summary.onSaleCount}</span>
             </button>
           )}
+
+          {hasDuplicateNamespaces && (
+            <button
+              type="button"
+              onClick={onToggleGroupByGame}
+              aria-pressed={groupByGame}
+              className={cn(
+                "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                groupByGame
+                  ? "border-primary/60 bg-primary/15 text-foreground"
+                  : "border-border/60 bg-card/60 text-muted-foreground hover:border-border hover:text-foreground",
+              )}
+            >
+              <Layers className="size-3.5 text-primary" />
+              <span>{t("franchises.filters.groupByGame")}</span>
+            </button>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
@@ -719,16 +782,102 @@ function FranchiseToolbar({
   );
 }
 
+function formatVariantTagLabel(
+  tag: OfferVariantTag,
+  t: ReturnType<typeof useTranslation>["t"],
+): string {
+  switch (tag.kind) {
+    case "pre-purchase":
+      return t("franchises.card.prePurchase");
+    case "expired":
+      return t("franchises.card.expired");
+    case "platform":
+      return tag.platform;
+    case "region":
+      if (tag.mode === "whitelist" && tag.countries.length > 0 && tag.countries.length <= 3) {
+        return t("franchises.card.regionOnly", { regions: tag.countries.join(", ") });
+      }
+      return t("franchises.card.regionRestricted");
+    case "code-only":
+      return t("franchises.card.codeOnly");
+    case "edition":
+      return (
+        offersDictionary[tag.offerType as keyof typeof offersDictionary] ?? offersDictionary.UNKNOWN
+      );
+    case "giveaway":
+      return t("franchises.card.giveaway");
+    case "offer-id":
+      return `#${tag.shortId}`;
+  }
+}
+
+function getVariantTagClassName(tag: OfferVariantTag): string {
+  switch (tag.kind) {
+    case "expired":
+      return "border-amber-500/30 bg-amber-500/10 text-amber-300";
+    case "pre-purchase":
+      return "border-primary/30 bg-primary/10 text-primary";
+    case "giveaway":
+      return "border-emerald-400/30 bg-emerald-500/10 text-emerald-300";
+    case "offer-id":
+      return "border-border/60 bg-muted/70 font-mono text-muted-foreground";
+    default:
+      return "border-border/60 bg-muted/60 text-muted-foreground";
+  }
+}
+
+function getVariantPriceLabel(
+  variantPricing: OfferPricingState,
+  primaryPricing: OfferPricingState,
+  locale: string | undefined,
+  t: ReturnType<typeof useTranslation>["t"],
+): string | null {
+  const variantFree =
+    variantPricing.isFree && (variantPricing.isReleased || variantPricing.isPreOrder);
+  const primaryFree =
+    primaryPricing.isFree && (primaryPricing.isReleased || primaryPricing.isPreOrder);
+
+  if (variantFree && primaryFree) {
+    return null;
+  }
+
+  if (variantFree) {
+    return t("franchises.free");
+  }
+
+  if (variantPricing.currentAmount === null) {
+    return null;
+  }
+
+  if (
+    !primaryFree &&
+    primaryPricing.currentAmount === variantPricing.currentAmount &&
+    primaryPricing.currencyCode === variantPricing.currencyCode
+  ) {
+    return null;
+  }
+
+  return Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: variantPricing.currencyCode,
+  }).format(variantPricing.currentAmount);
+}
+
 function FranchiseOfferCard({
   offer,
+  group,
+  variantTags,
   isDuplicateTitle,
 }: {
   offer: SingleOffer;
+  group?: FranchiseOfferGroup;
+  variantTags?: OfferVariantTag[];
   isDuplicateTitle: boolean;
 }) {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const { addId, removeId, ownedStatus } = useExtension();
+  const [showAllVariants, setShowAllVariants] = useState(false);
 
   useEffect(() => {
     addId(offer.id, offer.namespace);
@@ -783,14 +932,21 @@ function FranchiseOfferCard({
   const showComingSoonPrice =
     pricing.isUpcoming && (!pricing.price || pricing.hasPlaceholderPrice || pricing.isFree);
 
+  const variants = group?.variants ?? [];
+  const displayedTags = variants.length > 0 ? (group?.primaryTags ?? []) : (variantTags ?? []);
+  const showFallbackDuplicateBadge =
+    !group && variants.length === 0 && displayedTags.length === 0 && isDuplicateTitle;
+  const visibleVariants = showAllVariants ? variants : variants.slice(0, 2);
+  const hiddenVariantCount = variants.length - visibleVariants.length;
+
   return (
-    <Link
-      to="/{-$locale}/offers/$id"
-      params={{ id: offer.id }}
-      className="group block h-full select-none focus-visible:outline-none"
-      aria-label={offer.title}
-    >
-      <Card className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card/85 shadow-sm transition-[border-color,box-shadow,transform] duration-200 ease-out group-hover:border-primary/50 group-hover:shadow-lg group-hover:shadow-black/30 group-focus-visible:border-primary">
+    <Card className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card/85 shadow-sm transition-[border-color,box-shadow,transform] duration-200 ease-out hover:border-primary/50 hover:shadow-lg hover:shadow-black/30">
+      <Link
+        to="/{-$locale}/offers/$id"
+        params={{ id: offer.id }}
+        className="group flex flex-1 flex-col select-none focus-visible:outline-none"
+        aria-label={offer.title}
+      >
         <div className="relative aspect-video overflow-hidden bg-muted/30">
           <Image
             src={imageUrl}
@@ -845,12 +1001,15 @@ function FranchiseOfferCard({
 
         <div className="flex flex-1 flex-col justify-between gap-3 p-4">
           <div className="flex flex-col gap-1.5">
-            <h2 className="font-display text-base font-semibold leading-snug tracking-tight text-foreground line-clamp-2 transition-colors group-hover:text-primary">
+            <h2 className="font-display text-base font-semibold leading-snug tracking-tight text-foreground line-clamp-2 transition-colors group-hover:text-primary group-focus-visible:text-primary">
               {offer.title}
             </h2>
 
-            {(pricing.releaseYear !== null || platformTagIds.length > 0 || isDuplicateTitle) && (
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            {(pricing.releaseYear !== null ||
+              platformTagIds.length > 0 ||
+              displayedTags.length > 0 ||
+              showFallbackDuplicateBadge) && (
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 {pricing.releaseYear !== null && (
                   <span className="tabular-nums">{pricing.releaseYear}</span>
                 )}
@@ -861,7 +1020,18 @@ function FranchiseOfferCard({
                     ))}
                   </span>
                 )}
-                {isDuplicateTitle && (
+                {displayedTags.map((tag, index) => (
+                  <span
+                    key={`${tag.kind}-${index}`}
+                    className={cn(
+                      "inline-flex items-center rounded border px-1.5 py-0.5 text-[0.65rem] font-medium leading-none",
+                      getVariantTagClassName(tag),
+                    )}
+                  >
+                    {formatVariantTagLabel(tag, t)}
+                  </span>
+                ))}
+                {showFallbackDuplicateBadge && (
                   <TooltipTrigger>
                     <span className="rounded bg-muted/70 px-1.5 py-0.5 font-mono text-[0.65rem] text-muted-foreground ring-1 ring-border/60">
                       #{offer.id.slice(0, 6)}
@@ -914,8 +1084,70 @@ function FranchiseOfferCard({
             )}
           </div>
         </div>
-      </Card>
-    </Link>
+      </Link>
+
+      {variants.length > 0 && (
+        <div className="flex flex-col gap-2 border-t border-border/40 bg-muted/20 px-4 py-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[0.7rem] font-medium text-muted-foreground tabular-nums">
+              {t("franchises.card.otherOffers", { count: variants.length })}
+            </span>
+            {variants.length > 2 && (
+              <button
+                type="button"
+                onClick={() => setShowAllVariants((prev) => !prev)}
+                className="cursor-pointer text-[0.7rem] font-medium text-primary transition-colors hover:text-primary/80"
+              >
+                {showAllVariants
+                  ? t("franchises.card.showLessVariants")
+                  : t("franchises.card.moreVariants", { count: hiddenVariantCount })}
+              </button>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            {visibleVariants.map((variant) => {
+              const hasDistinctTitle =
+                variant.offer.title.trim().toLowerCase() !== offer.title.trim().toLowerCase();
+              const variantPricing = getOfferPricingState(variant.offer);
+              const variantPriceLabel = getVariantPriceLabel(variantPricing, pricing, locale, t);
+
+              return (
+                <Link
+                  key={variant.offer.id}
+                  to="/{-$locale}/offers/$id"
+                  params={{ id: variant.offer.id }}
+                  className="group/variant flex items-center justify-between gap-2 rounded-md border border-border/50 bg-card/70 px-2.5 py-1.5 text-xs transition-colors hover:border-primary/50 hover:bg-card"
+                >
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                    {hasDistinctTitle && (
+                      <span className="truncate font-medium text-foreground transition-colors group-hover/variant:text-primary">
+                        {variant.offer.title}
+                      </span>
+                    )}
+                    {variant.tags.map((tag, index) => (
+                      <span
+                        key={`${tag.kind}-${index}`}
+                        className={cn(
+                          "inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[0.65rem] font-medium leading-none",
+                          getVariantTagClassName(tag),
+                        )}
+                      >
+                        {formatVariantTagLabel(tag, t)}
+                      </span>
+                    ))}
+                  </div>
+                  {variantPriceLabel && (
+                    <span className="shrink-0 text-[0.7rem] font-semibold text-foreground tabular-nums">
+                      {variantPriceLabel}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </Card>
   );
 }
 

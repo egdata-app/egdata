@@ -49,10 +49,45 @@ export interface FranchiseFilterOptions {
   sortBy: FranchiseSortOption;
 }
 
+export const PLATFORM_NAMES: Record<string, string> = {
+  "9547": "Windows",
+  "10719": "macOS",
+  "39071": "Android",
+  "39070": "iOS",
+};
+
+export type OfferVariantTag =
+  | { kind: "pre-purchase" }
+  | { kind: "expired" }
+  | { kind: "platform"; platform: string }
+  | { kind: "region"; mode: "whitelist" | "blacklist"; countries: string[] }
+  | { kind: "code-only" }
+  | { kind: "edition"; offerType: string }
+  | { kind: "giveaway" }
+  | { kind: "offer-id"; shortId: string };
+
+export interface FranchiseOfferVariant {
+  offer: SingleOffer;
+  tags: OfferVariantTag[];
+}
+
+export interface FranchiseOfferGroup {
+  key: string;
+  namespace: string;
+  primary: SingleOffer;
+  primaryTags: OfferVariantTag[];
+  variants: FranchiseOfferVariant[];
+  offers: SingleOffer[];
+}
+
 const CATEGORY_ORDER: readonly FranchiseOfferBucket[] = ["games", "editions", "addons", "extras"];
 
 const EDITION_TYPES = new Set(["EDITION", "BUNDLE", "DYNAMIC_BUNDLE", "Bundle"]);
 const ADDON_TYPES = new Set(["DLC", "ADD_ON", "SEASON", "PASS", "EXPERIENCE"]);
+const PLATFORM_ORDER = ["9547", "10719", "39071", "39070"] as const;
+const DESKTOP_PLATFORM_IDS = new Set(["9547", "10719"]);
+const MOBILE_PLATFORM_IDS = new Set(["39071", "39070"]);
+const HEX32_RE = /^[0-9a-f]{32}$/i;
 
 /**
  * Classifies an Epic offerType into a high-level franchise filter bucket.
@@ -379,4 +414,240 @@ export function filterAndSortFranchiseOffers(
   });
 
   return entries.map((entry) => entry.offer);
+}
+
+/**
+ * Returns true if the offer has a valid non-placeholder expiryDate at or before `now`.
+ */
+export function isOfferExpired(offer: SingleOffer, now: Date = new Date()): boolean {
+  if (!offer.expiryDate) {
+    return false;
+  }
+
+  const parsed = new Date(offer.expiryDate);
+  const timestamp = parsed.getTime();
+  if (!Number.isFinite(timestamp)) {
+    return false;
+  }
+
+  if (parsed.getUTCFullYear() >= 2090) {
+    return false;
+  }
+
+  return timestamp <= now.getTime();
+}
+
+function getOfferPlatformIds(offer: SingleOffer): string[] {
+  const present = new Set<string>();
+  for (const tag of offer.tags ?? []) {
+    if (tag?.id && tag.id in PLATFORM_NAMES) {
+      present.add(tag.id);
+    }
+  }
+  return PLATFORM_ORDER.filter((id) => present.has(id));
+}
+
+function getPlatformSignature(offer: SingleOffer): string {
+  return getOfferPlatformIds(offer).join(",");
+}
+
+function normalizeCountryList(countries: string[] | null | undefined): string[] {
+  return (countries ?? []).map((country) => country.trim().toUpperCase()).filter(Boolean);
+}
+
+function getRegionSignature(offer: SingleOffer): string {
+  const whitelist = normalizeCountryList(offer.countriesWhitelist).sort();
+  const blacklist = normalizeCountryList(offer.countriesBlacklist).sort();
+  return `w:${whitelist.join(",")}|b:${blacklist.join(",")}`;
+}
+
+/**
+ * Computes differentiating semantic tags for `target` relative to `groupOffers` and `primary`.
+ */
+export function computeOfferVariantTags(
+  groupOffers: SingleOffer[],
+  target: SingleOffer,
+  primary: SingleOffer,
+  now: Date = new Date(),
+): OfferVariantTag[] {
+  const tags: OfferVariantTag[] = [];
+
+  if (target.prePurchase === true) {
+    tags.push({ kind: "pre-purchase" });
+  }
+
+  if (isOfferExpired(target, now)) {
+    tags.push({ kind: "expired" });
+  }
+
+  const distinctPlatformSignatures = new Set(groupOffers.map(getPlatformSignature));
+  if (distinctPlatformSignatures.size > 1) {
+    for (const platformId of getOfferPlatformIds(target)) {
+      const platform = PLATFORM_NAMES[platformId];
+      if (platform) {
+        tags.push({ kind: "platform", platform });
+      }
+    }
+  }
+
+  const allCodeOnly = groupOffers.every((offer) => offer.isCodeRedemptionOnly === true);
+  if (target.isCodeRedemptionOnly === true && !allCodeOnly) {
+    tags.push({ kind: "code-only" });
+  }
+
+  const distinctRegionSignatures = new Set(groupOffers.map(getRegionSignature));
+  if (distinctRegionSignatures.size > 1) {
+    const whitelist = normalizeCountryList(target.countriesWhitelist);
+    const blacklist = normalizeCountryList(target.countriesBlacklist);
+    if (whitelist.length > 0) {
+      tags.push({ kind: "region", mode: "whitelist", countries: whitelist });
+    } else if (blacklist.length > 0) {
+      tags.push({ kind: "region", mode: "blacklist", countries: blacklist });
+    }
+  }
+
+  if (target.id !== primary.id && target.offerType && target.offerType !== primary.offerType) {
+    tags.push({ kind: "edition", offerType: target.offerType });
+  }
+
+  const allGiveaways = groupOffers.every((offer) => Boolean(offer.giveaway));
+  if (Boolean(target.giveaway) && !allGiveaways) {
+    tags.push({ kind: "giveaway" });
+  }
+
+  if (
+    target.id !== primary.id &&
+    tags.length === 0 &&
+    target.title.trim().toLowerCase() === primary.title.trim().toLowerCase()
+  ) {
+    tags.push({ kind: "offer-id", shortId: target.id.slice(0, 6) });
+  }
+
+  return tags;
+}
+
+function getOfferTypeRank(offerType: string | null | undefined): number {
+  if (offerType === "BASE_GAME") return 3;
+  if (offerType && EDITION_TYPES.has(offerType)) return 2;
+  if (offerType && ADDON_TYPES.has(offerType)) return 1;
+  return 0;
+}
+
+function getPlatformRank(offer: SingleOffer): number {
+  const platformIds = getOfferPlatformIds(offer);
+  if (platformIds.some((id) => DESKTOP_PLATFORM_IDS.has(id))) {
+    return 2;
+  }
+  if (platformIds.some((id) => MOBILE_PLATFORM_IDS.has(id))) {
+    return 0;
+  }
+  return 1;
+}
+
+function hasHumanReadableSlug(offer: SingleOffer): boolean {
+  if (offer.productSlug?.trim()) {
+    return true;
+  }
+  const urlSlug = offer.urlSlug?.trim();
+  return Boolean(urlSlug && !HEX32_RE.test(urlSlug));
+}
+
+interface OfferRankMeta {
+  offer: SingleOffer;
+  isActive: boolean;
+  offerTypeRank: number;
+  isNotPrePurchase: boolean;
+  isNotCodeOnly: boolean;
+  platformRank: number;
+  hasValidPrice: boolean;
+  hasWhitelist: boolean;
+  blacklistCount: number;
+  hasReadableSlug: boolean;
+  releaseTimestamp: number | null;
+}
+
+function buildOfferRankMeta(offer: SingleOffer, now: Date): OfferRankMeta {
+  const pricing = getOfferPricingState(offer, now);
+  return {
+    offer,
+    isActive: !isOfferExpired(offer, now),
+    offerTypeRank: getOfferTypeRank(offer.offerType),
+    isNotPrePurchase: offer.prePurchase !== true,
+    isNotCodeOnly: offer.isCodeRedemptionOnly !== true,
+    platformRank: getPlatformRank(offer),
+    hasValidPrice: pricing.currentAmount !== null,
+    hasWhitelist: normalizeCountryList(offer.countriesWhitelist).length > 0,
+    blacklistCount: normalizeCountryList(offer.countriesBlacklist).length,
+    hasReadableSlug: hasHumanReadableSlug(offer),
+    releaseTimestamp: pricing.releaseTimestamp,
+  };
+}
+
+function compareOfferRankMeta(a: OfferRankMeta, b: OfferRankMeta): number {
+  if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+  if (a.offerTypeRank !== b.offerTypeRank) return b.offerTypeRank - a.offerTypeRank;
+  if (a.isNotPrePurchase !== b.isNotPrePurchase) return a.isNotPrePurchase ? -1 : 1;
+  if (a.isNotCodeOnly !== b.isNotCodeOnly) return a.isNotCodeOnly ? -1 : 1;
+  if (a.platformRank !== b.platformRank) return b.platformRank - a.platformRank;
+  if (a.hasValidPrice !== b.hasValidPrice) return a.hasValidPrice ? -1 : 1;
+  if (a.hasWhitelist !== b.hasWhitelist) return a.hasWhitelist ? 1 : -1;
+  if (a.blacklistCount !== b.blacklistCount) return a.blacklistCount - b.blacklistCount;
+  if (a.hasReadableSlug !== b.hasReadableSlug) return a.hasReadableSlug ? -1 : 1;
+
+  if (a.releaseTimestamp !== b.releaseTimestamp) {
+    if (a.releaseTimestamp === null) return 1;
+    if (b.releaseTimestamp === null) return -1;
+    return b.releaseTimestamp - a.releaseTimestamp;
+  }
+
+  return a.offer.id.localeCompare(b.offer.id);
+}
+
+/**
+ * Groups franchise offers by namespace, choosing a primary offer and tagging variants.
+ */
+export function groupFranchiseOffersByNamespace(
+  offers: SingleOffer[],
+  now: Date = new Date(),
+): FranchiseOfferGroup[] {
+  const groupsMap = new Map<string, { namespace: string; offers: SingleOffer[] }>();
+
+  for (const offer of offers) {
+    const trimmedNamespace = offer.namespace?.trim() ?? "";
+    const key = trimmedNamespace || `offer:${offer.id}`;
+    const existing = groupsMap.get(key);
+    if (existing) {
+      existing.offers.push(offer);
+    } else {
+      groupsMap.set(key, { namespace: trimmedNamespace, offers: [offer] });
+    }
+  }
+
+  const groups: FranchiseOfferGroup[] = [];
+  for (const [key, entry] of groupsMap) {
+    const sorted = entry.offers
+      .map((offer) => buildOfferRankMeta(offer, now))
+      .sort(compareOfferRankMeta)
+      .map((meta) => meta.offer);
+
+    const primary = sorted[0];
+    const variantOffers = sorted.slice(1);
+    const primaryTags =
+      variantOffers.length > 0 ? computeOfferVariantTags(sorted, primary, primary, now) : [];
+    const variants: FranchiseOfferVariant[] = variantOffers.map((offer) => ({
+      offer,
+      tags: computeOfferVariantTags(sorted, offer, primary, now),
+    }));
+
+    groups.push({
+      key,
+      namespace: entry.namespace,
+      primary,
+      primaryTags,
+      variants,
+      offers: sorted,
+    });
+  }
+
+  return groups;
 }
