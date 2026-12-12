@@ -1,12 +1,70 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
-export type OS = "Windows" | "macOS" | "Linux" | "Other";
+export type OS = "Windows" | "macOS" | "Android" | "iOS" | "Linux" | "Other";
 export type Arch = "Apple Silicon" | "Intel" | "Other";
 
 export type DetectedOS = {
   os: OS;
   arch: Arch;
 };
+
+export interface NavigatorLike {
+  userAgent?: string;
+  platform?: string;
+  maxTouchPoints?: number;
+  userAgentData?: {
+    platform?: string;
+    architecture?: string;
+  };
+}
+
+/**
+ * Pure OS and CPU-architecture detection from navigator-like fields.
+ * Checks Android before Linux and iOS/iPadOS before macOS to avoid false matches.
+ */
+export function detectOSFromNavigator(nav: NavigatorLike): DetectedOS {
+  const userAgent = (nav.userAgent ?? "").toLowerCase();
+  const platform = nav.userAgentData?.platform || nav.platform || "";
+  const lowerPlatform = platform.toLowerCase();
+
+  let currentOs: OS = "Other";
+  if (lowerPlatform.includes("android") || userAgent.includes("android")) {
+    currentOs = "Android";
+  } else if (
+    /iphone|ipad|ipod/.test(userAgent) ||
+    /iphone|ipad|ipod/.test(lowerPlatform) ||
+    (lowerPlatform.includes("mac") && (nav.maxTouchPoints ?? 0) > 1)
+  ) {
+    currentOs = "iOS";
+  } else if (
+    lowerPlatform.startsWith("win") ||
+    userAgent.includes("windows") ||
+    userAgent.includes("win32") ||
+    userAgent.includes("win64")
+  ) {
+    currentOs = "Windows";
+  } else if (
+    lowerPlatform.startsWith("mac") ||
+    userAgent.includes("mac os") ||
+    userAgent.includes("macintosh")
+  ) {
+    currentOs = "macOS";
+  } else if (lowerPlatform.startsWith("linux") || userAgent.includes("linux")) {
+    currentOs = "Linux";
+  }
+
+  let currentArch: Arch = "Other";
+  if (currentOs === "macOS") {
+    const architecture = nav.userAgentData?.architecture?.toLowerCase();
+    if (architecture === "arm") {
+      currentArch = "Apple Silicon";
+    } else if (architecture === "x86") {
+      currentArch = "Intel";
+    }
+  }
+
+  return { os: currentOs, arch: currentArch };
+}
 
 export function useOSDetection(): DetectedOS {
   const [detected, setDetected] = useState<DetectedOS>({
@@ -15,33 +73,21 @@ export function useOSDetection(): DetectedOS {
   });
 
   useEffect(() => {
-    // This code runs only on the client
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const platform = (window.navigator as any).userAgentData?.platform || window.navigator.platform;
-    const lowerPlatform = platform.toLowerCase();
+    const nav = window.navigator as Navigator & {
+      userAgentData?: {
+        platform?: string;
+        architecture?: string;
+      };
+    };
 
-    let currentOs: OS = "Other";
-    if (lowerPlatform.startsWith("win") || userAgent.includes("win")) {
-      currentOs = "Windows";
-    } else if (lowerPlatform.startsWith("mac") || userAgent.includes("mac")) {
-      currentOs = "macOS";
-    } else if (lowerPlatform.startsWith("linux") || userAgent.includes("linux")) {
-      currentOs = "Linux";
-    }
-
-    let currentArch: Arch = "Other";
-    if (currentOs === "macOS") {
-      // `userAgentData.architecture` is the most reliable way to detect Apple Silicon
-      const architecture = (window.navigator as any).userAgentData?.architecture;
-      if (architecture === "arm") {
-        currentArch = "Apple Silicon";
-      } else {
-        // Fallback for browsers without userAgentData or for Intel-based Macs
-        currentArch = "Intel";
-      }
-    }
-
-    setDetected({ os: currentOs, arch: currentArch });
+    setDetected(
+      detectOSFromNavigator({
+        userAgent: nav.userAgent,
+        platform: nav.platform,
+        maxTouchPoints: nav.maxTouchPoints,
+        userAgentData: nav.userAgentData,
+      }),
+    );
   }, []);
 
   return detected;

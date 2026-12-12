@@ -1643,18 +1643,100 @@
       "title": "Lanzamientos del cliente egdata.app",
       "description": "Descarga la última versión. Hemos resaltado la sección recomendada para tu sistema operativo.",
       "errorPrefix": "Error:",
+      "errorTitle": "No se pudieron cargar los lanzamientos",
+      "retry": "Reintentar",
       "noPublicReleases": "No se encontraron lanzamientos públicos.",
       "recommended": "Recomendado",
       "downloadsSuffix": "Descargas",
       "versionPublished": "Versión {{version}} - Publicada el {{date}}",
+      "latestBadge": "Última versión",
+      "prerelease": "Prelanzamiento",
+      "githubLink": "GitHub",
+      "allPlatforms": "Todas las plataformas",
+      "compareChanges": "Comparar cambios",
+      "viewRelease": "Ver lanzamiento",
+      "viewOnGithub": "Ver en GitHub",
+      "whatsNew": "Novedades en {{version}}",
+      "secondaryPackages": "Otros paquetes",
+      "androidBundleHeading": "Desarrolladores / Google Play",
+      "googlePlay": {
+        "title": "Google Play",
+        "badge": "Actualizaciones automáticas",
+        "description": "Instala desde Google Play Store para recibir actualizaciones automáticas.",
+        "cta": "Descargar en Google Play"
+      },
+      "previousReleases": "Versiones anteriores",
+      "archiveCount": "{{count}} versiones anteriores",
+      "showAll": "Mostrar las {{count}} versiones",
+      "showFewer": "Mostrar menos",
+      "meta": {
+        "title": "Descargas - Cliente egdata.app",
+        "description": "Descarga el cliente oficial de egdata.app para Windows, macOS y Android. Consulta las versiones, notas de lanzamiento y verifica las sumas SHA-256."
+      },
+      "hero": {
+        "eyebrow": "Cliente egdata.app",
+        "heading": "Descarga el cliente egdata.app",
+        "subtitle": "Analiza tus manifiestos de Epic Games Launcher para aportar metadatos de compilaciones en escritorio o consulta los datos de Epic Games Store en Android.",
+        "downloadFor": "Descargar para {{platform}} · {{size}}",
+        "downloadApk": "Descargar APK · {{size}}",
+        "allPlatforms": "Todas las plataformas",
+        "choosePlatform": "Elige tu plataforma",
+        "iosNotice": "iOS no está disponible por ahora. Las versiones para escritorio (Windows y macOS) y Android están disponibles abajo.",
+        "includedIn": "Incluido en {{version}}"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "android": "Android",
+        "linux": "Linux",
+        "other": "Otros"
+      },
+      "variants": {
+        "windowsSetupExe": "Instalador de Windows",
+        "windowsMsi": "Instalador MSI",
+        "windowsExe": "Ejecutable de Windows",
+        "macAppleSilicon": "Apple Silicon",
+        "macIntel": "Mac con Intel",
+        "macUniversal": "Imagen de disco universal",
+        "androidApk": "APK de Android",
+        "androidAab": "Android App Bundle",
+        "linuxAppImage": "AppImage",
+        "linuxDeb": "Debian / Ubuntu (.deb)",
+        "linuxRpm": "Fedora / RHEL (.rpm)",
+        "linuxGeneric": "Paquete Linux",
+        "generic": "Paquete"
+      },
+      "checksum": {
+        "label": "SHA-256",
+        "copyAria": "Copiar suma SHA-256",
+        "copied": "Copiado",
+        "copiedToast": "Suma SHA-256 copiada al portapapeles",
+        "copyFailedToast": "No se pudo copiar al portapapeles",
+        "downloadFile": ".sha256"
+      },
+      "trust": {
+        "title": "Compilaciones de escritorio sin firma y verificación SHA-256",
+        "summary": "Los paquetes de escritorio para Windows y macOS son compilaciones comunitarias sin firma digital, por lo que los avisos de seguridad del sistema son esperables. Verifica cada descarga con su suma SHA-256 antes de ejecutarla.",
+        "windowsHint": "Si Windows SmartScreen muestra un aviso, selecciona Más información y Ejecutar de todas formas tras verificar el hash:",
+        "macosHint": "En macOS, haz clic derecho en la app desde Finder y elige Abrir si Gatekeeper la bloquea por no estar firmada:",
+        "copy": "Copiar",
+        "copyCommandAria": "Copiar comando de verificación",
+        "commandCopied": "Comando de verificación copiado"
+      },
       "assetInfo": {
         "appleSilicon": "Para Mac más nuevos con chips de Apple (M1, M2, M3, etc.).",
         "intel": "Para Mac más antiguos con procesadores Intel.",
         "universal": "Compatible con Mac tanto Apple Silicon como Intel.",
         "msi": "Un asistente de instalación estándar. Recomendado para la mayoría de los usuarios.",
-        "exe": "Un archivo de aplicación independiente. Puede no requerir instalación.",
+        "windowsSetupExe": "Instalador guiado para Windows (.exe) en sistemas de 64 bits.",
+        "exe": "Instalador ejecutable o aplicación independiente para Windows.",
+        "androidApk": "Paquete de instalación directa para dispositivos Android.",
+        "androidAab": "Paquete de publicación para Play Store. La mayoría de usuarios de Android deben descargar el archivo .apk anterior.",
+        "linuxAppImage": "Binario AppImage portátil para la mayoría de distribuciones Linux.",
+        "linuxDeb": "Paquete para Debian y Ubuntu (.deb).",
+        "linuxRpm": "Paquete para Fedora, RHEL y openSUSE (.rpm).",
         "linux": "Para sistemas operativos basados en Linux.",
-        "generic": "Un archivo genérico o código fuente."
+        "generic": "Un archivo genérico del lanzamiento."
       }
     },
     "discordLinked": {

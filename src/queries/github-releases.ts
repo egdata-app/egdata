@@ -85,82 +85,102 @@ export interface Uploader {
   site_admin: boolean;
 }
 
-interface SimplifiedReleases {
+export interface SimplifiedReleaseAsset {
+  id: number;
+  name: string;
+  download_url: string;
+  size: number;
+  digest: string | null;
+}
+
+export interface SimplifiedRelease {
   id: number;
   tag_name: string;
   name: string;
   published_at: string;
-  assets: {
-    id: number;
-    name: string;
-    download_url: string;
-    size: number;
-  }[];
+  html_url: string;
+  prerelease: boolean;
+  body: string;
+  assets: SimplifiedReleaseAsset[];
 }
 
-const repo = "egdata-app/egdata-flutter";
+export type GithubReleasesResponse = SimplifiedRelease[] | { error: string };
+
+export const GITHUB_RELEASES_REPO = "egdata-app/egdata-flutter";
+export const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_RELEASES_REPO}/releases`;
 
 /**
  * 1 hour
  */
 const CACHE_TTL = 1000 * 60 * 60;
-const cache: {
-  timestamp: string;
-  releases: SimplifiedReleases[];
-}[] = [];
+let cachedReleases: {
+  timestamp: number;
+  releases: SimplifiedRelease[];
+} | null = null;
 
-export const getGithubReleases = createServerFn().handler(async () => {
-  const apiUrl = `https://api.github.com/repos/${repo}/releases`;
+export const getGithubReleases = createServerFn({ method: "GET" }).handler(
+  async (): Promise<GithubReleasesResponse> => {
+    const apiUrl = `https://api.github.com/repos/${GITHUB_RELEASES_REPO}/releases`;
 
-  const cached = cache.find((item) => {
-    return Date.now() - new Date(item.timestamp).getTime() < CACHE_TTL;
-  });
-
-  if (cached) {
-    return cached.releases;
-  }
-
-  try {
-    const response = await fetch(apiUrl, {
-      headers: {
-        Accept: "application/vnd.github+json",
-      },
-    });
-
-    if (!response.ok) {
-      if (response.status === 404) {
-        return { error: "Repository not found. Please check the URL." };
-      }
-      const errorData = await response.json();
-      return { error: `GitHub API error: ${errorData.message}` };
+    if (cachedReleases && Date.now() - cachedReleases.timestamp < CACHE_TTL) {
+      return cachedReleases.releases;
     }
 
-    const releases = (await response.json()) as Release[];
+    try {
+      const response = await fetch(apiUrl, {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "User-Agent": "egdata.app",
+        },
+      });
 
-    const simplifiedReleases = releases.map((release) => ({
-      id: release.id,
-      tag_name: release.tag_name,
-      name: release.name,
-      published_at: release.published_at,
-      assets: release.assets.map((asset) => ({
-        id: asset.id,
-        name: asset.name,
-        download_url: asset.browser_download_url,
-        size: asset.size,
-      })),
-    }));
+      if (!response.ok) {
+        if (response.status === 404) {
+          return { error: "Repository not found. Please check the URL." };
+        }
+        const errorData = (await response.json().catch(() => null)) as { message?: string } | null;
+        return { error: `GitHub API error: ${errorData?.message ?? response.statusText}` };
+      }
 
-    cache.push({
-      timestamp: new Date().toISOString(),
-      releases: simplifiedReleases,
-    });
+      const releases = (await response.json()) as Release[];
 
-    return simplifiedReleases;
-  } catch (error) {
-    console.error("Failed to fetch from GitHub API:", error);
-    captureError(error, {
-      source: "github-releases.fetch",
-    });
-    return { error: "An internal server error occurred." };
-  }
+      const simplifiedReleases: SimplifiedRelease[] = releases
+        .filter((release) => !release.draft)
+        .map((release) => ({
+          id: release.id,
+          tag_name: release.tag_name,
+          name: release.name,
+          published_at: release.published_at,
+          html_url: release.html_url,
+          prerelease: release.prerelease,
+          body: release.body ?? "",
+          assets: release.assets.map((asset) => ({
+            id: asset.id,
+            name: asset.name,
+            download_url: asset.browser_download_url,
+            size: asset.size,
+            digest: asset.digest ?? null,
+          })),
+        }));
+
+      cachedReleases = {
+        timestamp: Date.now(),
+        releases: simplifiedReleases,
+      };
+
+      return simplifiedReleases;
+    } catch (error) {
+      console.error("Failed to fetch from GitHub API:", error);
+      captureError(error, {
+        source: "github-releases.fetch",
+      });
+      return { error: "An internal server error occurred." };
+    }
+  },
+);
+
+export const githubReleasesQueryOptions = () => ({
+  queryKey: ["githubReleases"] as const,
+  queryFn: () => getGithubReleases(),
+  staleTime: 1000 * 60 * 15,
 });

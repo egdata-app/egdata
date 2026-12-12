@@ -1643,18 +1643,100 @@
       "title": "egdata.app Client Releases",
       "description": "Download the latest version. We've highlighted the recommended section for your operating system.",
       "errorPrefix": "Error:",
+      "errorTitle": "Could not load releases",
+      "retry": "Try again",
       "noPublicReleases": "No public releases found.",
       "recommended": "Recommended",
       "downloadsSuffix": "Downloads",
       "versionPublished": "Version {{version}} - Published on {{date}}",
+      "latestBadge": "Latest",
+      "prerelease": "Pre-release",
+      "githubLink": "GitHub",
+      "allPlatforms": "All Platforms",
+      "compareChanges": "Compare changes",
+      "viewRelease": "View release",
+      "viewOnGithub": "View on GitHub",
+      "whatsNew": "What's new in {{version}}",
+      "secondaryPackages": "Other packages",
+      "androidBundleHeading": "Developer / Google Play",
+      "googlePlay": {
+        "title": "Google Play",
+        "badge": "Auto-updates",
+        "description": "Install from the Google Play Store for automatic updates.",
+        "cta": "Get it on Google Play"
+      },
+      "previousReleases": "Previous Releases",
+      "archiveCount": "{{count}} earlier releases",
+      "showAll": "Show all {{count}} releases",
+      "showFewer": "Show fewer",
+      "meta": {
+        "title": "Downloads - egdata.app Client",
+        "description": "Download the official egdata.app client for Windows, macOS, and Android. Browse releases, release notes, and verify SHA-256 checksums."
+      },
+      "hero": {
+        "eyebrow": "egdata.app Client",
+        "heading": "Download the egdata.app Client",
+        "subtitle": "Scan your Epic Games Launcher manifests to contribute build metadata on desktop, or browse Epic Games Store data on Android.",
+        "downloadFor": "Download for {{platform}} · {{size}}",
+        "downloadApk": "Download APK · {{size}}",
+        "allPlatforms": "All platforms",
+        "choosePlatform": "Choose your platform",
+        "iosNotice": "iOS is not currently supported. Desktop (Windows & macOS) and Android builds are available below.",
+        "includedIn": "Included in {{version}}"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "android": "Android",
+        "linux": "Linux",
+        "other": "Other"
+      },
+      "variants": {
+        "windowsSetupExe": "Windows Installer",
+        "windowsMsi": "MSI Installer",
+        "windowsExe": "Windows Executable",
+        "macAppleSilicon": "Apple Silicon",
+        "macIntel": "Intel Mac",
+        "macUniversal": "Universal Disk Image",
+        "androidApk": "Android APK",
+        "androidAab": "Android App Bundle",
+        "linuxAppImage": "AppImage",
+        "linuxDeb": "Debian / Ubuntu (.deb)",
+        "linuxRpm": "Fedora / RHEL (.rpm)",
+        "linuxGeneric": "Linux Package",
+        "generic": "Package"
+      },
+      "checksum": {
+        "label": "SHA-256",
+        "copyAria": "Copy SHA-256 checksum",
+        "copied": "Copied",
+        "copiedToast": "SHA-256 checksum copied to clipboard",
+        "copyFailedToast": "Failed to copy to clipboard",
+        "downloadFile": ".sha256"
+      },
+      "trust": {
+        "title": "Unsigned desktop builds & SHA-256 verification",
+        "summary": "The Windows and macOS desktop packages are unsigned community builds, so operating-system reputation warnings are expected. Verify each download against its SHA-256 checksum before running it.",
+        "windowsHint": "If Windows SmartScreen warns you, select More info and then Run anyway after verifying the hash:",
+        "macosHint": "On macOS, right-click the app in Finder and choose Open if Gatekeeper blocks it as unsigned:",
+        "copy": "Copy",
+        "copyCommandAria": "Copy verification command",
+        "commandCopied": "Verification command copied"
+      },
       "assetInfo": {
         "appleSilicon": "For newer Mac computers with Apple chips (M1, M2, M3, etc.).",
         "intel": "For older Mac computers with Intel processors.",
         "universal": "Compatible with both Apple Silicon and Intel Macs.",
         "msi": "A standard installer wizard. Recommended for most users.",
-        "exe": "A standalone application file. May not require installation.",
+        "windowsSetupExe": "Guided Windows installer (.exe) for 64-bit systems.",
+        "exe": "Windows executable installer or standalone application.",
+        "androidApk": "Direct install package for Android devices (sideloading).",
+        "androidAab": "Play Store publishing bundle. Most Android users should download the .apk above instead.",
+        "linuxAppImage": "Portable AppImage binary for most Linux distributions.",
+        "linuxDeb": "Debian and Ubuntu package (.deb).",
+        "linuxRpm": "Fedora, RHEL, and openSUSE package (.rpm).",
         "linux": "For Linux-based operating systems.",
-        "generic": "A generic file or source code."
+        "generic": "A generic release file."
       }
     },
     "discordLinked": {
