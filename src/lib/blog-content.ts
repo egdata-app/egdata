@@ -45,7 +45,12 @@ export type BlogTweetEmbedSegment = {
   imageUrl?: string;
   publishedAt?: string;
   quoteHandle?: string;
+  quoteAuthor?: string;
   quoteText?: string;
+  quoteUrl?: string;
+  quoteImageUrl?: string;
+  quotePublishedAt?: string;
+  quoteIsVideo?: boolean;
 };
 
 export type BlogOfferEmbedSegment =
@@ -105,7 +110,11 @@ function decodeBasicHtmlEntities(value: string): string {
     .replaceAll("&gt;", ">")
     .replaceAll("&quot;", '"')
     .replaceAll("&#39;", "'")
-    .replaceAll("&nbsp;", " ");
+    .replaceAll("&nbsp;", " ")
+    .replaceAll("&#10;", "\n")
+    .replaceAll("&#x0a;", "\n")
+    .replaceAll("&#x0A;", "\n")
+    .replaceAll("&#13;", "");
 }
 
 function stripTags(html: string): string {
@@ -163,6 +172,7 @@ function parseEmbedSegment(attrs: Record<string, string>): BlogContentSegment | 
     if (!tweetId) {
       return null;
     }
+    const rawQuoteVideo = attrs["data-quote-is-video"]?.trim().toLowerCase();
     return {
       type: "tweet-embed",
       tweetId,
@@ -173,7 +183,12 @@ function parseEmbedSegment(attrs: Record<string, string>): BlogContentSegment | 
       imageUrl: attrs["data-image-url"]?.trim() || undefined,
       publishedAt: attrs["data-published-at"]?.trim() || undefined,
       quoteHandle: attrs["data-quote-handle"]?.trim() || undefined,
+      quoteAuthor: attrs["data-quote-author"]?.trim() || undefined,
       quoteText: attrs["data-quote-text"]?.trim() || undefined,
+      quoteUrl: attrs["data-quote-url"]?.trim() || undefined,
+      quoteImageUrl: attrs["data-quote-image-url"]?.trim() || undefined,
+      quotePublishedAt: attrs["data-quote-published-at"]?.trim() || undefined,
+      quoteIsVideo: rawQuoteVideo === "true" || rawQuoteVideo === "1",
     };
   }
 

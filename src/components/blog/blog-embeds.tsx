@@ -15,10 +15,8 @@ import { useLocale } from "@/hooks/use-locale";
 import type { BlogOfferBundleBlock, BlogRankingBadgeSegment } from "@/lib/blog-content";
 import { getBuyLink } from "@/lib/build-buy-link";
 import { calculatePrice } from "@/lib/calculate-price";
-import { getEffectivePrice } from "@/lib/effective-price";
 import { getImage } from "@/lib/get-image";
 import { useTranslation } from "@/lib/i18n";
-import { isPlaceholderPrice, isPlaceholderPriceAmount } from "@/lib/placeholder-price";
 import { cn } from "@/lib/utils";
 import { offerOnlyQueryOptions, offerPriceStatsQueryOptions } from "@/queries/offer";
 import type { BlogArticleGame } from "@/types/blog";
@@ -200,11 +198,7 @@ export function BlogOfferSpotlightBundle({
   const coverUrl = useOfferCover(offer?.keyImages);
   const namespace = offer?.namespace ?? bundle.namespace ?? fallbackGame?.namespace;
 
-  const effectivePrice = getEffectivePrice(priceStats?.current);
-  const hasPlaceholderPrice = isPlaceholderPrice(offer, effectivePrice);
-  const isPendingPlaceholderCheck = offer === undefined && isPlaceholderPriceAmount(effectivePrice);
-  const livePrice =
-    hasPlaceholderPrice || isPendingPlaceholderCheck ? undefined : effectivePrice?.price;
+  const livePrice = priceStats?.current?.price;
   const liveIsFree = livePrice?.discountPrice === 0;
   const liveHasDiscount = Boolean(
     livePrice && livePrice.originalPrice > 0 && livePrice.discountPrice < livePrice.originalPrice,
@@ -366,10 +360,6 @@ export function BlogOfferSpotlightBundle({
                       {primaryPriceLabel}
                     </span>
                   )
-                ) : hasPlaceholderPrice ? (
-                  <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
-                    {t("components.offerCard.comingSoon")}
-                  </span>
                 ) : (
                   <span className="text-xs text-muted-foreground">
                     {t("blog.embeds.viewOfferDetails")}
@@ -493,11 +483,7 @@ export function BlogOfferCardEmbed({
   const title = offer?.title ?? fallbackGame?.title ?? offerId;
   const coverUrl = useOfferCover(offer?.keyImages);
 
-  const effectivePrice = getEffectivePrice(priceStats?.current);
-  const hasPlaceholderPrice = isPlaceholderPrice(offer, effectivePrice);
-  const isPendingPlaceholderCheck = offer === undefined && isPlaceholderPriceAmount(effectivePrice);
-  const currentPrice =
-    hasPlaceholderPrice || isPendingPlaceholderCheck ? undefined : effectivePrice?.price;
+  const currentPrice = priceStats?.current?.price;
   const isFree = currentPrice?.discountPrice === 0;
   const hasDiscount =
     currentPrice &&
@@ -558,11 +544,7 @@ export function BlogOfferCardEmbed({
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-baseline gap-2 tabular-nums">
-              {hasPlaceholderPrice ? (
-                <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
-                  {t("components.offerCard.comingSoon")}
-                </span>
-              ) : currentPrice ? (
+              {currentPrice ? (
                 <>
                   {hasDiscount && (
                     <span className="rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
@@ -720,12 +702,7 @@ export function BlogPriceCalloutEmbed({
   const coverUrl = useOfferCover(offer?.keyImages);
   const formattedEndDate = formatDeadline(endDate, locale, timezone);
 
-  const effectivePriceFromStats = getEffectivePrice(priceStats?.current);
-  const hasPlaceholderPrice = isPlaceholderPrice(offer, effectivePriceFromStats);
-  const isPendingPlaceholderCheck =
-    offer === undefined && isPlaceholderPriceAmount(effectivePriceFromStats);
-  const livePrice =
-    hasPlaceholderPrice || isPendingPlaceholderCheck ? undefined : effectivePriceFromStats?.price;
+  const livePrice = priceStats?.current?.price;
   const liveLabel = livePrice
     ? livePrice.discountPrice === 0
       ? t("common.free")
@@ -934,7 +911,12 @@ export function BlogTweetEmbed({
   imageUrl,
   publishedAt,
   quoteHandle,
+  quoteAuthor,
   quoteText,
+  quoteUrl,
+  quoteImageUrl,
+  quotePublishedAt,
+  quoteIsVideo,
 }: {
   tweetId: string;
   handle?: string;
@@ -944,7 +926,12 @@ export function BlogTweetEmbed({
   imageUrl?: string;
   publishedAt?: string;
   quoteHandle?: string;
+  quoteAuthor?: string;
   quoteText?: string;
+  quoteUrl?: string;
+  quoteImageUrl?: string;
+  quotePublishedAt?: string;
+  quoteIsVideo?: boolean;
 }) {
   const { locale, timezone } = useLocale();
   const normalizedHandle = handle?.replace(/^@/, "").trim();
@@ -954,6 +941,76 @@ export function BlogTweetEmbed({
       ? `https://x.com/${encodeURIComponent(normalizedHandle)}/status/${encodeURIComponent(tweetId)}`
       : `https://x.com/i/status/${encodeURIComponent(tweetId)}`);
   const formattedDate = formatDeadline(publishedAt, locale, timezone);
+
+  const normalizedQuoteHandle = quoteHandle?.replace(/^@/, "").trim();
+  const formattedQuoteDate = formatDeadline(quotePublishedAt, locale, timezone);
+  const resolvedQuoteUrl = quoteUrl || tweetUrl;
+
+  const quoteCardBody =
+    quoteText || quoteImageUrl ? (
+      <>
+        <div className="flex items-center justify-between gap-2 px-3.5 pt-3 pb-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/70 text-foreground/90">
+              <svg viewBox="0 0 24 24" className="h-2.5 w-2.5 fill-current" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </div>
+            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
+              <span className="truncate font-display font-bold text-foreground">
+                {quoteAuthor ||
+                  (normalizedQuoteHandle ? `@${normalizedQuoteHandle}` : "Quoted Post")}
+              </span>
+              {normalizedQuoteHandle ? (
+                <span className="truncate text-muted-foreground">@{normalizedQuoteHandle}</span>
+              ) : null}
+              {formattedQuoteDate ? (
+                <>
+                  <span className="text-muted-foreground/50" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="truncate text-muted-foreground/80">{formattedQuoteDate}</span>
+                </>
+              ) : null}
+            </div>
+          </div>
+          <HugeiconsIcon
+            icon={ArrowUpRight01Icon}
+            size={13}
+            strokeWidth={1.9}
+            className="shrink-0 text-muted-foreground/70 transition-colors group-hover/quote:text-primary"
+            aria-hidden="true"
+          />
+        </div>
+
+        {quoteText ? (
+          <p className="whitespace-pre-line px-3.5 pb-3 text-sm leading-relaxed text-foreground/85">
+            {quoteText}
+          </p>
+        ) : null}
+
+        {quoteImageUrl ? (
+          <div className="relative border-t border-white/10 bg-black/40">
+            <img
+              src={quoteImageUrl}
+              alt={quoteAuthor ? `Quoted post media from ${quoteAuthor}` : "Quoted X post media"}
+              loading="lazy"
+              className="max-h-[380px] w-full object-cover"
+            />
+            {quoteIsVideo ? (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/75 px-3.5 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-sm">
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  Watch video on X
+                </span>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </>
+    ) : null;
 
   return (
     <article className="not-prose my-6 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-card/90 shadow-md shadow-black/25">
@@ -1003,17 +1060,15 @@ export function BlogTweetEmbed({
           </p>
         ) : null}
 
-        {quoteText ? (
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
-            {quoteHandle ? (
-              <p className="mb-1 text-xs font-semibold text-muted-foreground">
-                @{quoteHandle.replace(/^@/, "")}
-              </p>
-            ) : null}
-            <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/85">
-              {quoteText}
-            </p>
-          </div>
+        {quoteCardBody ? (
+          <a
+            href={resolvedQuoteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group/quote block overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] transition-colors hover:border-white/20 hover:bg-white/[0.045]"
+          >
+            {quoteCardBody}
+          </a>
         ) : null}
 
         {imageUrl ? (

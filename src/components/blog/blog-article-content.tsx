@@ -104,7 +104,12 @@ export function BlogArticleContent({
                 imageUrl={block.imageUrl}
                 publishedAt={block.publishedAt}
                 quoteHandle={block.quoteHandle}
+                quoteAuthor={block.quoteAuthor}
                 quoteText={block.quoteText}
+                quoteUrl={block.quoteUrl}
+                quoteImageUrl={block.quoteImageUrl}
+                quotePublishedAt={block.quotePublishedAt}
+                quoteIsVideo={block.quoteIsVideo}
               />
             );
         }
