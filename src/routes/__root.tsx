@@ -381,6 +381,10 @@ export const Route = createRootRouteWithContext<Context>()({
             "data-site": "default",
             "data-endpoint": "https://insights.egdata.app/api/events",
           } as any,
+          {
+            src: "https://relay.egdata.app/relay.js",
+            defer: true,
+          } as any,
         ],
   }),
 });
