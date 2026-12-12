@@ -924,3 +924,114 @@ export function BlogRankingBadgeEmbed({
     </div>
   );
 }
+
+export function BlogTweetEmbed({
+  tweetId,
+  handle,
+  author,
+  url,
+  text,
+  imageUrl,
+  publishedAt,
+  quoteHandle,
+  quoteText,
+}: {
+  tweetId: string;
+  handle?: string;
+  author?: string;
+  url?: string;
+  text?: string;
+  imageUrl?: string;
+  publishedAt?: string;
+  quoteHandle?: string;
+  quoteText?: string;
+}) {
+  const { locale, timezone } = useLocale();
+  const normalizedHandle = handle?.replace(/^@/, "").trim();
+  const tweetUrl =
+    url ||
+    (normalizedHandle
+      ? `https://x.com/${encodeURIComponent(normalizedHandle)}/status/${encodeURIComponent(tweetId)}`
+      : `https://x.com/i/status/${encodeURIComponent(tweetId)}`);
+  const formattedDate = formatDeadline(publishedAt, locale, timezone);
+
+  return (
+    <article className="not-prose my-6 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-card/90 shadow-md shadow-black/25">
+      <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/70 text-foreground">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="truncate font-display text-sm font-bold text-foreground">
+                {author || (normalizedHandle ? `@${normalizedHandle}` : "X Post")}
+              </span>
+              {normalizedHandle ? (
+                <span className="truncate text-xs text-muted-foreground">@{normalizedHandle}</span>
+              ) : null}
+            </div>
+            {formattedDate ? (
+              <p className="text-[0.72rem] text-muted-foreground/80">{formattedDate}</p>
+            ) : null}
+          </div>
+        </div>
+
+        <a
+          href={tweetUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(SECONDARY_PILL_CLASS, "shrink-0")}
+        >
+          <span>View on X</span>
+          <HugeiconsIcon
+            icon={ArrowUpRight01Icon}
+            size={14}
+            strokeWidth={1.9}
+            className="text-foreground/70"
+            aria-hidden="true"
+          />
+        </a>
+      </div>
+
+      <div className="space-y-3.5 px-4 py-4 sm:px-5">
+        {text ? (
+          <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/90 sm:text-[0.95rem]">
+            {text}
+          </p>
+        ) : null}
+
+        {quoteText ? (
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
+            {quoteHandle ? (
+              <p className="mb-1 text-xs font-semibold text-muted-foreground">
+                @{quoteHandle.replace(/^@/, "")}
+              </p>
+            ) : null}
+            <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/85">
+              {quoteText}
+            </p>
+          </div>
+        ) : null}
+
+        {imageUrl ? (
+          <a
+            href={tweetUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block overflow-hidden rounded-xl border border-white/10 bg-black/40 transition-opacity hover:opacity-95"
+          >
+            <img
+              src={imageUrl}
+              alt={author ? `Post image from ${author}` : "Embedded X post media"}
+              loading="lazy"
+              className="max-h-[440px] w-full object-cover"
+            />
+          </a>
+        ) : null}
+      </div>
+    </article>
+  );
+}

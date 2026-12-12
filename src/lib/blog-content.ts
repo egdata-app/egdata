@@ -35,11 +35,26 @@ export type BlogRankingBadgeSegment = {
   delta?: string;
 };
 
-export type BlogEmbedSegment =
+export type BlogTweetEmbedSegment = {
+  type: "tweet-embed";
+  tweetId: string;
+  handle?: string;
+  author?: string;
+  url?: string;
+  text?: string;
+  imageUrl?: string;
+  publishedAt?: string;
+  quoteHandle?: string;
+  quoteText?: string;
+};
+
+export type BlogOfferEmbedSegment =
   | BlogOfferCardSegment
   | BlogClaimButtonSegment
   | BlogPriceCalloutSegment
   | BlogRankingBadgeSegment;
+
+export type BlogEmbedSegment = BlogOfferEmbedSegment | BlogTweetEmbedSegment;
 
 export type BlogContentSegment =
   | {
@@ -66,7 +81,7 @@ export interface ParsedBlogContent {
 }
 
 const EMBED_DIV_REGEX =
-  /<div\b([^>]*\bdata-type=(?:"(?:offer-card|claim-button|price-callout|ranking-badge)"|'(?:offer-card|claim-button|price-callout|ranking-badge)')[^>]*)>\s*<\/div>/gi;
+  /<div\b([^>]*\bdata-type=(?:"(?:offer-card|claim-button|price-callout|ranking-badge|tweet-embed)"|'(?:offer-card|claim-button|price-callout|ranking-badge|tweet-embed)')[^>]*)>\s*<\/div>/gi;
 
 const ATTR_REGEX = /([a-z0-9-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 
@@ -142,6 +157,26 @@ export function sanitizeBlogHtml(html: string): string {
 
 function parseEmbedSegment(attrs: Record<string, string>): BlogContentSegment | null {
   const dataType = attrs["data-type"];
+
+  if (dataType === "tweet-embed") {
+    const tweetId = attrs["data-tweet-id"]?.trim();
+    if (!tweetId) {
+      return null;
+    }
+    return {
+      type: "tweet-embed",
+      tweetId,
+      handle: attrs["data-handle"]?.trim() || undefined,
+      author: attrs["data-author"]?.trim() || undefined,
+      url: attrs["data-url"]?.trim() || undefined,
+      text: attrs["data-text"]?.trim() || undefined,
+      imageUrl: attrs["data-image-url"]?.trim() || undefined,
+      publishedAt: attrs["data-published-at"]?.trim() || undefined,
+      quoteHandle: attrs["data-quote-handle"]?.trim() || undefined,
+      quoteText: attrs["data-quote-text"]?.trim() || undefined,
+    };
+  }
+
   const offerId = attrs["data-offer-id"]?.trim();
 
   if (!offerId) {
@@ -289,18 +324,23 @@ export function groupBlogContentSegments(segments: BlogContentSegment[]): BlogRe
       continue;
     }
 
-    if (current.type === "html") {
+    if (current.type === "html" || current.type === "tweet-embed") {
       blocks.push(current);
       index += 1;
       continue;
     }
 
-    const run: BlogEmbedSegment[] = [current];
+    const run: BlogOfferEmbedSegment[] = [current];
     let nextIndex = index + 1;
 
     while (nextIndex < segments.length) {
       const candidate = segments[nextIndex];
-      if (!candidate || candidate.type === "html" || candidate.offerId !== current.offerId) {
+      if (
+        !candidate ||
+        candidate.type === "html" ||
+        candidate.type === "tweet-embed" ||
+        candidate.offerId !== current.offerId
+      ) {
         break;
       }
       run.push(candidate);

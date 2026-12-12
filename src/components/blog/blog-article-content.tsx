@@ -7,6 +7,7 @@ import {
   BlogOfferSpotlightBundle,
   BlogPriceCalloutEmbed,
   BlogRankingBadgeEmbed,
+  BlogTweetEmbed,
 } from "./blog-embeds";
 
 export function BlogArticleContent({
@@ -89,6 +90,21 @@ export function BlogArticleContent({
                 position={block.position}
                 delta={block.delta}
                 fallbackGame={gamesByOfferId.get(block.offerId)}
+              />
+            );
+          case "tweet-embed":
+            return (
+              <BlogTweetEmbed
+                key={`tweet-${block.tweetId}-${index}`}
+                tweetId={block.tweetId}
+                handle={block.handle}
+                author={block.author}
+                url={block.url}
+                text={block.text}
+                imageUrl={block.imageUrl}
+                publishedAt={block.publishedAt}
+                quoteHandle={block.quoteHandle}
+                quoteText={block.quoteText}
               />
             );
         }
