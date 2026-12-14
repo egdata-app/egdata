@@ -1,9 +1,7 @@
-import { getQueryClient } from "@/lib/client";
-import { generateItemMeta } from "@/lib/generate-item-meta";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
+import { generateItemMeta, pickItemMeta } from "@/lib/generate-item-meta";
 import { httpClient } from "@/lib/http-client";
 import type { SingleItem } from "@/types/single-item";
-import { dehydrate, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "@/lib/paraglide-react";
 import i18n from "@/lib/i18n";
@@ -46,35 +44,34 @@ export const Route = createFileRoute("/{-$locale}/items/$id/images")({
   },
 
   loader: async ({ context, params }) => {
+    const { id } = params;
     const { queryClient } = context;
+    const itemQuery = {
+      queryKey: ["item", { id }] as const,
+      queryFn: () => httpClient.v1Get<SingleItem>(`/items/${id}`).catch(() => null),
+    };
 
+    if (import.meta.env.SSR) {
+      const item = await queryClient.ensureQueryData(itemQuery).catch(() => null);
+      return {
+        itemMeta: pickItemMeta(item),
+      };
+    }
+
+    const cachedItem = queryClient.getQueryData<SingleItem | null>(itemQuery.queryKey);
     return {
-      id: params.id,
-      dehydratedState: dehydrate(queryClient),
+      itemMeta: cachedItem === undefined ? undefined : pickItemMeta(cachedItem),
     };
   },
 
   head: (ctx) => {
-    const { params } = ctx;
-    const queryClient = getQueryClient();
-
-    if (!ctx.loaderData) {
+    if (!ctx.loaderData || ctx.loaderData.itemMeta === undefined) {
       return {
-        meta: [
-          {
-            title: i18n.t("items.notFound"),
-            description: i18n.t("items.notFound"),
-          },
-        ],
+        meta: [],
       };
     }
 
-    const item = getFetchedQuery<SingleItem>(queryClient, ctx.loaderData?.dehydratedState, [
-      "item",
-      { id: params.id },
-    ]);
-
-    if (!item) {
+    if (!ctx.loaderData.itemMeta) {
       return {
         meta: [
           {
@@ -86,7 +83,7 @@ export const Route = createFileRoute("/{-$locale}/items/$id/images")({
     }
 
     return {
-      meta: generateItemMeta(item, i18n.t("items.images.title")),
+      meta: generateItemMeta(ctx.loaderData.itemMeta, i18n.t("items.images.title")),
     };
   },
 });

@@ -1,10 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  dehydrate,
-  type DehydratedState,
-  HydrationBoundary,
-  useQuery,
-} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   AlertCircle,
@@ -135,10 +130,12 @@ export const Route = createFileRoute("/{-$locale}/downloads")({
   }),
 
   loader: async ({ context }) => {
-    await context.queryClient.prefetchQuery(githubReleasesQueryOptions());
-    return {
-      dehydratedState: dehydrate(context.queryClient),
-    };
+    if (import.meta.env.SSR) {
+      await context.queryClient.prefetchQuery(githubReleasesQueryOptions());
+      return;
+    }
+
+    void context.queryClient.prefetchQuery(githubReleasesQueryOptions());
   },
 
   head: () => ({
@@ -173,17 +170,7 @@ export const Route = createFileRoute("/{-$locale}/downloads")({
     ],
   }),
 
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <DownloadsPage />
-      </HydrationBoundary>
-    );
-  },
+  component: DownloadsPage,
 });
 
 function DownloadsSkeleton() {

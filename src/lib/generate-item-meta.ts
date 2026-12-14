@@ -1,8 +1,19 @@
 import { getImage } from "./get-image";
 import type { SingleItem } from "@/types/single-item";
 
+export type ItemMetaSummary = Pick<SingleItem, "title" | "keyImages">;
+
+export function pickItemMeta(item: SingleItem | null | undefined): ItemMetaSummary | null {
+  if (!item) return null;
+  const img = getImage(item.keyImages, ["DieselGameBoxWide", "DieselGameBox"]);
+  return {
+    title: item.title,
+    keyImages: img ? [img] : [],
+  };
+}
+
 export const generateItemMeta = (
-  item: SingleItem,
+  item: ItemMetaSummary,
   section?: string,
 ): Array<React.JSX.IntrinsicElements["meta"]> => {
   return [

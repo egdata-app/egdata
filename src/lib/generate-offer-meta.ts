@@ -1,7 +1,18 @@
 import type { SingleOffer } from "@/types/single-offer";
 
+export type OfferMetaSummary = Pick<SingleOffer, "id" | "title" | "lastModifiedDate">;
+
+export function pickOfferMeta(offer: SingleOffer | null | undefined): OfferMetaSummary | null {
+  if (!offer) return null;
+  return {
+    id: offer.id,
+    title: offer.title,
+    lastModifiedDate: offer.lastModifiedDate,
+  };
+}
+
 export const generateOfferMeta = (
-  offer: SingleOffer,
+  offer: OfferMetaSummary,
   section?: string,
   country?: string,
 ): Array<React.JSX.IntrinsicElements["meta"]> => {

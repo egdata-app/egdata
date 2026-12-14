@@ -1,15 +1,25 @@
 import i18n from "@/lib/i18n";
 import { createCanonicalLink, createSeoMeta } from "@/lib/seo";
 import { getBlogDisplayDate } from "@/lib/blog-content";
-import { buildBlogArticleJsonLd, buildBlogIndexJsonLd, serializeJsonLd } from "@/lib/blog-json-ld";
-import type { BlogArticle, BlogArticleSummary, BlogArticleType } from "@/types/blog";
+import {
+  buildBlogArticleJsonLd,
+  buildBlogIndexJsonLd,
+  serializeJsonLd,
+  type BlogArticleJsonLdInput,
+  type BlogIndexJsonLdArticle,
+} from "@/lib/blog-json-ld";
+import type { BlogArticleStatus, BlogArticleType } from "@/types/blog";
 
 export { buildBlogArticleJsonLd, buildBlogIndexJsonLd, serializeJsonLd };
+
+export type BlogArticleMetaInput = Omit<BlogArticleJsonLdInput, "content"> & {
+  status: BlogArticleStatus;
+};
 
 export function generateBlogIndexMeta(filters?: {
   articleType?: BlogArticleType;
   tag?: string;
-  articles?: BlogArticleSummary[];
+  articles?: BlogIndexJsonLdArticle[];
   locale?: string;
 }) {
   const categoryLabel = filters?.articleType
@@ -55,8 +65,8 @@ export function generateBlogIndexMeta(filters?: {
 }
 
 export function generateBlogArticleMeta(
-  article: BlogArticle,
-  options?: { isPreview?: boolean; locale?: string },
+  article: BlogArticleMetaInput,
+  options?: { isPreview?: boolean; locale?: string; wordCount?: number },
 ) {
   const path = `/blog/${encodeURIComponent(article.slug)}`;
   const isUnlisted = Boolean(options?.isPreview || article.status !== "published");
@@ -103,6 +113,7 @@ export function generateBlogArticleMeta(
               categoryLabel,
               blogLabel: i18n.t("blog.heading"),
               locale: options?.locale ?? i18n.language,
+              wordCount: options?.wordCount,
             }),
           ),
         },

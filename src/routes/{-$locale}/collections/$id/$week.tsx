@@ -1,72 +1,72 @@
-import { getQueryClient } from "@/lib/client";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
 import i18n from "@/lib/i18n";
 import { type Collections, getCollection } from "@/queries/collection";
-import { dehydrate } from "@tanstack/react-query";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/{-$locale}/collections/$id/$week")({
   component: RouteComponent,
 
-  // @ts-expect-error - loader return type
-  beforeLoad: async ({ params, context }) => {
+  loader: async ({ params, context }) => {
     const { id, week } = params;
     const { queryClient, country } = context;
 
-    await queryClient.prefetchInfiniteQuery({
-      queryKey: [
-        "collection",
-        {
-          id,
-          country,
-          limit: 20,
-          week,
-        },
-      ],
-      queryFn: ({ pageParam }) =>
+    const queryKey = [
+      "collection",
+      {
+        id,
+        country,
+        limit: 20,
+        week,
+      },
+    ] as const;
+
+    const prefetchOptions = {
+      queryKey,
+      queryFn: ({ pageParam }: { pageParam: string | undefined }) =>
         getCollection({
           slug: id,
           limit: 20,
-          cursor: pageParam as string | undefined,
+          cursor: pageParam,
           country: country ?? "US",
           week,
         }).catch(() => null),
       initialPageParam: undefined as string | undefined,
       getNextPageParam: (lastPage: Collections | null) =>
         lastPage?.hasMore && lastPage.nextCursor ? lastPage.nextCursor : undefined,
-    });
+    };
+
+    if (import.meta.env.SSR) {
+      await queryClient.prefetchInfiniteQuery(prefetchOptions);
+    } else {
+      void queryClient.prefetchInfiniteQuery(prefetchOptions);
+    }
+
+    const collectionPages = queryClient.getQueryData<{
+      pages: Array<Collections | null>;
+    }>(queryKey);
+    const firstPage = collectionPages?.pages?.[0];
 
     return {
-      id,
-      dehydratedState: dehydrate(queryClient),
+      collectionMeta: collectionPages ? (firstPage ? { title: firstPage.title } : null) : undefined,
       country,
     };
   },
 
-  head: (ctx) => {
-    const { params, match } = ctx;
-    const queryClient = getQueryClient();
+  head: ({ params, loaderData }) => {
+    if (!loaderData || loaderData.collectionMeta === undefined) {
+      return {};
+    }
 
-    const collectionPages = getFetchedQuery<{
-      pages: Collections[];
-    }>(queryClient, match.context.dehydratedState, [
-      "collection",
-      {
-        id: params.id,
-        country: match.context.country,
-        limit: 20,
-        week: params.week,
-      },
-    ]);
-
-    const collection = collectionPages?.pages[0];
+    const collection = loaderData.collectionMeta;
 
     if (!collection) {
       return {
         meta: [
           {
             title: i18n.t("collections.errors.notFound"),
-            description: i18n.t("collections.errors.notFound"),
+          },
+          {
+            name: "description",
+            content: i18n.t("collections.errors.notFound"),
           },
         ],
       };
@@ -99,7 +99,7 @@ export const Route = createFileRoute("/{-$locale}/collections/$id/$week")({
         },
         {
           name: "og:image",
-          content: `https://api.egdata.app/collections/${params.id}/${params.week}/og?direct=true&country=${match.context.country}`,
+          content: `https://api.egdata.app/collections/${params.id}/${params.week}/og?direct=true&country=${loaderData.country}`,
         },
         {
           name: "og:type",
@@ -111,7 +111,7 @@ export const Route = createFileRoute("/{-$locale}/collections/$id/$week")({
         },
         {
           property: "twitter:image",
-          content: `https://api.egdata.app/collections/${params.id}/${params.week}/og?direct=true&country=${match.context.country}`,
+          content: `https://api.egdata.app/collections/${params.id}/${params.week}/og?direct=true&country=${loaderData.country}`,
         },
         {
           property: "twitter:site",

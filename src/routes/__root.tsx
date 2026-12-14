@@ -127,8 +127,6 @@ export const Route = createRootRouteWithContext<Context>()({
       locale: context.locale,
       timezone: context.timezone,
       analyticsCookies: context.analyticsCookies,
-      cookies: context.cookies,
-      session: context.session,
       webApiKey: context.webApiKey ?? null,
       featureFlags: context.featureFlags ?? DEFAULT_FEATURE_FLAGS,
     };
@@ -197,9 +195,14 @@ export const Route = createRootRouteWithContext<Context>()({
     const country = getCountryCode(url, cookies);
     const locale = localeFromPathname(url.pathname) ?? getLocale();
     const timezone = cookies.user_timezone;
-    const analyticsCookies = cookies.EGDATA_COOKIES_2
-      ? JSON.parse(Base64Utils.decode(cookies.EGDATA_COOKIES_2))
-      : null;
+    let analyticsCookies: Record<string, string> | null = null;
+    if (cookies.EGDATA_COOKIES_2) {
+      try {
+        analyticsCookies = JSON.parse(Base64Utils.decode(cookies.EGDATA_COOKIES_2));
+      } catch {
+        analyticsCookies = null;
+      }
+    }
 
     // warm user cache if we know the email
     let userProfile: Profile | null = null;

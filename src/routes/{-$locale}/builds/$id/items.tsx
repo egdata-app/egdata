@@ -4,36 +4,19 @@ import { httpClient } from "@/lib/http-client";
 import { fetchAllV1CursorPages, type V1CursorPaginationMeta } from "@/lib/v1-adapters";
 import { buildItemsQueryOptions } from "@/queries/build-details";
 import type { SingleItem } from "@/types/single-item";
-import type { DehydratedState } from "@tanstack/react-query";
-import { dehydrate, HydrationBoundary, keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import type { ColumnFiltersState } from "@tanstack/react-table";
 import { useTranslation } from "@/lib/paraglide-react";
 
 export const Route = createFileRoute("/{-$locale}/builds/$id/items")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-    };
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <ItemsPage />
-      </HydrationBoundary>
-    );
-  },
+  component: () => <ItemsPage />,
 
-  loader: async ({ params, context }) => {
-    const { id } = params;
-    const { queryClient } = context;
-
-    await queryClient.prefetchQuery(buildItemsQueryOptions(id, 1, 25));
-
-    return {
-      id,
-      dehydratedState: dehydrate(queryClient),
-    };
+  loader: ({ params, context }) => {
+    if (!import.meta.env.SSR) {
+      void context.queryClient.prefetchQuery(buildItemsQueryOptions(params.id, 1, 25));
+    }
   },
 });
 
@@ -63,7 +46,7 @@ function matchesItemFilters(item: SingleItem, filters: ColumnFiltersState): bool
 
 function ItemsPage() {
   const { t } = useTranslation();
-  const { id } = Route.useLoaderData() as { dehydratedState: DehydratedState; id: string };
+  const { id } = Route.useParams();
   const [page, setPage] = useState({ pageIndex: 0, pageSize: 25 });
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
   const hasFilters = filters.length > 0;

@@ -1,7 +1,7 @@
 import { columns } from "@/components/tables/builds/columns";
 import { DataTable } from "@/components/tables/builds/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { generateOfferMeta } from "@/lib/generate-offer-meta";
+import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
 import { httpClient } from "@/lib/http-client";
 import { offerOnlyQueryOptions, resolveQueryLocale } from "@/queries/offer";
 import { queryOptions, useQuery } from "@tanstack/react-query";
@@ -29,24 +29,20 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/builds")({
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
 
     if (import.meta.env.SSR) {
-      const [offer] = await Promise.all([
-        queryClient.ensureQueryData(offerQuery).catch(() => null),
-        queryClient.prefetchQuery(getOfferBuilds(id)),
-      ]);
+      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
 
       return {
-        id,
-        offer,
+        offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
       };
     }
 
     const cachedOffer = queryClient.getQueryData(offerQuery.queryKey);
+    void queryClient.prefetchQuery(offerQuery);
     void queryClient.prefetchQuery(getOfferBuilds(id));
 
     return {
-      id,
-      offer: cachedOffer ?? null,
+      offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
     };
   },
@@ -58,9 +54,9 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/builds")({
       };
     }
 
-    const { offer, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded } = ctx.loaderData;
 
-    if (!offer) {
+    if (!offerMeta) {
       if (!isOfferLoaded) {
         return {
           meta: [],
@@ -78,7 +74,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/builds")({
     }
 
     return {
-      meta: generateOfferMeta(offer, i18n.t("offerDetail.builds.title")),
+      meta: generateOfferMeta(offerMeta, i18n.t("offerDetail.builds.title")),
     };
   },
 });

@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  dehydrate,
-  HydrationBoundary,
-  useQuery,
-  type DehydratedState,
-} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import type { ColumnFiltersState } from "@tanstack/react-table";
 import {
@@ -76,59 +71,59 @@ export const Route = createFileRoute("/{-$locale}/hardware/$id")({
     const { queryClient } = context;
     const country = context.country || "US";
     const locale = context.locale || "en-US";
+    const detailQuery = hardwareDetailQueryOptions(params.id);
 
     let hardware: HardwareEntry | null = null;
     let notFound = false;
 
-    try {
-      hardware = await queryClient.fetchQuery(hardwareDetailQueryOptions(params.id));
-    } catch (error) {
-      if (isHardwareNotFoundError(error)) {
-        notFound = true;
+    if (import.meta.env.SSR) {
+      try {
+        hardware = await queryClient.ensureQueryData(detailQuery);
+      } catch (error) {
+        if (isHardwareNotFoundError(error)) {
+          notFound = true;
+        }
+      }
+    } else {
+      hardware = queryClient.getQueryData(detailQuery.queryKey) ?? null;
+      void queryClient.prefetchQuery(detailQuery);
+
+      if (deps.tab === "items") {
+        void queryClient.prefetchQuery(
+          hardwareItemsQueryOptions({
+            id: params.id,
+            platform: deps.platform,
+            tier: deps.tier,
+            filters: [],
+            page: 1,
+            limit: 20,
+          }),
+        );
+      } else {
+        void queryClient.prefetchQuery(
+          hardwareOffersQueryOptions({
+            id: params.id,
+            country,
+            locale,
+            platform: deps.platform,
+            tier: deps.tier,
+            mode: deps.mode,
+            includeGeneric: deps.includeGeneric,
+            sort: deps.sort,
+            offerType: deps.offerType,
+            title: deps.q,
+            page: deps.page,
+            limit: deps.pageSize,
+          }),
+        );
       }
     }
 
-    if (hardware) {
-      if (deps.tab === "items") {
-        await queryClient
-          .prefetchQuery(
-            hardwareItemsQueryOptions({
-              id: params.id,
-              platform: deps.platform,
-              tier: deps.tier,
-              filters: [],
-              page: 1,
-              limit: 20,
-            }),
-          )
-          .catch(() => null);
-      } else {
-        await queryClient
-          .prefetchQuery(
-            hardwareOffersQueryOptions({
-              id: params.id,
-              country,
-              locale,
-              platform: deps.platform,
-              tier: deps.tier,
-              mode: deps.mode,
-              includeGeneric: deps.includeGeneric,
-              sort: deps.sort,
-              offerType: deps.offerType,
-              title: deps.q,
-              page: deps.page,
-              limit: deps.pageSize,
-            }),
-          )
-          .catch(() => null);
-      }
-    }
+    const hardwareMeta = hardware ? { displayName: getHardwareDisplayName(hardware) } : null;
 
     return {
-      id: params.id,
-      hardware,
       notFound,
-      dehydratedState: dehydrate(queryClient),
+      hardwareMeta,
     };
   },
   head: ({ params, loaderData }) => {
@@ -145,9 +140,7 @@ export const Route = createFileRoute("/{-$locale}/hardware/$id")({
       };
     }
 
-    const name = loaderData?.hardware
-      ? getHardwareDisplayName(loaderData.hardware)
-      : formatHardwareIdFallback(params.id);
+    const name = loaderData?.hardwareMeta?.displayName ?? formatHardwareIdFallback(params.id);
     const title = i18n.t("hardware.meta.title", { name });
     const description = i18n.t("hardware.meta.description", { name });
 
@@ -162,19 +155,8 @@ export const Route = createFileRoute("/{-$locale}/hardware/$id")({
       ],
     };
   },
-  component: HardwareDetailRoute,
+  component: HardwareDetailPage,
 });
-
-function HardwareDetailRoute() {
-  const { dehydratedState } = Route.useLoaderData() as {
-    dehydratedState: DehydratedState;
-  };
-  return (
-    <HydrationBoundary state={dehydratedState}>
-      <HardwareDetailPage />
-    </HydrationBoundary>
-  );
-}
 
 function HardwareDetailSkeleton() {
   return (

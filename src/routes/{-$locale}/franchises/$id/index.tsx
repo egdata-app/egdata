@@ -19,7 +19,6 @@ import { useCountry } from "@/hooks/use-country";
 import useExtension from "@/hooks/use-extension";
 import { useLocale } from "@/hooks/use-locale";
 import buildImageUrl, { buildSrcSet } from "@/lib/build-image-url";
-import { getQueryClient } from "@/lib/client";
 import {
   computeFranchiseSummary,
   filterAndSortFranchiseOffers,
@@ -34,7 +33,6 @@ import {
   type OfferVariantTag,
   pickFranchiseHeroImage,
 } from "@/lib/franchise-offers";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
 import { getImage } from "@/lib/get-image";
 import i18n from "@/lib/i18n";
 import { offersDictionary } from "@/lib/offers-dictionary";
@@ -43,12 +41,7 @@ import { timeAgo } from "@/lib/time-ago";
 import { cn } from "@/lib/utils";
 import { type FranchiseResponse, type FranchiseStats, getFranchise } from "@/queries/franchise";
 import type { SingleOffer } from "@/types/single-offer";
-import {
-  dehydrate,
-  type DehydratedState,
-  HydrationBoundary,
-  useInfiniteQuery,
-} from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock, Gift, Layers, RotateCcw, Search, Sparkles, Tag, Trophy } from "lucide-react";
 
@@ -65,19 +58,7 @@ const SORT_OPTIONS: readonly FranchiseSortOption[] = [
 const PLATFORM_TAG_IDS = ["9547", "10719", "39071", "39070"] as const;
 
 export const Route = createFileRoute("/{-$locale}/franchises/$id/")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-      country: string;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <FranchisePage />
-      </HydrationBoundary>
-    );
-  },
+  component: FranchisePage,
 
   headers: () => ({
     "Cache-Control": "public, s-maxage=60, stale-while-revalidate=600",
@@ -87,80 +68,84 @@ export const Route = createFileRoute("/{-$locale}/franchises/$id/")({
     const { id } = params;
     const { queryClient, country } = context;
 
-    await queryClient.prefetchInfiniteQuery({
-      queryKey: ["franchise", { id, country, limit: 20 }],
-      queryFn: ({ pageParam }) =>
+    const queryKey = ["franchise", { id, country, limit: 20 }] as const;
+    const prefetchOptions = {
+      queryKey,
+      queryFn: ({ pageParam }: { pageParam: string | undefined }) =>
         getFranchise({
           slug: id,
           limit: 20,
-          cursor: pageParam as string | undefined,
+          cursor: pageParam,
           country: country ?? "US",
         }).catch(() => null),
       initialPageParam: undefined as string | undefined,
       getNextPageParam: (lastPage: FranchiseResponse | null) =>
         lastPage?.hasMore && lastPage.nextCursor ? lastPage.nextCursor : undefined,
-    });
+    };
+
+    if (import.meta.env.SSR) {
+      await queryClient.prefetchInfiniteQuery(prefetchOptions);
+    } else {
+      void queryClient.prefetchInfiniteQuery(prefetchOptions);
+    }
+
+    const franchisePages = queryClient.getQueryData<{
+      pages: Array<FranchiseResponse | null>;
+    }>(queryKey);
+    const franchise = franchisePages?.pages?.[0];
 
     return {
-      id,
-      dehydratedState: dehydrate(queryClient),
+      franchiseMeta: franchisePages
+        ? franchise
+          ? {
+              name: franchise.name,
+              heroImage: pickFranchiseHeroImage(franchise.elements)?.url ?? "/placeholder.webp",
+            }
+          : null
+        : undefined,
       country,
     };
   },
 
-  head: (ctx) => {
-    const { params } = ctx;
-    const queryClient = getQueryClient();
+  head: ({ loaderData }) => {
+    if (!loaderData || loaderData.franchiseMeta === undefined) {
+      return {};
+    }
 
-    if (!ctx.loaderData) {
+    const franchiseMeta = loaderData.franchiseMeta;
+
+    if (!franchiseMeta) {
       return {
         meta: [
           {
             title: i18n.t("franchises.meta.notFoundTitle"),
-            description: i18n.t("franchises.meta.notFoundDescription"),
+          },
+          {
+            name: "description",
+            content: i18n.t("franchises.meta.notFoundDescription"),
           },
         ],
       };
     }
 
-    const franchisePages = getFetchedQuery<{
-      pages: FranchiseResponse[];
-    }>(queryClient, ctx.loaderData.dehydratedState, [
-      "franchise",
-      { id: params.id, country: ctx.loaderData.country, limit: 20 },
-    ]);
-
-    const franchise = franchisePages?.pages[0];
-
-    if (!franchise) {
-      return {
-        meta: [
-          {
-            title: i18n.t("franchises.meta.notFoundTitle"),
-            description: i18n.t("franchises.meta.notFoundDescription"),
-          },
-        ],
-      };
-    }
-
-    const heroImageUrl = pickFranchiseHeroImage(franchise.elements)?.url ?? "/placeholder.webp";
+    const { name, heroImage: heroImageUrl } = franchiseMeta;
 
     return {
       meta: [
         {
-          title: i18n.t("franchises.meta.title", { name: franchise.name }),
+          title: i18n.t("franchises.meta.title", { name }),
         },
         {
           name: "description",
-          content: i18n.t("franchises.meta.description", { name: franchise.name }),
+          content: i18n.t("franchises.meta.description", { name }),
         },
         {
           name: "og:title",
-          content: i18n.t("franchises.meta.title", { name: franchise.name }),
+          content: i18n.t("franchises.meta.title", { name }),
         },
         {
           name: "og:description",
-          content: i18n.t("franchises.meta.description", { name: franchise.name }),
+          content: i18n.t("franchises.meta.description", { name }),
         },
         {
           name: "og:type",
@@ -172,11 +157,11 @@ export const Route = createFileRoute("/{-$locale}/franchises/$id/")({
         },
         {
           property: "twitter:title",
-          content: i18n.t("franchises.meta.title", { name: franchise.name }),
+          content: i18n.t("franchises.meta.title", { name }),
         },
         {
           property: "twitter:description",
-          content: i18n.t("franchises.meta.description", { name: franchise.name }),
+          content: i18n.t("franchises.meta.description", { name }),
         },
         {
           name: "twitter:image",

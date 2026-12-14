@@ -2,43 +2,58 @@ import { SectionsNav } from "@/components/app/offer-sections";
 import { SandboxPageHeader } from "@/components/app/sandbox-layout";
 import { TechnologyLink } from "@/components/technology/TechnologyLink";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale } from "@/hooks/use-locale";
 import { calculateSize } from "@/lib/calculate-size";
-import { getQueryClient } from "@/lib/client";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
 import i18n from "@/lib/i18n";
 import { useTranslation } from "@/lib/paraglide-react";
-import {
-  type BuildItemsResponse,
-  buildItemsQueryOptions,
-  buildQueryOptions,
-} from "@/queries/build-details";
-import type { SingleBuild } from "@/types/builds";
-import type { DehydratedState } from "@tanstack/react-query";
-import { dehydrate, HydrationBoundary, useQuery } from "@tanstack/react-query";
+import { buildItemsQueryOptions, buildQueryOptions } from "@/queries/build-details";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-router";
 import { BoxIcon, ChevronDown, FilesIcon, OptionIcon, PackageOpenIcon } from "lucide-react";
 import { DateTime } from "luxon";
 
 export const Route = createFileRoute("/{-$locale}/builds/$id")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-    };
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <BuildPage />
-      </HydrationBoundary>
-    );
-  },
+  component: () => <BuildPage />,
   loader: async ({ params, context }) => {
     const { id } = params;
-    await Promise.allSettled([
-      context.queryClient.ensureQueryData(buildQueryOptions(id)),
-      context.queryClient.ensureQueryData(buildItemsQueryOptions(id)),
-    ]);
-    return { id, dehydratedState: dehydrate(context.queryClient) };
+    const { queryClient } = context;
+    const buildQuery = buildQueryOptions(id);
+    const itemsQuery = buildItemsQueryOptions(id);
+
+    if (import.meta.env.SSR) {
+      const [buildResult, itemsResult] = await Promise.allSettled([
+        queryClient.ensureQueryData(buildQuery),
+        queryClient.ensureQueryData(itemsQuery),
+      ]);
+      const build = buildResult.status === "fulfilled" ? buildResult.value : null;
+      const items = itemsResult.status === "fulfilled" ? itemsResult.value : null;
+
+      return {
+        buildMeta: build
+          ? {
+              appName: build.appName,
+              buildVersion: build.buildVersion,
+              firstItemTitle: items?.data?.[0]?.title ?? null,
+            }
+          : null,
+      };
+    }
+
+    const cachedBuild = queryClient.getQueryData(buildQuery.queryKey);
+    const cachedItems = queryClient.getQueryData(itemsQuery.queryKey);
+    void queryClient.prefetchQuery(buildQuery);
+    void queryClient.prefetchQuery(itemsQuery);
+
+    return {
+      buildMeta: cachedBuild
+        ? {
+            appName: cachedBuild.appName,
+            buildVersion: cachedBuild.buildVersion,
+            firstItemTitle: cachedItems?.data?.[0]?.title ?? null,
+          }
+        : undefined,
+    };
   },
   // @ts-expect-error - loader return type
   beforeLoad: async (ctx) => {
@@ -56,24 +71,16 @@ export const Route = createFileRoute("/{-$locale}/builds/$id")({
     }
   },
   head: (ctx) => {
-    const queryClient = getQueryClient();
-    if (!ctx.loaderData) return { meta: [{ title: i18n.t("builds.notFound") }] };
-    const build = getFetchedQuery<SingleBuild>(queryClient, ctx.loaderData.dehydratedState, [
-      "build",
-      { id: ctx.params.id },
-    ]);
-    const items = getFetchedQuery<BuildItemsResponse>(queryClient, ctx.loaderData.dehydratedState, [
-      "build-items",
-      { id: ctx.params.id },
-    ]);
-    if (!build) return { meta: [{ title: i18n.t("builds.notFound") }] };
-    const title = items?.data[0]?.title ?? build.appName;
+    if (!ctx.loaderData || ctx.loaderData.buildMeta === undefined) return {};
+    const { buildMeta } = ctx.loaderData;
+    if (!buildMeta) return { meta: [{ title: i18n.t("builds.notFound") }] };
+    const title = buildMeta.firstItemTitle ?? buildMeta.appName;
     return {
       meta: [
-        { title: i18n.t("builds.meta.title", { title, version: build.buildVersion }) },
+        { title: i18n.t("builds.meta.title", { title, version: buildMeta.buildVersion }) },
         {
           name: "description",
-          content: i18n.t("builds.meta.description", { title, version: build.buildVersion }),
+          content: i18n.t("builds.meta.description", { title, version: buildMeta.buildVersion }),
         },
       ],
     };
@@ -94,13 +101,25 @@ function formatDate(
 
 function BuildPage() {
   const { t } = useTranslation();
-  const { id } = Route.useLoaderData() as { dehydratedState: DehydratedState; id: string };
-  const { locale } = Route.useParams();
+  const { id, locale } = Route.useParams();
   const navigate = Route.useNavigate();
   const { timezone } = useLocale();
   const subPath = useLocation().pathname.split(`/${id}/`)[1];
   const { data: items } = useQuery(buildItemsQueryOptions(id));
-  const { data: build } = useQuery(buildQueryOptions(id));
+  const { data: build, isLoading } = useQuery(buildQueryOptions(id));
+
+  if (isLoading) {
+    return (
+      <main className="mx-auto flex h-full w-full max-w-[1500px] flex-col gap-6 p-4 md:px-8">
+        <Skeleton className="h-40 w-full rounded-xl" />
+        <Skeleton className="h-44 w-full rounded-xl" />
+        <div className="flex w-full flex-col gap-4 md:flex-row md:gap-6">
+          <Skeleton className="h-36 w-full rounded-xl md:w-56" />
+          <Skeleton className="h-96 w-full flex-1 rounded-xl" />
+        </div>
+      </main>
+    );
+  }
 
   if (!build) return <div className="p-4">{t("builds.notFound")}</div>;
 

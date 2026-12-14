@@ -1,7 +1,6 @@
 import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import type { DehydratedState } from "@tanstack/react-query";
-import { dehydrate, HydrationBoundary, keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { FileClock, RefreshCw } from "lucide-react";
 import { SandboxQueryState } from "@/components/app/sandbox-catalog";
 import { DynamicPagination } from "@/components/app/dynamic-pagination";
@@ -11,9 +10,7 @@ import {
   ChangelogSkeleton,
   ChangelogTimeline,
 } from "@/components/app/changelog/timeline";
-import { getQueryClient } from "@/lib/client";
-import { generateSandboxMeta } from "@/lib/generate-sandbox-meta";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
+import { generateSandboxMeta, pickSandboxMeta } from "@/lib/generate-sandbox-meta";
 import { httpClient } from "@/lib/http-client";
 import i18n, { useTranslation } from "@/lib/i18n";
 import {
@@ -21,12 +18,7 @@ import {
   getV1TotalPages,
   type V1CursorPaginationMeta,
 } from "@/lib/v1-adapters";
-import {
-  sandboxBaseGameQueryOptions,
-  sandboxQueryOptions,
-  type SandboxBaseGame,
-  type SandboxIdentity,
-} from "@/queries/sandbox";
+import { sandboxBaseGameQueryOptions, sandboxQueryOptions } from "@/queries/sandbox";
 import type { ChangelogEntry } from "@/types/changelog";
 
 interface SandboxChangelogResponse {
@@ -64,63 +56,57 @@ async function fetchSandboxChangelogPage(
 }
 
 export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      params: { id: string };
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <SandboxChangelogPage />
-      </HydrationBoundary>
-    );
-  },
+  component: SandboxChangelogPage,
 
   loader: async ({ params, context }) => {
+    const { id } = params;
     const { country, queryClient } = context;
+    const sandboxQuery = sandboxQueryOptions(id);
+    const baseGameQuery = sandboxBaseGameQueryOptions(id, country);
 
-    await queryClient.prefetchQuery({
-      queryKey: ["sandbox-changelog", { id: params.id, page: 1, limit: 20 }],
-      queryFn: () => fetchSandboxChangelogPage(params.id, 1),
+    if (import.meta.env.SSR) {
+      const [sandbox, offer] = await Promise.all([
+        queryClient.ensureQueryData(sandboxQuery).catch(() => null),
+        queryClient.ensureQueryData(baseGameQuery).catch(() => null),
+      ]);
+
+      return {
+        sandboxMeta: pickSandboxMeta(
+          sandbox,
+          offer,
+          id === "ue" && offer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
+        ),
+      };
+    }
+
+    void queryClient.prefetchQuery({
+      queryKey: ["sandbox-changelog", { id, page: 1, limit: 20 }],
+      queryFn: () => fetchSandboxChangelogPage(id, 1),
     });
 
+    const cachedSandbox = queryClient.getQueryData(sandboxQuery.queryKey);
+    const cachedOffer = queryClient.getQueryData(baseGameQuery.queryKey);
+
     return {
-      params,
-      country,
-      dehydratedState: dehydrate(queryClient),
+      sandboxMeta:
+        cachedSandbox === undefined
+          ? undefined
+          : pickSandboxMeta(
+              cachedSandbox,
+              cachedOffer,
+              id === "ue" && cachedOffer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
+            ),
     };
   },
 
   head: (ctx) => {
-    const { params } = ctx;
-    const queryClient = getQueryClient();
-
-    if (!ctx.loaderData) {
+    if (!ctx.loaderData || ctx.loaderData.sandboxMeta === undefined) {
       return {
-        meta: [
-          {
-            title: i18n.t("sandboxes.notFoundTitle"),
-            description: i18n.t("sandboxes.notFoundDescription"),
-          },
-        ],
+        meta: [],
       };
     }
 
-    const { id } = params;
-
-    const sandbox = getFetchedQuery<SandboxIdentity>(
-      queryClient,
-      ctx.loaderData?.dehydratedState,
-      sandboxQueryOptions(id).queryKey,
-    );
-    const offer = getFetchedQuery<SandboxBaseGame>(
-      queryClient,
-      ctx.loaderData?.dehydratedState,
-      sandboxBaseGameQueryOptions(id, ctx.loaderData?.country).queryKey,
-    );
-
-    if (!sandbox) {
+    if (!ctx.loaderData.sandboxMeta) {
       return {
         meta: [
           {
@@ -132,7 +118,11 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
     }
 
     return {
-      meta: generateSandboxMeta(sandbox, offer, i18n.t("sandboxes.metaChangelogTitle")),
+      meta: generateSandboxMeta(
+        ctx.loaderData.sandboxMeta,
+        undefined,
+        i18n.t("sandboxes.metaChangelogTitle"),
+      ),
     };
   },
 });

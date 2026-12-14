@@ -12,19 +12,19 @@ import i18n from "@/lib/i18n";
 export const Route = createFileRoute("/{-$locale}/stats/releases")({
   component: RouteComponent,
 
-  loader: async ({ context }) => {
+  loader: ({ context }) => {
+    if (import.meta.env.SSR) return;
+
     const { queryClient } = context;
 
-    await Promise.allSettled([
-      queryClient.prefetchQuery({
-        queryKey: ["releases-by-month"],
-        queryFn: () => getReleasesByMonth().catch(() => null),
-      }),
-      queryClient.prefetchQuery({
-        queryKey: ["releases-by-year"],
-        queryFn: () => getReleasesByYear().catch(() => null),
-      }),
-    ]);
+    void queryClient.prefetchQuery({
+      queryKey: ["releases-by-month"],
+      queryFn: () => getReleasesByMonth().catch(() => null),
+    });
+    void queryClient.prefetchQuery({
+      queryKey: ["releases-by-year"],
+      queryFn: () => getReleasesByYear().catch(() => null),
+    });
   },
 
   head: () => {

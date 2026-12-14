@@ -1,7 +1,7 @@
 import { columns } from "@/components/tables/items/columns";
 import { DataTable } from "@/components/tables/items/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { generateOfferMeta } from "@/lib/generate-offer-meta";
+import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
 import { httpClient } from "@/lib/http-client";
 import { offerOnlyQueryOptions, resolveQueryLocale } from "@/queries/offer";
 import type { SingleItem } from "@/types/single-item";
@@ -21,30 +21,27 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/items")({
       import.meta.env.SSR ? locale : (locale ?? cookies?.user_locale),
     );
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
+
+    if (import.meta.env.SSR) {
+      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
+
+      return {
+        offerMeta: pickOfferMeta(offer),
+        isOfferLoaded: true,
+      };
+    }
+
     const itemsQuery = {
       queryKey: ["offer-items", { id }],
       queryFn: () => httpClient.v1Get<SingleItem[]>(`/offers/${id}/items`).catch(() => []),
     };
 
-    if (import.meta.env.SSR) {
-      const [offer] = await Promise.all([
-        queryClient.ensureQueryData(offerQuery).catch(() => null),
-        queryClient.prefetchQuery(itemsQuery),
-      ]);
-
-      return {
-        id,
-        offer,
-        isOfferLoaded: true,
-      };
-    }
-
     const cachedOffer = queryClient.getQueryData(offerQuery.queryKey);
+    void queryClient.prefetchQuery(offerQuery);
     void queryClient.prefetchQuery(itemsQuery);
 
     return {
-      id,
-      offer: cachedOffer ?? null,
+      offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
     };
   },
@@ -56,9 +53,9 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/items")({
       };
     }
 
-    const { offer, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded } = ctx.loaderData;
 
-    if (!offer) {
+    if (!offerMeta) {
       if (!isOfferLoaded) {
         return {
           meta: [],
@@ -76,7 +73,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/items")({
     }
 
     return {
-      meta: generateOfferMeta(offer, i18n.t("offerDetail.items.title")),
+      meta: generateOfferMeta(offerMeta, i18n.t("offerDetail.items.title")),
     };
   },
 });

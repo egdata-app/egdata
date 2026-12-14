@@ -19,10 +19,10 @@ import i18n from "@/lib/i18n";
 export const Route = createFileRoute("/{-$locale}/the-game-awards")({
   component: GameAwardsPage,
 
-  loader: async ({ context }) => {
-    const { queryClient } = context;
+  loader: ({ context }) => {
+    if (import.meta.env.SSR) return;
 
-    await queryClient.prefetchQuery({
+    void context.queryClient.prefetchQuery({
       queryKey: ["game-awards"],
       queryFn: () => getGameAwardsData().catch(() => []),
     });
@@ -77,10 +77,9 @@ export const Route = createFileRoute("/{-$locale}/the-game-awards")({
 
 function GameAwardsPage() {
   const { t } = useTranslation();
-  const { data: sections = [], isLoading } = useQuery({
+  const { data: sections = [], isPending } = useQuery({
     queryKey: ["game-awards"],
     queryFn: () => getGameAwardsData(),
-    placeholderData: [],
   });
 
   const videoContainerRef = useRef<HTMLDivElement>(null);
@@ -211,7 +210,7 @@ function GameAwardsPage() {
       )}
 
       {/* Loading State */}
-      {isLoading && (
+      {isPending && (
         <div className="space-y-8">
           {[1, 2].map((i) => (
             <section key={i} className="space-y-4">
@@ -233,7 +232,7 @@ function GameAwardsPage() {
       )}
 
       {/* Empty State */}
-      {!isLoading && sections.length === 0 && (
+      {!isPending && sections.length === 0 && (
         <Card className="p-12 text-center">
           <div className="text-5xl mb-4">🎯</div>
           <h3 className="text-xl font-semibold mb-2">{t("misc.gameAwards.noGamesTitle")}</h3>
@@ -242,7 +241,7 @@ function GameAwardsPage() {
       )}
 
       {/* Sections */}
-      {!isLoading && sections.length > 0 && (
+      {!isPending && sections.length > 0 && (
         <div className="space-y-6">
           {sortedSections.map((section) => (
             <GameAwardsSection

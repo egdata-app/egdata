@@ -22,13 +22,12 @@ export const Route = createFileRoute("/{-$locale}/notifications")({
       },
     ],
   }),
-  loader: async ({ context }) => {
+  loader: ({ context }) => {
     const { queryClient } = context;
     const apiKey = context.cookies?.["push-notifications-api-key"];
 
-    if (apiKey) {
-      await queryClient.prefetchQuery(checkSubscriptionStatusQuery(apiKey));
-      await queryClient.prefetchQuery(subscriptionsQuery(apiKey));
+    if (!import.meta.env.SSR && apiKey) {
+      void queryClient.prefetchQuery(checkSubscriptionStatusQuery(apiKey));
     }
 
     return {

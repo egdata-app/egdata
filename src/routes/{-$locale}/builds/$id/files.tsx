@@ -29,8 +29,7 @@ import {
   buildQueryOptions,
 } from "@/queries/build-details";
 import type { BuildFileChangeStatus } from "@/types/builds";
-import type { DehydratedState } from "@tanstack/react-query";
-import { dehydrate, HydrationBoundary, keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangleIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
@@ -63,42 +62,29 @@ function normalizeSearch(search: Record<string, unknown>): BuildFilesSearch {
 export const Route = createFileRoute("/{-$locale}/builds/$id/files")({
   validateSearch: normalizeSearch,
   component: () => {
-    const { dehydratedState, id } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-    };
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <FilesPage key={id} />
-      </HydrationBoundary>
-    );
+    const { id } = Route.useParams();
+    return <FilesPage key={id} />;
   },
   loaderDeps: ({ search }) => search,
-  loader: async ({ params, context, deps }) => {
-    const { id } = params;
-    await Promise.allSettled([
-      context.queryClient.ensureQueryData(buildHistoryQueryOptions(id)),
-      context.queryClient.ensureQueryData(buildQueryOptions(id)),
-    ]);
-    if (deps.view === "all") {
-      await Promise.allSettled([
-        context.queryClient.ensureQueryData(
+  loader: ({ params, context, deps }) => {
+    if (!import.meta.env.SSR) {
+      const { id } = params;
+      void context.queryClient.prefetchQuery(buildHistoryQueryOptions(id));
+      if (deps.view === "all") {
+        void context.queryClient.prefetchQuery(
           buildFileTreeQueryOptions(id, { path: deps.path, page: deps.page, limit: 100 }),
-        ),
-      ]);
-    } else if (deps.compare) {
-      await Promise.allSettled([
-        context.queryClient.ensureQueryData(
+        );
+      } else if (deps.compare) {
+        void context.queryClient.prefetchQuery(
           buildComparisonQueryOptions(id, deps.compare, {
             page: deps.page,
             q: deps.q,
             extension: deps.extension,
             status: deps.status,
           }),
-        ),
-      ]);
+        );
+      }
     }
-    return { id, dehydratedState: dehydrate(context.queryClient) };
   },
 });
 
@@ -120,8 +106,7 @@ function statusBadge(status: BuildFileChangeStatus) {
 
 function FilesPage() {
   const { t } = useTranslation();
-  const { id } = Route.useLoaderData() as { dehydratedState: DehydratedState; id: string };
-  const { locale } = Route.useParams();
+  const { id, locale } = Route.useParams();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: build } = useQuery(buildQueryOptions(id));

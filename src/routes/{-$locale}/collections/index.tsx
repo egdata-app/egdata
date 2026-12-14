@@ -5,12 +5,7 @@ import i18n from "@/lib/i18n";
 import { getImage } from "@/lib/get-image";
 import { cn } from "@/lib/utils";
 import { getCollection } from "@/queries/collection";
-import {
-  dehydrate,
-  type DehydratedState,
-  HydrationBoundary,
-  useQuery,
-} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@/components/app/localized-link";
 import { useTranslation } from "@/lib/paraglide-react";
@@ -68,39 +63,29 @@ const collections: {
 ];
 
 export const Route = createFileRoute("/{-$locale}/collections/")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-    };
+  component: CollectionsOverview,
 
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <CollectionsOverview />
-      </HydrationBoundary>
-    );
-  },
+  loader: ({ context }) => {
+    if (!import.meta.env.SSR) {
+      const { queryClient, country } = context;
+      const resolvedCountry = country ?? "US";
 
-  loader: async ({ context }) => {
-    const { queryClient, country } = context;
-
-    await Promise.allSettled(
-      collections.map((collection) =>
-        queryClient.prefetchQuery({
-          queryKey: ["collection", { slug: collection.slug, limit: 5, page: 1 }],
+      for (const collection of collections) {
+        void queryClient.prefetchQuery({
+          queryKey: [
+            "collection",
+            { slug: collection.slug, country: resolvedCountry, limit: 5, page: 1 },
+          ],
           queryFn: () =>
             getCollection({
               slug: collection.slug,
               limit: 5,
               page: 1,
-              country: country ?? "US",
+              country: resolvedCountry,
             }).catch(() => null),
-        }),
-      ),
-    );
-
-    return {
-      dehydratedState: dehydrate(queryClient),
-    };
+        });
+      }
+    }
   },
 
   head: () => {
@@ -108,7 +93,10 @@ export const Route = createFileRoute("/{-$locale}/collections/")({
       meta: [
         {
           title: i18n.t("collections.metaIndex.title"),
-          description: i18n.t("collections.metaIndex.description"),
+        },
+        {
+          name: "description",
+          content: i18n.t("collections.metaIndex.description"),
         },
         {
           name: "og:title",
@@ -167,7 +155,7 @@ function CollectionsOverview() {
 function CollectionCard({ collection }: { collection: (typeof collections)[0] }) {
   const { country } = useCountry();
   const { data: collectionData, isLoading } = useQuery({
-    queryKey: ["collection", { slug: collection.slug, limit: 5, page: 1 }],
+    queryKey: ["collection", { slug: collection.slug, country, limit: 5, page: 1 }],
     queryFn: () =>
       getCollection({
         slug: collection.slug,

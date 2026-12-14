@@ -1,16 +1,11 @@
 import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import type { DehydratedState } from "@tanstack/react-query";
-import {
-  dehydrate,
-  HydrationBoundary,
-  keepPreviousData,
-  useInfiniteQuery,
-} from "@tanstack/react-query";
-import type { SingleOffer } from "@/types/single-offer";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import type { KeyImage, SingleOffer } from "@/types/single-offer";
 import { z } from "zod";
 import { zodSearchValidator } from "@tanstack/router-zod-adapter";
 import { httpClient } from "@/lib/http-client";
+import { pickKeyImages } from "@/lib/offer-projections";
 import type { V1CursorPaginationMeta } from "@/lib/v1-adapters";
 import { useCountry } from "@/hooks/use-country";
 import { usePreferences } from "@/hooks/use-preferences";
@@ -124,119 +119,122 @@ const searchParamsSchema = z.object({
   country: z.string().optional(),
 });
 
+const TAG_COVER_IMAGES = [
+  "OfferImageWide",
+  "featuredMedia",
+  "DieselGameBoxWide",
+  "DieselStoreFrontWide",
+];
+
+type TagCover = { keyImages: KeyImage[] };
+
+const promotionCoverQueryOptions = (id: string) => ({
+  queryKey: ["promotion-cover", { id }] as const,
+  queryFn: () =>
+    httpClient
+      .v1Get<Pick<SingleOffer, "_id" | "id" | "namespace" | "title" | "keyImages">>(
+        `/promotions/${id}/cover`,
+      )
+      .then((offer): TagCover => ({
+        keyImages: pickKeyImages(offer.keyImages, [TAG_COVER_IMAGES]),
+      }))
+      .catch(() => null),
+});
+
 export const Route = createFileRoute("/{-$locale}/tags/$id")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-      cover: Pick<SingleOffer, "_id" | "id" | "namespace" | "title" | "keyImages"> | null;
-      promotion: {
-        elements: SingleOffer[];
-        title: string;
-        start: number;
-        page: number;
-        count: number | null;
-      } | null;
-    };
+  component: RouteComponent,
 
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <RouteComponent />
-      </HydrationBoundary>
-    );
-  },
+  loaderDeps: ({ search }) => ({
+    sortBy: search.sortBy ?? ("lastModifiedDate" as SortBy),
+    sortDir: search.sortDir ?? ("desc" as const),
+    q: search.q ?? "",
+  }),
 
-  // @ts-expect-error - loader return type
-  loader: async ({ context, params, search }) => {
+  loader: async ({ context, params, deps }) => {
     const { queryClient, country } = context;
     const { id } = params;
+    const { sortBy, sortDir, q } = deps;
 
-    const sortBy = search?.sortBy ?? "lastModifiedDate";
-    const sortDir = search?.sortDir ?? "desc";
-    const q = search?.q ?? "";
+    const coverOptions = promotionCoverQueryOptions(id);
+    const promotionQueryKey = [
+      "promotion",
+      { id, country, sortBy, sortDir, query: q, limit: 20 },
+    ] as const;
 
-    const [coverData, initialData] = await Promise.allSettled([
-      queryClient.fetchQuery({
-        queryKey: ["promotion-cover", { id }],
-        queryFn: () =>
-          httpClient
-            .v1Get<Pick<SingleOffer, "_id" | "id" | "namespace" | "title" | "keyImages">>(
-              `/promotions/${id}/cover`,
-            )
-            .catch(() => null),
-      }),
-      queryClient.fetchQuery({
-        queryKey: [
-          "promotion-meta",
-          { id, country, limit: 20, sortBy, sortDir, query: q, page: 1 },
-        ],
-        queryFn: () =>
-          fetchPromotionData({
-            id,
-            country: country ?? "US",
-            sortBy,
-            sortDir,
-            query: q,
-          }).catch(() => null),
-      }),
-      queryClient.prefetchInfiniteQuery({
-        queryKey: ["promotion", { id, country, sortBy, sortDir, query: q, limit: 20 }],
-        queryFn: ({ pageParam }) =>
-          fetchPromotionData({
-            id,
-            country: country ?? "US",
-            cursor: pageParam as string | undefined,
-            sortBy,
-            sortDir,
-            query: q,
-          }).catch(() => null),
-        initialPageParam: undefined as string | undefined,
-        getNextPageParam: (lastPage: PromotionPage | null) =>
-          lastPage?.hasMore && lastPage.nextCursor ? lastPage.nextCursor : undefined,
-      }),
-    ]);
+    const promotionOptions = {
+      queryKey: promotionQueryKey,
+      queryFn: ({ pageParam }: { pageParam: string | undefined }) =>
+        fetchPromotionData({
+          id,
+          country: country ?? "US",
+          cursor: pageParam,
+          sortBy,
+          sortDir,
+          query: q,
+        }).catch(() => null),
+      initialPageParam: undefined as string | undefined,
+      getNextPageParam: (lastPage: PromotionPage | null) =>
+        lastPage?.hasMore && lastPage.nextCursor ? lastPage.nextCursor : undefined,
+    };
 
-    const cover = coverData.status === "fulfilled" ? coverData.value : null;
+    let cover: TagCover | null = null;
+
+    if (import.meta.env.SSR) {
+      const [coverResult] = await Promise.allSettled([
+        queryClient.ensureQueryData(coverOptions),
+        queryClient.prefetchInfiniteQuery(promotionOptions),
+      ]);
+      cover = coverResult.status === "fulfilled" ? coverResult.value : null;
+    } else {
+      cover = queryClient.getQueryData<TagCover | null>(coverOptions.queryKey) ?? null;
+      void queryClient.prefetchQuery(coverOptions);
+      void queryClient.prefetchInfiniteQuery(promotionOptions);
+    }
+
+    const cachedPromotion = queryClient.getQueryData<{
+      pages: Array<PromotionPage | null>;
+    }>(promotionQueryKey);
+    const page0 = cachedPromotion?.pages?.[0];
+    const promotionMeta = cachedPromotion
+      ? page0
+        ? {
+            title: page0.title,
+            count: page0.count ?? page0.elements.length,
+          }
+        : null
+      : undefined;
 
     return {
-      cover,
       id,
-      promotion: initialData.status === "fulfilled" ? initialData.value : null,
-      dehydratedState: dehydrate(queryClient),
+      cover,
+      promotionMeta,
     };
   },
 
   validateSearch: zodSearchValidator(searchParamsSchema),
 
-  head: (ctx) => {
-    const { params, loaderData } = ctx;
+  head: ({ params, loaderData }) => {
+    if (!loaderData || loaderData.promotionMeta === undefined) {
+      return {};
+    }
 
-    if (!loaderData) {
+    const { promotionMeta, cover } = loaderData;
+
+    if (!promotionMeta || !cover) {
       return {
         meta: [
           {
             title: i18n.t("tags.meta.notFoundTitle"),
-            description: i18n.t("tags.meta.notFoundDescription"),
+          },
+          {
+            name: "description",
+            content: i18n.t("tags.meta.notFoundDescription"),
           },
         ],
       };
     }
 
-    const { promotion, cover } = loaderData;
-
-    if (!promotion || !cover) {
-      return {
-        meta: [
-          {
-            title: i18n.t("tags.meta.notFoundTitle"),
-            description: i18n.t("tags.meta.notFoundDescription"),
-          },
-        ],
-      };
-    }
-
-    const { title, count, elements } = promotion;
-    const resolvedCount = count ?? elements.length;
+    const { title, count } = promotionMeta;
 
     const coverImage =
       getImage(cover?.keyImages || [], [
@@ -253,7 +251,7 @@ export const Route = createFileRoute("/{-$locale}/tags/$id")({
         },
         {
           name: "description",
-          content: i18n.t("tags.meta.description", { count: resolvedCount, title }),
+          content: i18n.t("tags.meta.description", { count, title }),
         },
         {
           name: "og:title",
@@ -261,7 +259,7 @@ export const Route = createFileRoute("/{-$locale}/tags/$id")({
         },
         {
           name: "og:description",
-          content: i18n.t("tags.meta.description", { count: resolvedCount, title }),
+          content: i18n.t("tags.meta.description", { count, title }),
         },
         {
           name: "twitter:title",
@@ -269,7 +267,7 @@ export const Route = createFileRoute("/{-$locale}/tags/$id")({
         },
         {
           name: "twitter:description",
-          content: i18n.t("tags.meta.description", { count: resolvedCount, title }),
+          content: i18n.t("tags.meta.description", { count, title }),
         },
         {
           name: "og:image",
@@ -354,10 +352,11 @@ function RouteComponent() {
   const { t } = useTranslation();
   const { country } = useCountry();
   const { view, setView } = usePreferences();
-  const [sortBy, setSortBy] = React.useState<SortBy>("lastModifiedDate");
-  const [sortDir, setSortDir] = React.useState<"asc" | "desc">("desc");
-  const [inputValue, setInputValue] = React.useState("");
-  const [query, setQuery] = React.useState("");
+  const search = Route.useSearch();
+  const [sortBy, setSortBy] = React.useState<SortBy>(search.sortBy ?? "lastModifiedDate");
+  const [sortDir, setSortDir] = React.useState<"asc" | "desc">(search.sortDir ?? "desc");
+  const [inputValue, setInputValue] = React.useState(search.q ?? "");
+  const [query, setQuery] = React.useState(search.q ?? "");
   const debouncedSetQuery = debounce(setQuery, 500);
   const sortByDisplay: Record<SortBy, string> = {
     releaseDate: t("tags.sortBy.releaseDate"),
@@ -369,18 +368,9 @@ function RouteComponent() {
     upcoming: t("tags.sortBy.upcoming"),
     price: t("tags.sortBy.price"),
   };
-  const { cover, id } = Route.useLoaderData() as {
-    dehydratedState: DehydratedState;
-    id: string;
-    cover: Pick<SingleOffer, "_id" | "id" | "namespace" | "title" | "keyImages"> | null;
-    promotion: {
-      elements: SingleOffer[];
-      title: string;
-      start: number;
-      page: number;
-      count: number | null;
-    } | null;
-  };
+  const { cover: loaderCover, id } = Route.useLoaderData();
+  const { data: coverData } = useQuery(promotionCoverQueryOptions(id));
+  const cover = coverData ?? loaderCover;
   const {
     data: promotion,
     isLoading,

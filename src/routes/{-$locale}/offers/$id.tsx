@@ -39,7 +39,7 @@ import { useCompare } from "@/hooks/use-compare";
 import { useLocale } from "@/hooks/use-locale";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { ClientOnly } from "@/lib/cllient-only";
-import { generateOfferMeta } from "@/lib/generate-offer-meta";
+import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
 import buildImageUrl from "@/lib/build-image-url";
 import { getImage } from "@/lib/get-image";
 import { Seller } from "@/lib/get-seller";
@@ -125,7 +125,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id")({
         id,
         country,
         locale: resolvedLocale,
-        offer,
+        offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
       };
     }
@@ -137,7 +137,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id")({
       id,
       country,
       locale: resolvedLocale,
-      offer: cachedOffer ?? null,
+      offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
     };
   },
@@ -151,9 +151,9 @@ export const Route = createFileRoute("/{-$locale}/offers/$id")({
       };
     }
 
-    const { offer, country, isOfferLoaded } = loaderData;
+    const { offerMeta, country, isOfferLoaded } = loaderData;
 
-    if (!offer) {
+    if (!offerMeta) {
       if (!isOfferLoaded) {
         return {
           links: offerHeadLinks,
@@ -172,7 +172,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id")({
     }
 
     return {
-      meta: generateOfferMeta(offer, undefined, country || "US"),
+      meta: generateOfferMeta(offerMeta, undefined, country || "US"),
       links: offerHeadLinks,
     };
   },

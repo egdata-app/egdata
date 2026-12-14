@@ -5,7 +5,6 @@ import { getImage } from "@/lib/get-image";
 import { httpClient } from "@/lib/http-client";
 import { pickKeyImages } from "@/lib/offer-projections";
 import type { KeyImage, SingleOffer } from "@/types/single-offer";
-import { dehydrate, type DehydratedState, HydrationBoundary } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { zodSearchValidator } from "@tanstack/router-zod-adapter";
 import { SearchContainer } from "@/components/search/SearchContainer";
@@ -18,22 +17,7 @@ type SalePromotion = { title: string; count: number };
 const SALE_COVER_IMAGES = ["OfferImageWide", "DieselGameBoxWide", "DieselStoreFrontWide"];
 
 export const Route = createFileRoute("/{-$locale}/sales/$id")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      cover: SaleCover | null;
-      id: string;
-      promotion: SalePromotion | null;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <SalesPage />
-      </HydrationBoundary>
-    );
-  },
-
-  beforeLoad: async () => {},
+  component: SalesPage,
 
   loader: async ({ params, context }) => {
     const { queryClient, country } = context;
@@ -60,11 +44,9 @@ export const Route = createFileRoute("/{-$locale}/sales/$id")({
         queryFn: () =>
           httpClient
             .v1Get<SingleOffer>(`/promotions/${id}/cover`)
-            .then(
-              (offer): SaleCover => ({
-                keyImages: pickKeyImages(offer.keyImages, [SALE_COVER_IMAGES, ["featuredMedia"]]),
-              }),
-            )
+            .then((offer): SaleCover => ({
+              keyImages: pickKeyImages(offer.keyImages, [SALE_COVER_IMAGES, ["featuredMedia"]]),
+            }))
             .catch(() => null),
       }),
       queryClient.fetchQuery({
@@ -84,12 +66,10 @@ export const Route = createFileRoute("/{-$locale}/sales/$id")({
                 limit: 1,
               },
             })
-            .then(
-              (promotion): SalePromotion => ({
-                title: promotion.title,
-                count: promotion.count,
-              }),
-            )
+            .then((promotion): SalePromotion => ({
+              title: promotion.title,
+              count: promotion.count,
+            }))
             .catch(() => null),
       }),
     ]);
@@ -101,7 +81,6 @@ export const Route = createFileRoute("/{-$locale}/sales/$id")({
       cover,
       id,
       promotion,
-      dehydratedState: dehydrate(queryClient),
     };
   },
 
@@ -185,12 +164,7 @@ export const Route = createFileRoute("/{-$locale}/sales/$id")({
 
 function SalesPage() {
   const { t } = useTranslation();
-  const { cover, id, promotion } = Route.useLoaderData() as {
-    dehydratedState: DehydratedState;
-    cover: SaleCover | null;
-    id: string;
-    promotion: SalePromotion | null;
-  };
+  const { cover, id, promotion } = Route.useLoaderData();
   const navigate = Route.useNavigate();
   const search = Route.useSearch();
 

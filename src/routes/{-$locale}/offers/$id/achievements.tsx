@@ -19,7 +19,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLocale } from "@/hooks/use-locale";
-import { generateOfferMeta } from "@/lib/generate-offer-meta";
+import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
 import { getRarity } from "@/lib/get-rarity";
 import { cn } from "@/lib/utils";
 import {
@@ -55,26 +55,20 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/achievements")({
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
 
     if (import.meta.env.SSR) {
-      const [offer] = await Promise.all([
-        queryClient.ensureQueryData(offerQuery).catch(() => null),
-        queryClient.prefetchQuery(offerAchievementsQueryOptions(id)),
-      ]);
+      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
 
       return {
-        id,
-        locale: resolvedLocale,
-        offer,
+        offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
       };
     }
 
     const cachedOffer = queryClient.getQueryData(offerQuery.queryKey);
+    void queryClient.prefetchQuery(offerQuery);
     void queryClient.prefetchQuery(offerAchievementsQueryOptions(id));
 
     return {
-      id,
-      locale: resolvedLocale,
-      offer: cachedOffer ?? null,
+      offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
     };
   },
@@ -86,9 +80,9 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/achievements")({
       };
     }
 
-    const { offer, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded } = ctx.loaderData;
 
-    if (!offer) {
+    if (!offerMeta) {
       if (!isOfferLoaded) {
         return {
           meta: [],
@@ -106,7 +100,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/achievements")({
     }
 
     return {
-      meta: generateOfferMeta(offer, "Achievements"),
+      meta: generateOfferMeta(offerMeta, "Achievements"),
     };
   },
 });

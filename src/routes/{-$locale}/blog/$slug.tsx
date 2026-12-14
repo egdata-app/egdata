@@ -23,7 +23,8 @@ import { BlogToc } from "@/components/blog/blog-toc";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale } from "@/hooks/use-locale";
 import { getBlogDisplayDate, parseBlogContent } from "@/lib/blog-content";
-import { generateBlogArticleMeta } from "@/lib/generate-blog-meta";
+import { countBlogWords } from "@/lib/blog-json-ld";
+import { generateBlogArticleMeta, type BlogArticleMetaInput } from "@/lib/generate-blog-meta";
 import i18n, { useTranslation } from "@/lib/i18n";
 import {
   blogArticleQueryOptions,
@@ -58,19 +59,33 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
 
     if (import.meta.env.SSR) {
       lookup = await queryClient.ensureQueryData(query).catch(() => null);
-      if (lookup?.kind === "ok") {
-        await queryClient
-          .prefetchQuery(
-            blogArticlesListQueryOptions({
-              articleType: lookup.article.articleType,
-              limit: 4,
-            }),
-          )
-          .catch(() => undefined);
-      }
     } else {
       lookup = queryClient.getQueryData(query.queryKey) ?? null;
       void queryClient.prefetchQuery(query);
+    }
+
+    let articleMeta: BlogArticleMetaInput | null = null;
+    let wordCount = 0;
+
+    if (lookup?.kind === "ok") {
+      const { article } = lookup;
+      wordCount = countBlogWords(article.content);
+      articleMeta = {
+        slug: article.slug,
+        title: article.title,
+        summary: article.summary,
+        coverImage: article.coverImage,
+        articleType: article.articleType,
+        tags: article.tags,
+        games: article.games,
+        sources: article.sources,
+        readingTimeMinutes: article.readingTimeMinutes,
+        status: article.status,
+        date: article.date,
+        publishedAt: article.publishedAt,
+        createdAt: article.createdAt,
+        updatedAt: article.updatedAt,
+      };
     }
 
     return {
@@ -78,7 +93,8 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
       preview,
       locale,
       isPreview: Boolean(preview || (lookup?.kind === "ok" && lookup.preview)),
-      article: lookup?.kind === "ok" ? lookup.article : null,
+      articleMeta,
+      wordCount,
       lookupKind: lookup?.kind ?? null,
     };
   },
@@ -112,13 +128,14 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
       };
     }
 
-    if (!loaderData.article) {
+    if (!loaderData.articleMeta) {
       return {};
     }
 
-    return generateBlogArticleMeta(loaderData.article, {
+    return generateBlogArticleMeta(loaderData.articleMeta, {
       isPreview: loaderData.isPreview,
       locale: loaderData.locale,
+      wordCount: loaderData.wordCount,
     });
   },
 

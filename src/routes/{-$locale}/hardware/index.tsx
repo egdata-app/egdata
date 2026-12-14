@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  dehydrate,
-  HydrationBoundary,
-  useQuery,
-  type DehydratedState,
-} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   AlertCircle,
@@ -54,21 +49,19 @@ export const Route = createFileRoute("/{-$locale}/hardware/")({
     "Cache-Control": "public, s-maxage=60, stale-while-revalidate=600",
   }),
   loader: async ({ context, deps }) => {
-    await context.queryClient
-      .prefetchQuery(
-        hardwareListQueryOptions({
-          kind: deps.kind,
-          manufacturer: deps.manufacturer,
-          q: deps.q,
-          page: deps.page,
-          limit: deps.pageSize,
-        }),
-      )
-      .catch(() => null);
+    const listQuery = hardwareListQueryOptions({
+      kind: deps.kind,
+      manufacturer: deps.manufacturer,
+      q: deps.q,
+      page: deps.page,
+      limit: deps.pageSize,
+    });
 
-    return {
-      dehydratedState: dehydrate(context.queryClient),
-    };
+    if (import.meta.env.SSR) {
+      await context.queryClient.prefetchQuery(listQuery).catch(() => null);
+    } else {
+      void context.queryClient.prefetchQuery(listQuery);
+    }
   },
   head: () => {
     const title = i18n.t("hardware.directory.metaTitle");
@@ -84,19 +77,8 @@ export const Route = createFileRoute("/{-$locale}/hardware/")({
       ],
     };
   },
-  component: HardwareDirectoryRoute,
+  component: HardwareDirectoryPage,
 });
-
-function HardwareDirectoryRoute() {
-  const { dehydratedState } = Route.useLoaderData() as {
-    dehydratedState: DehydratedState;
-  };
-  return (
-    <HydrationBoundary state={dehydratedState}>
-      <HardwareDirectoryPage />
-    </HydrationBoundary>
-  );
-}
 
 function FilterPill({
   active,

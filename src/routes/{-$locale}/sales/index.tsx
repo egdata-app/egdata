@@ -4,36 +4,21 @@ import { getImage } from "@/lib/get-image";
 import { useTranslation } from "@/lib/paraglide-react";
 import { cn } from "@/lib/utils";
 import { activeSalesQueryOptions, type ActiveSale } from "@/queries/active-sales";
-import {
-  dehydrate,
-  type DehydratedState,
-  HydrationBoundary,
-  useQuery,
-} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@/components/app/localized-link";
 
 export const Route = createFileRoute("/{-$locale}/sales/")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <SalesPageIndex />
-      </HydrationBoundary>
-    );
-  },
+  component: SalesPageIndex,
 
   loader: async ({ context }) => {
     const { queryClient } = context;
 
-    await queryClient.prefetchQuery(activeSalesQueryOptions());
-
-    return {
-      dehydratedState: dehydrate(queryClient),
-    };
+    if (import.meta.env.SSR) {
+      await queryClient.prefetchQuery(activeSalesQueryOptions());
+    } else {
+      void queryClient.prefetchQuery(activeSalesQueryOptions());
+    }
   },
 
   head: () => {
