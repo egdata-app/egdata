@@ -12,6 +12,7 @@ import {
   type SearchFacetSection,
   type V1SearchMeta,
 } from "@/lib/v1-adapters";
+import { getPriceFilterBounds, type PriceFilterBounds } from "@/lib/price-filter";
 import { useSearchFacets } from "@/queries/search-facets";
 import { DEFAULT_LIMIT, getSearchStore, searchStoreManager } from "@/stores/searchStore";
 import type { formSchema, SearchState } from "@/stores/searchStore";
@@ -137,18 +138,19 @@ export function SearchContainer({
   const debouncedQuery = useDebounce(mergedQuery, 300);
   const { country } = useCountry();
 
+  // A price range is expressed in the selected country's currency, so it cannot carry across countries.
+  const previousCountryRef = useRef(country);
+  useEffect(() => {
+    if (previousCountryRef.current === country) return;
+    previousCountryRef.current = country;
+    if (query.price) setField("price", undefined);
+  }, [country, query.price, setField]);
+
   // Facets are requested per accordion section instead of with every result page.
-  const showPrice = controls.showPrice ?? true;
   const [facetSections, setFacetSections] = useState<SearchFacetSection[]>([]);
   const requestFacetSection = useCallback((section: SearchFacetSection) => {
     setFacetSections((prev) => (prev.includes(section) ? prev : [...prev, section]));
   }, []);
-
-  useEffect(() => {
-    if (showPrice) {
-      requestFacetSection("price");
-    }
-  }, [showPrice, requestFacetSection]);
 
   const { aggregations: facetAggregations, pendingSections: pendingFacetSections } =
     useSearchFacets({
@@ -162,6 +164,7 @@ export function SearchContainer({
     data: results,
     isFetching,
     isLoading,
+    isPlaceholderData,
   } = useQuery<NormalizedV1SearchResponse>({
     queryKey: ["search", contextId, country, debouncedQuery],
     queryFn: async ({ signal }) => {
@@ -190,6 +193,31 @@ export function SearchContainer({
     },
     placeholderData: keepPreviousData,
   });
+
+  // Cache bounds per country so empty results never borrow another country's currency precision.
+  const [priceBoundsByCountry, setPriceBoundsByCountry] = useState<
+    Record<string, PriceFilterBounds>
+  >({});
+  const priceBounds = priceBoundsByCountry[country] ?? null;
+  useEffect(() => {
+    if (isPlaceholderData || !results) return;
+    const bounds = getPriceFilterBounds(results.offers.map((offer) => offer.price?.price));
+    if (bounds) {
+      setPriceBoundsByCountry((previous) =>
+        previous[country] ? previous : { ...previous, [country]: bounds },
+      );
+    }
+  }, [country, results, isPlaceholderData]);
+
+  // Ignore stale events until this country has usable currency bounds.
+  const setFilterField = <K extends keyof TypeOf<typeof formSchema>>(
+    field: K,
+    value: TypeOf<typeof formSchema>[K],
+  ) => {
+    if (field === "price" && !priceBounds) return;
+    setField(field, value);
+  };
+
   // Fetch tags
   const { data: tags } = useQuery({
     queryKey: ["all-tags"],
@@ -229,30 +257,6 @@ export function SearchContainer({
     ...results?.aggregations,
     ...facetAggregations,
   } as Aggregations;
-
-  // Helper type guard for priceAgg
-  function isPriceStats(obj: unknown): obj is { min: number; max: number; count?: number } {
-    if (typeof obj !== "object" || obj === null) return false;
-    return (
-      Object.prototype.hasOwnProperty.call(obj, "min") &&
-      typeof (obj as { min?: unknown }).min === "number" &&
-      Object.prototype.hasOwnProperty.call(obj, "max") &&
-      typeof (obj as { max?: unknown }).max === "number"
-    );
-  }
-
-  const priceAgg = mergedAggregations.price_stats;
-  const priceRange =
-    isPriceStats(priceAgg) && (priceAgg.count ?? 0) > 0
-      ? {
-          ...priceAgg,
-          currency: results?.offers?.[0]?.price?.price?.currencyCode ?? "USD",
-        }
-      : {
-          min: 0,
-          max: 1000,
-          currency: "USD",
-        };
 
   const parseAggregationBuckets = (
     aggregation?: AggregationBuckets,
@@ -320,11 +324,11 @@ export function SearchContainer({
   const filtersPanel = (
     <SearchFilters
       query={query as TypeOf<typeof formSchema>}
-      setField={setField}
+      setField={setFilterField}
       loading={isLoading}
       tags={tags ?? []}
       tagTypes={tagTypes}
-      priceRange={priceRange}
+      priceBounds={priceBounds}
       offerTypeCounts={offerTypeCounts}
       tagCounts={tagCounts}
       technologyCounts={technologyCounts}

@@ -16,6 +16,7 @@ export interface SinglePrice {
   basePayoutCurrencyCode: string;
   basePayoutPrice: number;
   payoutCurrencyExchangeRate: number;
+  precision?: number;
 }
 
 export interface AppliedRule {

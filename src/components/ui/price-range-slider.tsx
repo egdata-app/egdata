@@ -12,6 +12,8 @@ interface PriceRangeSliderProps {
   defaultValue: [number, number];
   onValueChange?: (value: [number, number]) => void;
   currency?: string;
+  /** Decimal digits between major units and the minor units passed to `onValueChange`. */
+  precision?: number;
 }
 
 export function PriceRangeSlider({
@@ -21,6 +23,7 @@ export function PriceRangeSlider({
   defaultValue,
   onValueChange,
   currency,
+  precision = 2,
 }: PriceRangeSliderProps) {
   const { locale } = useLocale();
   const safeMax = Math.max(min, max);
@@ -44,9 +47,10 @@ export function PriceRangeSlider({
       setPriceRange([clampedMin, clampedMax]);
       setMinInput(clampedMin.toString());
       setMaxInput(clampedMax.toString());
-      onValueChange?.([clampedMin * 100, clampedMax * 100]);
+      const minorUnits = 10 ** precision;
+      onValueChange?.([clampedMin * minorUnits, clampedMax * minorUnits]);
     },
-    [clampPair, onValueChange],
+    [clampPair, onValueChange, precision],
   );
 
   // Update visual preview smoothly while dragging; only trigger search on release.
@@ -106,7 +110,8 @@ export function PriceRangeSlider({
     if (min === 0) {
       items.push({ label: "Free", range: [0, 0] });
     }
-    for (const cap of [10, 20, 50]) {
+    // 10, 20 and 50 for a limit of 1000, scaled for currencies with a higher one.
+    for (const cap of [0.01, 0.02, 0.05].map((share) => Math.round(safeMax * share))) {
       if (cap > min && cap < safeMax) {
         items.push({ label: `≤ ${formatter.format(cap)}`, range: [min, cap] });
       }
