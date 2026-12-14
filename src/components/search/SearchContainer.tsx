@@ -203,7 +203,9 @@ export function SearchContainer({
     if (isPlaceholderData || !results) return;
     const bounds = getPriceFilterBounds(results.offers.map((offer) => offer.price?.price));
     if (bounds) {
-      setPriceBoundsByCountry((previous) => ({ ...previous, [country]: bounds }));
+      setPriceBoundsByCountry((previous) =>
+        previous[country] ? previous : { ...previous, [country]: bounds },
+      );
     }
   }, [country, results, isPlaceholderData]);
 
