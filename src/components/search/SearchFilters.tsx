@@ -30,7 +30,7 @@ export interface SearchFiltersProps {
   loading: boolean;
   tags: FullTag[];
   tagTypes: { name: string; label: string }[];
-  priceBounds: PriceFilterBounds;
+  priceBounds: PriceFilterBounds | null;
   offerTypeCounts: Record<string, number>;
   tagCounts: Record<string, number>;
   technologyCounts: Record<string, number>;
@@ -245,7 +245,7 @@ export function SearchFilters({
         </>
       )}
 
-      {showPrice && (
+      {showPrice && priceBounds && (
         <PriceRangeSlider
           // The slider keeps its own state, so remount it when the bounds change.
           key={`${priceBounds.currency}-${priceBounds.max}`}
