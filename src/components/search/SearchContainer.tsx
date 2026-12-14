@@ -12,6 +12,7 @@ import {
   type SearchFacetSection,
   type V1SearchMeta,
 } from "@/lib/v1-adapters";
+import { DEFAULT_PRICE_FILTER_BOUNDS, getPriceFilterBounds } from "@/lib/price-filter";
 import { useSearchFacets } from "@/queries/search-facets";
 import { DEFAULT_LIMIT, getSearchStore, searchStoreManager } from "@/stores/searchStore";
 import type { formSchema, SearchState } from "@/stores/searchStore";
@@ -138,17 +139,10 @@ export function SearchContainer({
   const { country } = useCountry();
 
   // Facets are requested per accordion section instead of with every result page.
-  const showPrice = controls.showPrice ?? true;
   const [facetSections, setFacetSections] = useState<SearchFacetSection[]>([]);
   const requestFacetSection = useCallback((section: SearchFacetSection) => {
     setFacetSections((prev) => (prev.includes(section) ? prev : [...prev, section]));
   }, []);
-
-  useEffect(() => {
-    if (showPrice) {
-      requestFacetSection("price");
-    }
-  }, [showPrice, requestFacetSection]);
 
   const { aggregations: facetAggregations, pendingSections: pendingFacetSections } =
     useSearchFacets({
@@ -162,6 +156,7 @@ export function SearchContainer({
     data: results,
     isFetching,
     isLoading,
+    isPlaceholderData,
   } = useQuery<NormalizedV1SearchResponse>({
     queryKey: ["search", contextId, country, debouncedQuery],
     queryFn: async ({ signal }) => {
@@ -190,6 +185,17 @@ export function SearchContainer({
     },
     placeholderData: keepPreviousData,
   });
+
+  // Keep the last known bounds so an empty result page doesn't reset the currency.
+  const [priceBounds, setPriceBounds] = useState(DEFAULT_PRICE_FILTER_BOUNDS);
+  useEffect(() => {
+    if (isPlaceholderData || !results) return;
+    const bounds = getPriceFilterBounds(results.offers.map((offer) => offer.price?.price));
+    if (bounds) {
+      setPriceBounds(bounds);
+    }
+  }, [results, isPlaceholderData]);
+
   // Fetch tags
   const { data: tags } = useQuery({
     queryKey: ["all-tags"],
@@ -229,30 +235,6 @@ export function SearchContainer({
     ...results?.aggregations,
     ...facetAggregations,
   } as Aggregations;
-
-  // Helper type guard for priceAgg
-  function isPriceStats(obj: unknown): obj is { min: number; max: number; count?: number } {
-    if (typeof obj !== "object" || obj === null) return false;
-    return (
-      Object.prototype.hasOwnProperty.call(obj, "min") &&
-      typeof (obj as { min?: unknown }).min === "number" &&
-      Object.prototype.hasOwnProperty.call(obj, "max") &&
-      typeof (obj as { max?: unknown }).max === "number"
-    );
-  }
-
-  const priceAgg = mergedAggregations.price_stats;
-  const priceRange =
-    isPriceStats(priceAgg) && (priceAgg.count ?? 0) > 0
-      ? {
-          ...priceAgg,
-          currency: results?.offers?.[0]?.price?.price?.currencyCode ?? "USD",
-        }
-      : {
-          min: 0,
-          max: 1000,
-          currency: "USD",
-        };
 
   const parseAggregationBuckets = (
     aggregation?: AggregationBuckets,
@@ -324,7 +306,7 @@ export function SearchContainer({
       loading={isLoading}
       tags={tags ?? []}
       tagTypes={tagTypes}
-      priceRange={priceRange}
+      priceBounds={priceBounds}
       offerTypeCounts={offerTypeCounts}
       tagCounts={tagCounts}
       technologyCounts={technologyCounts}

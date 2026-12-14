@@ -2,6 +2,7 @@ import type { TypeOf } from "zod";
 import { useTranslation } from "@/lib/paraglide-react";
 import type { formSchema } from "@/stores/searchStore";
 import type { FullTag } from "@/types/tags";
+import type { PriceFilterBounds } from "@/lib/price-filter";
 import type { SearchFacetSection } from "@/lib/v1-adapters";
 import { Input } from "@/components/ui/input";
 import { QuickPill } from "@/components/app/quick-pill";
@@ -29,7 +30,7 @@ export interface SearchFiltersProps {
   loading: boolean;
   tags: FullTag[];
   tagTypes: { name: string; label: string }[];
-  priceRange: { min: number; max: number; currency: string };
+  priceBounds: PriceFilterBounds;
   offerTypeCounts: Record<string, number>;
   tagCounts: Record<string, number>;
   technologyCounts: Record<string, number>;
@@ -73,7 +74,7 @@ export function SearchFilters({
   setField,
   tags,
   tagTypes,
-  priceRange,
+  priceBounds,
   offerTypeCounts,
   tagCounts,
   technologyCounts,
@@ -246,14 +247,20 @@ export function SearchFilters({
 
       {showPrice && (
         <PriceRangeSlider
-          min={priceRange.min}
-          max={Math.min(priceRange.max, 1000)}
-          step={1}
-          defaultValue={[query.price?.min || priceRange.min, query.price?.max || priceRange.max]}
+          // The slider keeps its own state, so remount it when the bounds change.
+          key={`${priceBounds.currency}-${priceBounds.max}`}
+          min={0}
+          max={priceBounds.max}
+          step={Math.max(1, priceBounds.max / 1000)}
+          precision={priceBounds.precision}
+          defaultValue={[
+            query.price ? query.price.min / 10 ** priceBounds.precision : 0,
+            query.price ? query.price.max / 10 ** priceBounds.precision : priceBounds.max,
+          ]}
           onValueChange={(value) => {
             handleFieldChange("price", { min: value[0], max: value[1] });
           }}
-          currency={priceRange.currency === "" ? "USD" : priceRange.currency}
+          currency={priceBounds.currency}
         />
       )}
 
