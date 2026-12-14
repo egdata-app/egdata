@@ -12,12 +12,11 @@ import {
   mobileGiveawaysQueryOptions,
   type GiveawayCardBase,
 } from "@/queries/giveaways";
-import { dehydrate, type DehydratedState, HydrationBoundary } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { formSchema } from "@/stores/searchStore";
 import { getGiveawaysStats, GiveawaysStats } from "@/components/modules/giveaway-stats";
 import { useTranslation } from "@/lib/paraglide-react";
-import { useQuery } from "@tanstack/react-query";
 import { useCountry } from "@/hooks/use-country";
 import { getBuyLink, getRedeemableOffers } from "@/lib/build-buy-link";
 import { useLocale } from "@/hooks/use-locale";
@@ -28,17 +27,7 @@ import { getImage } from "@/lib/get-image";
 import { RenderTextPlatformIcon } from "@/components/app/platform-icons";
 
 export const Route = createFileRoute("/{-$locale}/freebies/")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      og: string;
-    };
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <FreeGames />
-      </HydrationBoundary>
-    );
-  },
+  component: FreeGames,
 
   headers: () => ({
     "Cache-Control": "public, s-maxage=60, stale-while-revalidate=600",
@@ -46,24 +35,33 @@ export const Route = createFileRoute("/{-$locale}/freebies/")({
 
   validateSearch: (search) => formSchema.parse(search),
 
-  beforeLoad: async () => {},
-
   loader: async ({ context }) => {
     const { country, queryClient } = context;
+    const pricingCountry = country ?? "US";
 
-    await Promise.allSettled([
-      queryClient.prefetchQuery({
-        queryKey: ["giveaways-stats", { country }],
-        queryFn: () => getGiveawaysStats({ country: country ?? "US" }).catch(() => null),
-      }),
-      queryClient.prefetchQuery(giveawaysQueryOptions(country ?? "US")),
-      queryClient.prefetchQuery(mobileGiveawaysQueryOptions()),
-    ]);
+    if (import.meta.env.SSR) {
+      const [, ogResult] = await Promise.allSettled([
+        queryClient.prefetchQuery(giveawaysQueryOptions(pricingCountry)),
+        httpClient.get<{ id: string }>("/free-games/og"),
+      ]);
+
+      const ogId = ogResult.status === "fulfilled" ? ogResult.value : { id: "" };
+
+      return {
+        og: ogId?.id ?? "",
+      };
+    }
+
+    void queryClient.prefetchQuery({
+      queryKey: ["giveaways-stats", { country }],
+      queryFn: () => getGiveawaysStats({ country: pricingCountry }).catch(() => null),
+    });
+    void queryClient.prefetchQuery(giveawaysQueryOptions(pricingCountry));
+    void queryClient.prefetchQuery(mobileGiveawaysQueryOptions());
 
     const ogId = await httpClient.get<{ id: string }>("/free-games/og").catch(() => ({ id: "" }));
 
     return {
-      dehydratedState: dehydrate(queryClient),
       og: ogId.id,
     };
   },

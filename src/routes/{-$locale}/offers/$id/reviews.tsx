@@ -27,7 +27,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import StarsRating from "@/components/app/stars-rating";
 import { CircularRating } from "@/components/app/circular-rating";
 import Markdown from "react-markdown";
-import { generateOfferMeta } from "@/lib/generate-offer-meta";
+import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
 import { useLocale } from "@/hooks/use-locale";
 import { offerOnlyQueryOptions, offerPollsQueryOptions, resolveQueryLocale } from "@/queries/offer";
 import { Viewer } from "@/components/app/viewer";
@@ -129,28 +129,22 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/reviews")({
     ];
 
     if (import.meta.env.SSR) {
-      const [offer] = await Promise.all([
-        queryClient.ensureQueryData(offerQuery).catch(() => null),
-        Promise.allSettled(startPrefetches()),
-      ]);
+      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
 
       return {
-        id,
         userId,
-        offer,
-        locale: resolvedLocale,
+        offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
       };
     }
 
     const cachedOffer = queryClient.getQueryData(offerQuery.queryKey);
-    void startPrefetches();
+    void queryClient.prefetchQuery(offerQuery);
+    void Promise.allSettled(startPrefetches());
 
     return {
-      id,
       userId,
-      offer: cachedOffer ?? null,
-      locale: resolvedLocale,
+      offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
     };
   },
@@ -162,9 +156,9 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/reviews")({
       };
     }
 
-    const { offer, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded } = ctx.loaderData;
 
-    if (!offer) {
+    if (!offerMeta) {
       if (!isOfferLoaded) {
         return {
           meta: [],
@@ -182,7 +176,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/reviews")({
     }
 
     return {
-      meta: generateOfferMeta(offer, "Reviews"),
+      meta: generateOfferMeta(offerMeta, "Reviews"),
     };
   },
 });
@@ -191,9 +185,8 @@ function Reviews() {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const { id } = Route.useParams();
-  const { offer: loaderOffer, userId } = Route.useLoaderData();
-  const { data: queryOffer } = useQuery(offerOnlyQueryOptions(id, locale));
-  const offer = queryOffer ?? loaderOffer;
+  const { userId } = Route.useLoaderData();
+  const { data: offer } = useQuery(offerOnlyQueryOptions(id, locale));
   const [page] = useState(1);
   const [filter, setFilter] = useState<ReviewsFilter>("all");
   const [showReviewForm, setShowReviewForm] = useState(false);

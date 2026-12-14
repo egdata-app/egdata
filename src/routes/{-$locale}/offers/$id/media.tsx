@@ -20,7 +20,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { generateOfferMeta } from "@/lib/generate-offer-meta";
+import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
 import { useLocale } from "@/hooks/use-locale";
 import { Button } from "@/components/ui/button";
 import { offerMediaQueryOptions, offerOnlyQueryOptions, resolveQueryLocale } from "@/queries/offer";
@@ -40,26 +40,20 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/media")({
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
 
     if (import.meta.env.SSR) {
-      const [offer] = await Promise.all([
-        queryClient.ensureQueryData(offerQuery).catch(() => null),
-        queryClient.prefetchQuery(offerMediaQueryOptions(id)),
-      ]);
+      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
 
       return {
-        id,
-        offer,
-        locale: resolvedLocale,
+        offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
       };
     }
 
     const cachedOffer = queryClient.getQueryData(offerQuery.queryKey);
+    void queryClient.prefetchQuery(offerQuery);
     void queryClient.prefetchQuery(offerMediaQueryOptions(id));
 
     return {
-      id,
-      offer: cachedOffer ?? null,
-      locale: resolvedLocale,
+      offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
     };
   },
@@ -71,9 +65,9 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/media")({
       };
     }
 
-    const { offer, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded } = ctx.loaderData;
 
-    if (!offer) {
+    if (!offerMeta) {
       if (!isOfferLoaded) {
         return {
           meta: [],
@@ -91,7 +85,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/media")({
     }
 
     return {
-      meta: generateOfferMeta(offer, "Media"),
+      meta: generateOfferMeta(offerMeta, "Media"),
     };
   },
 });
@@ -101,9 +95,7 @@ function MediaPage() {
   const params = Route.useParams();
   const { locale } = useLocale();
   const { data: media, isLoading } = useQuery(offerMediaQueryOptions(params.id));
-  const { data: offer, isLoading: isOfferLoading } = useQuery(
-    offerOnlyQueryOptions(params.id, locale),
-  );
+  const { data: offer } = useQuery(offerOnlyQueryOptions(params.id, locale));
 
   const [active, setActive] = useState<boolean | string>(false);
 
@@ -123,7 +115,7 @@ function MediaPage() {
     };
   }, [active]);
 
-  if (isLoading && !media && isOfferLoading) {
+  if (isLoading && !media) {
     return (
       <section id="offer-media" className="flex w-full flex-col">
         <div className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-3 mb-5">
@@ -168,6 +160,7 @@ function MediaPage() {
       </div>
 
       <Accordion
+        key={media ? "media-loaded" : "media-empty"}
         className="w-full overflow-hidden rounded-xl border border-white/10 bg-card/80 shadow-sm"
         defaultExpandedKeys={[media ? "images" : "covers"]}
       >

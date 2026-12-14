@@ -1,9 +1,11 @@
 import { OfferEnebaBanner } from "@/components/app/offer-eneba-banner";
 import { RegionalPricing } from "@/components/app/regional-pricing";
-import { generateOfferMeta } from "@/lib/generate-offer-meta";
+import { useLocale } from "@/hooks/use-locale";
+import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
 import { httpClient } from "@/lib/http-client";
 import { offerOnlyQueryOptions, resolveQueryLocale } from "@/queries/offer";
 import type { RegionalPrice } from "@/types/regional-pricing";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "@/lib/paraglide-react";
 import i18n from "@/lib/i18n";
@@ -12,7 +14,8 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
   component: () => {
     const { t } = useTranslation();
     const { id } = Route.useParams();
-    const loaderData = Route.useLoaderData();
+    const { locale } = useLocale();
+    const { data: offer } = useQuery(offerOnlyQueryOptions(id, resolveQueryLocale(locale)));
 
     return (
       <section id="offer-information" className="h-full w-full">
@@ -25,8 +28,8 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
         <OfferEnebaBanner
           key={id}
           offerId={id}
-          namespace={loaderData?.offer?.namespace}
-          offer={loaderData?.offer}
+          namespace={offer?.namespace}
+          offer={offer}
           variant="price"
           className="mt-8"
         />
@@ -41,30 +44,27 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
       import.meta.env.SSR ? locale : (locale ?? cookies?.user_locale),
     );
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
+
+    if (import.meta.env.SSR) {
+      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
+
+      return {
+        offerMeta: pickOfferMeta(offer),
+        isOfferLoaded: true,
+      };
+    }
+
     const regionalPricingQuery = {
       queryKey: ["regional-pricing", { id }],
       queryFn: () => httpClient.v1Get<RegionalPrice>(`/offers/${id}/regional-price`),
     };
 
-    if (import.meta.env.SSR) {
-      const [offer] = await Promise.all([
-        queryClient.ensureQueryData(offerQuery).catch(() => null),
-        queryClient.prefetchQuery(regionalPricingQuery),
-      ]);
-
-      return {
-        id,
-        offer,
-        isOfferLoaded: true,
-      };
-    }
-
     const cachedOffer = queryClient.getQueryData(offerQuery.queryKey);
+    void queryClient.prefetchQuery(offerQuery);
     void queryClient.prefetchQuery(regionalPricingQuery);
 
     return {
-      id,
-      offer: cachedOffer ?? null,
+      offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
     };
   },
@@ -76,9 +76,9 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
       };
     }
 
-    const { offer, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded } = ctx.loaderData;
 
-    if (!offer) {
+    if (!offerMeta) {
       if (!isOfferLoaded) {
         return {
           meta: [],
@@ -96,7 +96,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
     }
 
     return {
-      meta: generateOfferMeta(offer, i18n.t("offerDetail.price.title")),
+      meta: generateOfferMeta(offerMeta, i18n.t("offerDetail.price.title")),
     };
   },
 });

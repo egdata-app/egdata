@@ -3,12 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@/components/app/localized-link";
 import { httpClient } from "@/lib/http-client";
 import type { SingleOffer } from "@/types/single-offer";
-import {
-  dehydrate,
-  type DehydratedState,
-  HydrationBoundary,
-  useQuery,
-} from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { ArrowRight, RefreshCwIcon, SparklesIcon, TrophyIcon } from "lucide-react";
 import { FlippableCard } from "@/components/app/achievement-card";
 import { Image } from "@/components/app/image";
@@ -86,50 +81,36 @@ interface Achievement {
   completedPercent: number;
 }
 
+function playerSandboxAchievementsQueryOptions(id: string, sandbox: string) {
+  return queryOptions({
+    queryKey: ["player-sandbox-achievements", { id, sandbox }] as const,
+    queryFn: () => httpClient.v1Get<Root>(`/profiles/${id}/achievements/${sandbox}`),
+  });
+}
+
+function sandboxBaseGameQueryOptions(sandbox: string) {
+  return queryOptions({
+    queryKey: ["sandbox:base", { id: sandbox, country: "US" }] as const,
+    queryFn: () =>
+      httpClient.v1Get<SingleOffer>(`/sandboxes/${sandbox}/base-game`, {
+        params: {
+          country: "US",
+        },
+      }),
+  });
+}
+
 export const Route = createFileRoute("/{-$locale}/profile/$id/achievements/$sandbox")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-      sandbox: string;
-    };
+  component: () => <RouteComponent />,
 
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <RouteComponent />
-      </HydrationBoundary>
-    );
-  },
-
-  loader: async ({ context, params }) => {
-    const { queryClient } = context;
-
-    await Promise.allSettled([
-      queryClient.prefetchQuery({
-        queryKey: ["player-sandbox-achievements", { id: params.id, sandbox: params.sandbox }],
-        queryFn: () =>
-          httpClient
-            .v1Get<Root>(`/profiles/${params.id}/achievements/${params.sandbox}`)
-            .catch(() => null),
-      }),
-      queryClient.prefetchQuery({
-        queryKey: ["sandbox:base", { id: params.sandbox, country: "US" }],
-        queryFn: () =>
-          httpClient
-            .v1Get<SingleOffer>(`/sandboxes/${params.sandbox}/base-game`, {
-              params: {
-                country: "US",
-              },
-            })
-            .catch(() => null),
-      }),
-    ]);
-
-    return {
-      id: params.id,
-      sandbox: params.sandbox,
-      dehydratedState: dehydrate(queryClient),
-    };
+  loader: ({ context, params }) => {
+    if (!import.meta.env.SSR) {
+      const { queryClient } = context;
+      void queryClient.prefetchQuery(
+        playerSandboxAchievementsQueryOptions(params.id, params.sandbox),
+      );
+      void queryClient.prefetchQuery(sandboxBaseGameQueryOptions(params.sandbox));
+    }
   },
 });
 
@@ -140,27 +121,12 @@ interface PlayerAchievementStatus extends Achievement {
 
 function RouteComponent() {
   const { t } = useTranslation();
-  const { id, sandbox } = Route.useLoaderData() as {
-    dehydratedState: DehydratedState;
-    id: string;
-    sandbox: string;
-  };
+  const { id, sandbox } = Route.useParams();
   const [flipAll, setFlipAll] = React.useState(false);
   const [flippedOverrides, setFlippedOverrides] = React.useState<Record<string, boolean>>({});
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["player-sandbox-achievements", { id, sandbox }],
-    queryFn: () => httpClient.v1Get<Root>(`/profiles/${id}/achievements/${sandbox}`),
-  });
-  const { data: offer } = useQuery({
-    queryKey: ["sandbox:base", { id: sandbox, country: "US" }],
-    queryFn: () =>
-      httpClient.v1Get<SingleOffer>(`/sandboxes/${sandbox}/base-game`, {
-        params: {
-          country: "US",
-        },
-      }),
-  });
+  const { data, isLoading } = useQuery(playerSandboxAchievementsQueryOptions(id, sandbox));
+  const { data: offer } = useQuery(sandboxBaseGameQueryOptions(sandbox));
 
   if (isLoading) {
     return (

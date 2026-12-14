@@ -2,8 +2,7 @@ import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { zodSearchValidator } from "@tanstack/router-zod-adapter";
-import { dehydrate, HydrationBoundary, keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { DehydratedState } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { DynamicPagination } from "@/components/app/dynamic-pagination";
 import {
@@ -69,33 +68,19 @@ export const Route = createFileRoute("/{-$locale}/items/$id/changelog")({
     page: search.page ?? 1,
   }),
 
-  loader: async ({ params, context, deps }) => {
+  loader: ({ params, context, deps }) => {
     const { id } = params;
     const { queryClient } = context;
 
-    await queryClient.prefetchQuery({
-      queryKey: ["item-changelog", { id, page: deps.page }],
-      queryFn: () => fetchItemChangelogPage(id, deps.page).catch(() => null),
-    });
-
-    return {
-      id,
-      dehydratedState: dehydrate(queryClient),
-    };
+    if (!import.meta.env.SSR) {
+      void queryClient.prefetchQuery({
+        queryKey: ["item-changelog", { id, page: deps.page }],
+        queryFn: () => fetchItemChangelogPage(id, deps.page).catch(() => null),
+      });
+    }
   },
 
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <ItemChangelogPage />
-      </HydrationBoundary>
-    );
-  },
+  component: ItemChangelogPage,
 });
 
 function ItemChangelogPage() {

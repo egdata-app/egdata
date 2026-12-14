@@ -6,37 +6,18 @@ import { useCountry } from "@/hooks/use-country";
 import { useLocale } from "@/hooks/use-locale";
 import { calculatePrice } from "@/lib/calculate-price";
 import { getEffectivePrice } from "@/lib/effective-price";
-import { getQueryClient } from "@/lib/client";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
 import { getImage } from "@/lib/get-image";
 import i18n from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { type CollectionRow, type Collections, getCollection } from "@/queries/collection";
-import {
-  dehydrate,
-  type DehydratedState,
-  HydrationBoundary,
-  useInfiniteQuery,
-} from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@/components/app/localized-link";
 import { ChevronDown } from "lucide-react";
 import { useTranslation } from "@/lib/paraglide-react";
 
 export const Route = createFileRoute("/{-$locale}/collections/$id/")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-      country: string;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <CollectionPage />
-      </HydrationBoundary>
-    );
-  },
+  component: CollectionPage,
 
   headers: () => ({
     "Cache-Control": "public, s-maxage=60, stale-while-revalidate=600",
@@ -46,64 +27,62 @@ export const Route = createFileRoute("/{-$locale}/collections/$id/")({
     const { id } = params;
     const { queryClient, country } = context;
 
-    await queryClient.prefetchInfiniteQuery({
-      queryKey: [
-        "collection",
-        {
-          id,
-          country,
-          limit: 20,
-        },
-      ],
-      queryFn: ({ pageParam }) =>
+    const queryKey = [
+      "collection",
+      {
+        id,
+        country,
+        limit: 20,
+      },
+    ] as const;
+
+    const prefetchOptions = {
+      queryKey,
+      queryFn: ({ pageParam }: { pageParam: string | undefined }) =>
         getCollection({
           slug: id,
           limit: 20,
-          cursor: pageParam as string | undefined,
+          cursor: pageParam,
           country: country ?? "US",
         }).catch(() => null),
       initialPageParam: undefined as string | undefined,
       getNextPageParam: (lastPage: Collections | null) =>
         lastPage?.hasMore && lastPage.nextCursor ? lastPage.nextCursor : undefined,
-    });
+    };
+
+    if (import.meta.env.SSR) {
+      await queryClient.prefetchInfiniteQuery(prefetchOptions);
+    } else {
+      void queryClient.prefetchInfiniteQuery(prefetchOptions);
+    }
+
+    const collectionPages = queryClient.getQueryData<{
+      pages: Array<Collections | null>;
+    }>(queryKey);
+    const firstPage = collectionPages?.pages?.[0];
 
     return {
-      id,
-      dehydratedState: dehydrate(queryClient),
+      collectionMeta: collectionPages ? (firstPage ? { title: firstPage.title } : null) : undefined,
       country,
     };
   },
 
-  head: (ctx) => {
-    const { params } = ctx;
-    const queryClient = getQueryClient();
-
-    if (!ctx.loaderData) {
-      return {
-        meta: [
-          {
-            title: i18n.t("collections.errors.notFound"),
-            description: i18n.t("collections.errors.notFound"),
-          },
-        ],
-      };
+  head: ({ loaderData }) => {
+    if (!loaderData || loaderData.collectionMeta === undefined) {
+      return {};
     }
 
-    const collectionPages = getFetchedQuery<{
-      pages: Collections[];
-    }>(queryClient, ctx.loaderData.dehydratedState, [
-      "collection",
-      { id: params.id, country: ctx.loaderData.country, limit: 20 },
-    ]);
-
-    const collection = collectionPages?.pages[0];
+    const collection = loaderData.collectionMeta;
 
     if (!collection) {
       return {
         meta: [
           {
             title: i18n.t("collections.errors.notFound"),
-            description: i18n.t("collections.errors.notFound"),
+          },
+          {
+            name: "description",
+            content: i18n.t("collections.errors.notFound"),
           },
         ],
       };

@@ -1,11 +1,6 @@
 import { httpClient } from "@/lib/http-client";
 import type { SingleItem } from "@/types/single-item";
-import {
-  dehydrate,
-  type DehydratedState,
-  HydrationBoundary,
-  useQuery,
-} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -23,64 +18,48 @@ import { Link } from "@/components/app/localized-link";
 import { internalNamespaces } from "@/lib/internal-namespaces";
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { SectionsNav } from "@/components/app/offer-sections";
-import { generateItemMeta } from "@/lib/generate-item-meta";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
-import { getQueryClient } from "@/lib/client";
+import { generateItemMeta, pickItemMeta } from "@/lib/generate-item-meta";
 import { useLocale } from "@/hooks/use-locale";
 import { DateTime } from "luxon";
 import { useTranslation } from "@/lib/paraglide-react";
 import i18n from "@/lib/i18n";
 
-export const Route = createFileRoute("/{-$locale}/items/$id")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-    };
+const itemQueryOptions = (id: string) => ({
+  queryKey: ["item", { id }] as const,
+  queryFn: () => httpClient.v1Get<SingleItem>(`/items/${id}`).catch(() => null),
+});
 
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <ItemPage />
-      </HydrationBoundary>
-    );
-  },
+export const Route = createFileRoute("/{-$locale}/items/$id")({
+  component: ItemPage,
 
   loader: async ({ context, params }) => {
     const { id } = params;
     const { queryClient } = context;
+    const itemQuery = itemQueryOptions(id);
 
-    await queryClient.prefetchQuery({
-      queryKey: ["item", { id }],
-      queryFn: () => httpClient.v1Get<SingleItem>(`/items/${id}`).catch(() => null),
-    });
+    if (import.meta.env.SSR) {
+      const item = await queryClient.ensureQueryData(itemQuery).catch(() => null);
+      return {
+        itemMeta: pickItemMeta(item),
+      };
+    }
+
+    const cachedItem = queryClient.getQueryData<SingleItem | null>(itemQuery.queryKey);
+    void queryClient.prefetchQuery(itemQuery);
 
     return {
-      id,
-      dehydratedState: dehydrate(queryClient),
+      itemMeta: cachedItem === undefined ? undefined : pickItemMeta(cachedItem),
     };
   },
 
   head: (ctx) => {
-    const { params } = ctx;
-    const queryClient = getQueryClient();
-
-    if (!ctx.loaderData) {
+    if (!ctx.loaderData || ctx.loaderData.itemMeta === undefined) {
       return {
-        meta: [
-          {
-            title: i18n.t("items.notFound"),
-            description: i18n.t("items.notFound"),
-          },
-        ],
+        meta: [],
       };
     }
 
-    const item = getFetchedQuery<SingleItem>(queryClient, ctx.loaderData?.dehydratedState, [
-      "item",
-      { id: params.id },
-    ]);
-
-    if (!item) {
+    if (!ctx.loaderData.itemMeta) {
       return {
         meta: [
           {
@@ -92,7 +71,7 @@ export const Route = createFileRoute("/{-$locale}/items/$id")({
     }
 
     return {
-      meta: generateItemMeta(item),
+      meta: generateItemMeta(ctx.loaderData.itemMeta),
     };
   },
 });
@@ -103,10 +82,7 @@ function ItemPage() {
   const navigate = Route.useNavigate();
   const { timezone } = useLocale();
   const subPath = useLocation().pathname.split(`/${id}/`)[1];
-  const { data: item } = useQuery({
-    queryKey: ["item", { id }],
-    queryFn: () => httpClient.v1Get<SingleItem>(`/items/${id}`),
-  });
+  const { data: item } = useQuery(itemQueryOptions(id));
 
   if (!item) {
     return null;

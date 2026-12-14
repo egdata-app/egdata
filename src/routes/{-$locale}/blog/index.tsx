@@ -89,7 +89,16 @@ export const Route = createFileRoute("/{-$locale}/blog/")({
     }
 
     const cached = queryClient.getQueryData(listQuery.queryKey);
-    const initialArticles = cached?.pages[0]?.data ?? [];
+    const initialArticles = (cached?.pages[0]?.data ?? []).slice(0, 12).map((article) => ({
+      slug: article.slug,
+      title: article.title,
+      summary: article.summary,
+      coverImage: article.coverImage,
+      articleType: article.articleType,
+      date: article.date,
+      publishedAt: article.publishedAt,
+      createdAt: article.createdAt,
+    }));
 
     return {
       articleType: deps.articleType,

@@ -1,22 +1,43 @@
-type SandboxMetaInput = {
+export type SandboxMetaInput = {
   _id: string;
   displayName?: string | null;
   name?: string | null;
   updated?: string | null;
 };
 
-type SandboxMetaOfferInput = {
+export type SandboxMetaOfferInput = {
   title?: string | null;
 };
 
+export type SandboxMetaSummary = SandboxMetaInput & {
+  offerTitle?: string | null;
+};
+
+export function pickSandboxMeta(
+  sandbox: SandboxMetaInput | null | undefined,
+  offer: SandboxMetaOfferInput | null | undefined,
+  overrideTitle?: string | null,
+): SandboxMetaSummary | null {
+  if (!sandbox) return null;
+  return {
+    _id: sandbox._id,
+    displayName: sandbox.displayName ?? null,
+    name: sandbox.name ?? null,
+    updated: sandbox.updated ?? null,
+    offerTitle: overrideTitle ?? offer?.title ?? null,
+  };
+}
+
 export const generateSandboxMeta = (
-  sandbox: SandboxMetaInput,
-  offer: SandboxMetaOfferInput | null,
+  sandbox: SandboxMetaInput | SandboxMetaSummary,
+  offer?: SandboxMetaOfferInput | null,
   section?: string,
 ): Array<React.JSX.IntrinsicElements["meta"]> => {
   const updatedAt = sandbox.updated ? new Date(sandbox.updated).getTime() : 0;
   const ogImageUrl = `https://api.egdata.app/sandboxes/${sandbox._id}/og.webp?v=${Number.isFinite(updatedAt) ? updatedAt : 0}`;
-  const name = offer?.title ?? sandbox?.displayName ?? (sandbox?.name as string);
+  const summaryOfferTitle = "offerTitle" in sandbox ? sandbox.offerTitle : undefined;
+  const name =
+    offer?.title ?? summaryOfferTitle ?? sandbox?.displayName ?? (sandbox?.name as string);
 
   return [
     {

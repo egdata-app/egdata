@@ -5,14 +5,7 @@ import { DateTime } from "luxon";
 import { useLocale } from "@/hooks/use-locale";
 import { useTranslation } from "@/lib/paraglide-react";
 import i18n from "@/lib/i18n";
-import {
-  dehydrate,
-  type DehydratedState,
-  HydrationBoundary,
-  type QueryObserverResult,
-  type RefetchOptions,
-  useQuery,
-} from "@tanstack/react-query";
+import { type QueryObserverResult, type RefetchOptions, useQuery } from "@tanstack/react-query";
 import {
   profileFeaturedGamesQueryOptions,
   profileInformationQueryOptions,
@@ -21,8 +14,6 @@ import {
   type ProfileInformation,
 } from "@/queries/profile";
 import { getRefreshStatus } from "@/queries/profiles";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
-import { getQueryClient } from "@/lib/client";
 import {
   Dialog,
   DialogDescription,
@@ -66,65 +57,58 @@ type LinkedAccount = {
 };
 
 export const Route = createFileRoute("/{-$locale}/profile/$id")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-      userId: string | undefined;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <RouteComponent />
-      </HydrationBoundary>
-    );
-  },
+  component: () => <RouteComponent />,
 
   loader: async ({ context, params }) => {
     const { queryClient, session } = context;
     const { id } = params;
+    const profileQuery = profileInformationQueryOptions(id);
+    const userId = session?.user.email.split("@")[0];
 
-    await Promise.allSettled([
-      queryClient.ensureQueryData(profileInformationQueryOptions(id)),
-      queryClient.ensureQueryData(profileFeaturedGamesQueryOptions(id)),
-    ]);
+    if (import.meta.env.SSR) {
+      const profile = await queryClient.ensureQueryData(profileQuery).catch(() => null);
+      return {
+        userId,
+        profileMeta: profile ? { displayName: profile.displayName ?? null } : null,
+      };
+    }
+
+    const cachedProfile = queryClient.getQueryData(profileQuery.queryKey);
+    void queryClient.prefetchQuery(profileQuery);
+    void queryClient.prefetchQuery(profileFeaturedGamesQueryOptions(id));
 
     return {
-      id,
-      dehydratedState: dehydrate(queryClient),
-      userId: session?.user.email.split("@")[0],
+      userId,
+      profileMeta:
+        cachedProfile === undefined
+          ? undefined
+          : cachedProfile
+            ? { displayName: cachedProfile.displayName ?? null }
+            : null,
     };
   },
 
   head: (ctx) => {
-    const { params } = ctx;
-    const queryClient = getQueryClient();
-    const profileQueryKey = profileInformationQueryOptions(params.id).queryKey;
-
     if (!ctx.loaderData) {
       return {
         meta: [
-          {
-            title: i18n.t("profile.meta.notFoundTitle"),
-            description: i18n.t("profile.meta.notFoundDescription"),
-          },
+          { title: i18n.t("profile.meta.notFoundTitle") },
+          { name: "description", content: i18n.t("profile.meta.notFoundDescription") },
         ],
       };
     }
 
-    const profile = getFetchedQuery<ProfileInformation | null>(
-      queryClient,
-      ctx.loaderData?.dehydratedState,
-      profileQueryKey,
-    );
+    const { profileMeta } = ctx.loaderData;
 
-    if (!profile) {
+    if (profileMeta === undefined) {
+      return {};
+    }
+
+    if (!profileMeta) {
       return {
         meta: [
-          {
-            title: i18n.t("profile.meta.notFoundTitle"),
-            description: i18n.t("profile.meta.notFoundDescription"),
-          },
+          { title: i18n.t("profile.meta.notFoundTitle") },
+          { name: "description", content: i18n.t("profile.meta.notFoundDescription") },
         ],
       };
     }
@@ -133,13 +117,13 @@ export const Route = createFileRoute("/{-$locale}/profile/$id")({
       meta: [
         {
           title: i18n.t("profile.meta.title", {
-            name: profile.displayName ?? i18n.t("profile.meta.defaultName"),
+            name: profileMeta.displayName ?? i18n.t("profile.meta.defaultName"),
           }),
         },
         {
           name: "description",
           content: i18n.t("profile.meta.description", {
-            name: profile.displayName ?? i18n.t("profile.meta.defaultDescriptionName"),
+            name: profileMeta.displayName ?? i18n.t("profile.meta.defaultDescriptionName"),
           }),
         },
       ],
@@ -149,11 +133,8 @@ export const Route = createFileRoute("/{-$locale}/profile/$id")({
 
 function RouteComponent() {
   const { t } = useTranslation();
-  const { id, userId } = Route.useLoaderData() as {
-    dehydratedState: DehydratedState;
-    id: string;
-    userId: string | undefined;
-  };
+  const { id } = Route.useParams();
+  const { userId } = Route.useLoaderData();
   const [selectedImage, setSelectedImage] = React.useState<File | null>(null);
   const [avatarErrors, setAvatarErrors] = React.useState<string[]>([]);
   const [isUploading, setIsUploading] = React.useState(false);

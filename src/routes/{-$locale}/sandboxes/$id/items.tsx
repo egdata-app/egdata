@@ -1,63 +1,72 @@
 import { SandboxQueryState } from "@/components/app/sandbox-catalog";
 import { fetchV1SandboxSectionPage } from "@/lib/v1-adapters";
 import type { SingleItem } from "@/types/single-item";
-import { dehydrate, HydrationBoundary, keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { formatSandboxCount, SandboxPageHeader } from "@/components/app/sandbox-layout";
 import { DataTable } from "@/components/tables/items/table";
 import { columns } from "@/components/tables/items/columns";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
-import { getQueryClient } from "@/lib/client";
-import { generateSandboxMeta } from "@/lib/generate-sandbox-meta";
+import { generateSandboxMeta, pickSandboxMeta } from "@/lib/generate-sandbox-meta";
 import { cn } from "@/lib/utils";
-import {
-  sandboxBaseGameQueryOptions,
-  sandboxQueryOptions,
-  type SandboxBaseGame,
-  type SandboxIdentity,
-} from "@/queries/sandbox";
+import { sandboxBaseGameQueryOptions, sandboxQueryOptions } from "@/queries/sandbox";
 import { useEffect, useState } from "react";
 import type { ColumnFiltersState } from "@tanstack/react-table";
-import type { DehydratedState } from "@tanstack/react-query";
 import { LibrarySquareIcon, RefreshCw } from "lucide-react";
 import { useTranslation } from "@/lib/paraglide-react";
 import i18n from "@/lib/i18n";
 
 export const Route = createFileRoute("/{-$locale}/sandboxes/$id/items")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <SandboxItemsPage />
-      </HydrationBoundary>
-    );
-  },
+  component: SandboxItemsPage,
 
   loader: async ({ context, params }) => {
     const { id } = params;
     const { country, queryClient } = context;
+    const sandboxQuery = sandboxQueryOptions(id);
+    const baseGameQuery = sandboxBaseGameQueryOptions(id, country);
 
-    await queryClient.prefetchQuery({
+    if (import.meta.env.SSR) {
+      const [sandbox, offer] = await Promise.all([
+        queryClient.ensureQueryData(sandboxQuery).catch(() => null),
+        queryClient.ensureQueryData(baseGameQuery).catch(() => null),
+      ]);
+
+      return {
+        sandboxMeta: pickSandboxMeta(
+          sandbox,
+          offer,
+          id === "ue" && offer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
+        ),
+      };
+    }
+
+    void queryClient.prefetchQuery({
       queryKey: ["sandbox", "items", { id, page: 1, limit: 20, filters: [] }],
       queryFn: () => fetchV1SandboxSectionPage<SingleItem>(id, "items", 1, 20, []),
     });
 
+    const cachedSandbox = queryClient.getQueryData(sandboxQuery.queryKey);
+    const cachedOffer = queryClient.getQueryData(baseGameQuery.queryKey);
+
     return {
-      id,
-      country,
-      dehydratedState: dehydrate(queryClient),
+      sandboxMeta:
+        cachedSandbox === undefined
+          ? undefined
+          : pickSandboxMeta(
+              cachedSandbox,
+              cachedOffer,
+              id === "ue" && cachedOffer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
+            ),
     };
   },
 
   head: (ctx) => {
-    const { params } = ctx;
-    const queryClient = getQueryClient();
+    if (!ctx.loaderData || ctx.loaderData.sandboxMeta === undefined) {
+      return {
+        meta: [],
+      };
+    }
 
-    if (!ctx.loaderData) {
+    if (!ctx.loaderData.sandboxMeta) {
       return {
         meta: [
           {
@@ -68,31 +77,12 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/items")({
       };
     }
 
-    const { id } = params;
-
-    const sandbox = getFetchedQuery<SandboxIdentity>(
-      queryClient,
-      ctx.loaderData?.dehydratedState,
-      sandboxQueryOptions(id).queryKey,
-    );
-    const offer = getFetchedQuery<SandboxBaseGame>(
-      queryClient,
-      ctx.loaderData?.dehydratedState,
-      sandboxBaseGameQueryOptions(id, ctx.loaderData?.country).queryKey,
-    );
-
-    if (!sandbox)
-      return {
-        meta: [
-          {
-            title: i18n.t("sandboxes.notFoundTitle"),
-            description: i18n.t("sandboxes.notFoundDescription"),
-          },
-        ],
-      };
-
     return {
-      meta: generateSandboxMeta(sandbox, offer, i18n.t("sandboxes.metaItemsTitle")),
+      meta: generateSandboxMeta(
+        ctx.loaderData.sandboxMeta,
+        undefined,
+        i18n.t("sandboxes.metaItemsTitle"),
+      ),
     };
   },
 });

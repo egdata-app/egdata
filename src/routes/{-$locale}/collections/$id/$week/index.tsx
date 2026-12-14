@@ -9,42 +9,14 @@ import { getEffectivePrice } from "@/lib/effective-price";
 import { getImage } from "@/lib/get-image";
 import { cn } from "@/lib/utils";
 import { type CollectionRow, type Collections, getCollection } from "@/queries/collection";
-import {
-  dehydrate,
-  type DehydratedState,
-  HydrationBoundary,
-  useInfiniteQuery,
-} from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@/components/app/localized-link";
 import { ChevronDown } from "lucide-react";
 import { useTranslation } from "@/lib/paraglide-react";
 
 export const Route = createFileRoute("/{-$locale}/collections/$id/$week/")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-      country: string;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <CollectionPage />
-      </HydrationBoundary>
-    );
-  },
-
-  loader: async ({ params, context }) => {
-    const { id } = params;
-    const { queryClient, country } = context;
-
-    return {
-      id,
-      dehydratedState: dehydrate(queryClient),
-      country,
-    };
-  },
+  component: CollectionPage,
 });
 
 function CollectionPage() {

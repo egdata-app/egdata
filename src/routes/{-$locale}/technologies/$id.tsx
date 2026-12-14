@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from "react";
-import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { zodSearchValidator } from "@tanstack/router-zod-adapter";
 import { SearchContainer } from "@/components/search/SearchContainer";
@@ -11,37 +10,48 @@ import i18n from "@/lib/i18n";
 import { useTranslation } from "@/lib/paraglide-react";
 import { technologyProfileQueryOptions } from "@/queries/technology-profile";
 import { formSchema } from "@/stores/searchStore";
+import type { TechnologyResponse } from "@/types/technology-profile";
 
 export const Route = createFileRoute("/{-$locale}/technologies/$id")({
-  component: TechnologyRoute,
+  component: TechnologyPage,
   validateSearch: zodSearchValidator(formSchema),
   headers: () => ({
     "Cache-Control": "public, s-maxage=60, stale-while-revalidate=600",
   }),
   loader: async ({ context, params }) => {
-    const technology = await context.queryClient
-      .fetchQuery(technologyProfileQueryOptions(params.id))
-      .catch(() => null);
+    const query = technologyProfileQueryOptions(params.id);
+    let technology: TechnologyResponse | null = null;
+
+    if (import.meta.env.SSR) {
+      technology = await context.queryClient.ensureQueryData(query).catch(() => null);
+    } else {
+      technology = context.queryClient.getQueryData(query.queryKey) ?? null;
+      void context.queryClient.prefetchQuery(query);
+    }
+
+    const techMeta =
+      technology?.status === "ready"
+        ? {
+            displayName: technology.profile.displayName,
+            summary: technology.profile.summary,
+            logoUrl: technology.logo?.url ?? null,
+          }
+        : null;
 
     return {
       id: params.id,
-      technology,
-      dehydratedState: dehydrate(context.queryClient),
+      techMeta,
     };
   },
   head: ({ params, loaderData }) => {
     const fallbackName = formatTechnologyKey(params.id);
-    const name =
-      loaderData?.technology?.status === "ready"
-        ? loaderData.technology.profile.displayName
-        : fallbackName;
-    const description =
-      loaderData?.technology?.status === "ready"
-        ? loaderData.technology.profile.summary
-        : i18n.t("technologies.meta.description", { name });
+    const techMeta = loaderData?.techMeta;
+    const name = techMeta ? techMeta.displayName : fallbackName;
+    const description = techMeta
+      ? techMeta.summary
+      : i18n.t("technologies.meta.description", { name });
     const title = i18n.t("technologies.meta.title", { name });
-    const logoUrl =
-      loaderData?.technology?.status === "ready" ? loaderData.technology.logo?.url : null;
+    const logoUrl = techMeta ? techMeta.logoUrl : null;
     const logoAlt = i18n.t("technologies.logoAlt", { name });
 
     return {
@@ -65,15 +75,6 @@ export const Route = createFileRoute("/{-$locale}/technologies/$id")({
     };
   },
 });
-
-function TechnologyRoute() {
-  const { dehydratedState } = Route.useLoaderData();
-  return (
-    <HydrationBoundary state={dehydratedState}>
-      <TechnologyPage />
-    </HydrationBoundary>
-  );
-}
 
 function TechnologyPage() {
   const { t } = useTranslation();

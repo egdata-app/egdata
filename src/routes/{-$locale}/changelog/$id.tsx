@@ -1,7 +1,6 @@
 import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import type { DehydratedState } from "@tanstack/react-query";
-import { dehydrate, HydrationBoundary, useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Check,
@@ -40,55 +39,50 @@ const CONTEXT_BADGE_STYLES: Record<string, string> = {
 };
 
 function changelogDetailQueryOptions(id: string) {
-  return {
+  return queryOptions({
     queryKey: ["changelog", id] as const,
     queryFn: () => httpClient.v1Get<ChangelogEntry>(`/changelist/${id}`),
-  };
+  });
+}
+
+function getChangelogEntityTitle(entry: ChangelogEntry | null | undefined): string | null {
+  if (!entry?.metadata) return null;
+  const doc = resolveChangelogDocument(entry);
+  const entity = getChangelogEntityInfo(entry.metadata.contextType, entry.metadata.contextId, doc);
+  return entity.title;
 }
 
 export const Route = createFileRoute("/{-$locale}/changelog/$id")({
   loader: async ({ context, params }) => {
     const { queryClient } = context;
     const { id } = params;
+    const query = changelogDetailQueryOptions(id);
 
-    const entry = await queryClient
-      .ensureQueryData(changelogDetailQueryOptions(id))
-      .catch(() => null);
+    if (import.meta.env.SSR) {
+      const entry = await queryClient.ensureQueryData(query).catch(() => null);
+      return {
+        entityTitle: getChangelogEntityTitle(entry),
+      };
+    }
+
+    const cachedEntry = queryClient.getQueryData(query.queryKey);
+    void queryClient.prefetchQuery(query);
 
     return {
-      dehydratedState: dehydrate(queryClient),
-      id,
-      entry,
+      entityTitle: getChangelogEntityTitle(cachedEntry),
     };
   },
 
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-      entry: ChangelogEntry | null;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <ChangeDetailPage />
-      </HydrationBoundary>
-    );
-  },
+  component: () => <ChangeDetailPage />,
 
   head({ loaderData }) {
-    const entry = (loaderData as { entry?: ChangelogEntry | null } | undefined)?.entry;
-    if (entry?.metadata) {
-      const doc = resolveChangelogDocument(entry);
-      const entity = getChangelogEntityInfo(
-        entry.metadata.contextType,
-        entry.metadata.contextId,
-        doc,
-      );
+    if (loaderData?.entityTitle != null) {
       return {
         meta: [
           {
-            title: i18n.t("changelog.detail.metaTitleWithEntity", { title: entity.title }),
+            title: i18n.t("changelog.detail.metaTitleWithEntity", {
+              title: loaderData.entityTitle,
+            }),
           },
         ],
       };

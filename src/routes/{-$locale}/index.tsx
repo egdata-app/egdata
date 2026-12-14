@@ -114,23 +114,30 @@ export const Route = createFileRoute("/{-$locale}/")({
     const { queryClient, country } = context;
     const pricingCountry = country ?? "US";
 
-    await Promise.allSettled([
-      queryClient.prefetchQuery(homeGiveawaysQueryOptions(pricingCountry)),
-      queryClient.prefetchQuery(homeUpcomingQueryOptions(pricingCountry)),
-      queryClient.prefetchQuery(homeLatestOffersQueryOptions(pricingCountry)),
-      queryClient.prefetchQuery(homeLatestReleasedQueryOptions(pricingCountry)),
-      queryClient.prefetchQuery({
-        queryKey: ["stats", { country }],
-        queryFn: () => getStats({ country: pricingCountry }),
-      }),
-      queryClient.prefetchQuery({
-        queryKey: ["giveaways-stats", { country }],
-        queryFn: () => getGiveawaysStats({ country: pricingCountry }),
-      }),
-      queryClient.prefetchQuery(homeHistoricalLowsQueryOptions(pricingCountry)),
-      queryClient.prefetchQuery(homePulseBaseQueryOptions()),
-      queryClient.prefetchQuery(homeLatestBuildsQueryOptions()),
-    ]);
+    if (import.meta.env.SSR) {
+      await Promise.allSettled([
+        queryClient.prefetchQuery(homeGiveawaysQueryOptions(pricingCountry)),
+        queryClient.prefetchQuery(homeLatestReleasedQueryOptions(pricingCountry)),
+        queryClient.prefetchQuery(homeLatestOffersQueryOptions(pricingCountry)),
+      ]);
+      return;
+    }
+
+    void queryClient.prefetchQuery(homeGiveawaysQueryOptions(pricingCountry));
+    void queryClient.prefetchQuery(homeUpcomingQueryOptions(pricingCountry));
+    void queryClient.prefetchQuery(homeLatestOffersQueryOptions(pricingCountry));
+    void queryClient.prefetchQuery(homeLatestReleasedQueryOptions(pricingCountry));
+    void queryClient.prefetchQuery({
+      queryKey: ["stats", { country }],
+      queryFn: () => getStats({ country: pricingCountry }),
+    });
+    void queryClient.prefetchQuery({
+      queryKey: ["giveaways-stats", { country }],
+      queryFn: () => getGiveawaysStats({ country: pricingCountry }),
+    });
+    void queryClient.prefetchQuery(homeHistoricalLowsQueryOptions(pricingCountry));
+    void queryClient.prefetchQuery(homePulseBaseQueryOptions());
+    void queryClient.prefetchQuery(homeLatestBuildsQueryOptions());
   },
 });
 

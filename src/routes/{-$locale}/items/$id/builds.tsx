@@ -1,17 +1,11 @@
 import { columns } from "@/components/tables/builds/columns";
 import { DataTable } from "@/components/tables/builds/table";
-import { getQueryClient } from "@/lib/client";
-import { generateItemMeta } from "@/lib/generate-item-meta";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
+import { Skeleton } from "@/components/ui/skeleton";
+import { generateItemMeta, pickItemMeta } from "@/lib/generate-item-meta";
 import { httpClient } from "@/lib/http-client";
 import type { Build } from "@/types/builds";
 import type { SingleItem } from "@/types/single-item";
-import {
-  dehydrate,
-  type DehydratedState,
-  HydrationBoundary,
-  useQuery,
-} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ColumnFiltersState } from "@tanstack/react-table";
@@ -19,54 +13,41 @@ import { useTranslation } from "@/lib/paraglide-react";
 import i18n from "@/lib/i18n";
 
 export const Route = createFileRoute("/{-$locale}/items/$id/builds")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-    };
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <ItemBuildsPage />
-      </HydrationBoundary>
-    );
-  },
+  component: ItemBuildsPage,
 
   loader: async ({ context, params }) => {
     const { id } = params;
     const { queryClient } = context;
+    const itemQuery = {
+      queryKey: ["item", { id }] as const,
+      queryFn: () => httpClient.v1Get<SingleItem>(`/items/${id}`).catch(() => null),
+    };
 
-    await queryClient.prefetchQuery({
-      queryKey: ["item", "builds", { id }],
-      queryFn: () => httpClient.v1Get<Build[]>(`/items/${id}/builds`).catch(() => []),
-    });
+    if (!import.meta.env.SSR) {
+      void queryClient.prefetchQuery({
+        queryKey: ["item", "builds", { id }],
+        queryFn: () => httpClient.v1Get<Build[]>(`/items/${id}/builds`).catch(() => []),
+      });
+      const cachedItem = queryClient.getQueryData<SingleItem | null>(itemQuery.queryKey);
+      return {
+        itemMeta: cachedItem === undefined ? undefined : pickItemMeta(cachedItem),
+      };
+    }
 
+    const item = await queryClient.ensureQueryData(itemQuery).catch(() => null);
     return {
-      id,
-      dehydratedState: dehydrate(queryClient),
+      itemMeta: pickItemMeta(item),
     };
   },
 
   head: (ctx) => {
-    const { params } = ctx;
-    const queryClient = getQueryClient();
-
-    if (!ctx.loaderData) {
+    if (!ctx.loaderData || ctx.loaderData.itemMeta === undefined) {
       return {
-        meta: [
-          {
-            title: i18n.t("items.notFound"),
-            description: i18n.t("items.notFound"),
-          },
-        ],
+        meta: [],
       };
     }
 
-    const item = getFetchedQuery<SingleItem>(queryClient, ctx.loaderData?.dehydratedState, [
-      "item",
-      { id: params.id },
-    ]);
-
-    if (!item) {
+    if (!ctx.loaderData.itemMeta) {
       return {
         meta: [
           {
@@ -78,7 +59,7 @@ export const Route = createFileRoute("/{-$locale}/items/$id/builds")({
     }
 
     return {
-      meta: generateItemMeta(item, i18n.t("items.builds.title")),
+      meta: generateItemMeta(ctx.loaderData.itemMeta, i18n.t("items.builds.title")),
     };
   },
 });
@@ -88,10 +69,29 @@ function ItemBuildsPage() {
   const { id } = Route.useParams();
   const [page, setPage] = useState({ pageIndex: 0, pageSize: 20 });
   const [filters, setFilters] = useState<ColumnFiltersState>([]);
-  const { data: builds } = useQuery({
+  const { data: builds, isLoading } = useQuery({
     queryKey: ["item", "builds", { id }],
     queryFn: () => httpClient.v1Get<Build[]>(`/items/${id}/builds`).catch(() => []),
   });
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-start justify-start h-full gap-4 w-full">
+        <h2 className="text-xl font-bold">{t("items.builds.title")}</h2>
+        <div className="w-full rounded-xl border border-white/10 bg-card/60 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Skeleton className="h-9 w-56 rounded-lg" />
+            <Skeleton className="h-9 w-28 rounded-lg" />
+          </div>
+          <div className="space-y-2 pt-2">
+            {["b1", "b2", "b3", "b4", "b5", "b6"].map((key) => (
+              <Skeleton key={key} className="h-11 w-full rounded-lg" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!builds) {
     return null;

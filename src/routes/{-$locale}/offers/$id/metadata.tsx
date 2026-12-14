@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { generateOfferMeta } from "@/lib/generate-offer-meta";
+import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
 import { httpClient } from "@/lib/http-client";
 import { captureError } from "@/lib/pulse-telemetry";
 import i18n from "@/lib/i18n";
@@ -35,46 +35,14 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/metadata")({
     if (import.meta.env.SSR) {
       const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
 
-      if (offer) {
-        await Promise.allSettled([
-          queryClient.prefetchQuery({
-            queryKey: [
-              "sandbox",
-              {
-                id: offer.namespace,
-              },
-            ],
-            queryFn: () =>
-              httpClient.v1Get<SingleSandbox>(`/sandboxes/${offer.namespace}`).catch(() => null),
-          }),
-          queryClient.prefetchQuery({
-            queryKey: [
-              "assets",
-              {
-                id: offer.id,
-              },
-            ],
-            queryFn: () =>
-              httpClient
-                .v1Get<
-                  {
-                    assets: Asset;
-                  }[]
-                >(`/offers/${offer.id}/assets`)
-                .catch(() => []),
-          }),
-        ]);
-      }
-
       return {
-        id,
-        offer,
-        locale: resolvedLocale,
+        offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
       };
     }
 
     const cachedOffer = queryClient.getQueryData(offerQuery.queryKey);
+    void queryClient.prefetchQuery(offerQuery);
     if (cachedOffer) {
       void queryClient.prefetchQuery({
         queryKey: [
@@ -86,28 +54,26 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/metadata")({
         queryFn: () =>
           httpClient.v1Get<SingleSandbox>(`/sandboxes/${cachedOffer.namespace}`).catch(() => null),
       });
-      void queryClient.prefetchQuery({
-        queryKey: [
-          "assets",
-          {
-            id: cachedOffer.id,
-          },
-        ],
-        queryFn: () =>
-          httpClient
-            .v1Get<
-              {
-                assets: Asset;
-              }[]
-            >(`/offers/${cachedOffer.id}/assets`)
-            .catch(() => []),
-      });
     }
+    void queryClient.prefetchQuery({
+      queryKey: [
+        "assets",
+        {
+          id,
+        },
+      ],
+      queryFn: () =>
+        httpClient
+          .v1Get<
+            {
+              assets: Asset;
+            }[]
+          >(`/offers/${id}/assets`)
+          .catch(() => []),
+    });
 
     return {
-      id,
-      offer: cachedOffer ?? null,
-      locale: resolvedLocale,
+      offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
     };
   },
@@ -119,9 +85,9 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/metadata")({
       };
     }
 
-    const { offer, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded } = ctx.loaderData;
 
-    if (!offer) {
+    if (!offerMeta) {
       if (!isOfferLoaded) {
         return {
           meta: [],
@@ -139,18 +105,17 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/metadata")({
     }
 
     return {
-      meta: generateOfferMeta(offer, "Metadata"),
+      meta: generateOfferMeta(offerMeta, "Metadata"),
     };
   },
 });
 
 function MetadataPage() {
   const { id } = Route.useParams();
-  const { offer: serverOffer } = Route.useLoaderData();
   const { locale } = useLocale();
   const { t } = useTranslation();
   const offerQuery = useQuery(offerOnlyQueryOptions(id, locale));
-  const offer = offerQuery.data ?? serverOffer;
+  const offer = offerQuery.data;
 
   const [sandboxQuery, assetsQuery] = useQueries({
     queries: [

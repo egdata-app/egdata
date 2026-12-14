@@ -1,7 +1,7 @@
 import { GameCardSkeleton, OfferCard } from "@/components/app/offer-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCountry } from "@/hooks/use-country";
-import { generateOfferMeta } from "@/lib/generate-offer-meta";
+import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
 import { httpClient } from "@/lib/http-client";
 import { offersDictionary } from "@/lib/offers-dictionary";
 import { offerOnlyQueryOptions, resolveQueryLocale } from "@/queries/offer";
@@ -22,6 +22,16 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/related")({
       import.meta.env.SSR ? locale : (locale ?? cookies?.user_locale),
     );
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
+
+    if (import.meta.env.SSR) {
+      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
+
+      return {
+        offerMeta: pickOfferMeta(offer),
+        isOfferLoaded: true,
+      };
+    }
+
     const relatedQuery = {
       queryKey: ["related-offers", { id, country: resolvedCountry }],
       queryFn: () =>
@@ -34,29 +44,12 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/related")({
           .catch(() => []),
     };
 
-    if (import.meta.env.SSR) {
-      const [offer] = await Promise.all([
-        queryClient.ensureQueryData(offerQuery).catch(() => null),
-        queryClient.prefetchQuery(relatedQuery),
-      ]);
-
-      return {
-        id,
-        offer,
-        country: resolvedCountry,
-        locale: resolvedLocale,
-        isOfferLoaded: true,
-      };
-    }
-
     const cachedOffer = queryClient.getQueryData(offerQuery.queryKey);
+    void queryClient.prefetchQuery(offerQuery);
     void queryClient.prefetchQuery(relatedQuery);
 
     return {
-      id,
-      offer: cachedOffer ?? null,
-      country: resolvedCountry,
-      locale: resolvedLocale,
+      offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
     };
   },
@@ -68,9 +61,9 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/related")({
       };
     }
 
-    const { offer, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded } = ctx.loaderData;
 
-    if (!offer) {
+    if (!offerMeta) {
       if (!isOfferLoaded) {
         return {
           meta: [],
@@ -88,7 +81,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/related")({
     }
 
     return {
-      meta: generateOfferMeta(offer, i18n.t("offerDetail.related.title")),
+      meta: generateOfferMeta(offerMeta, i18n.t("offerDetail.related.title")),
     };
   },
 });

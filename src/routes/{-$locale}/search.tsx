@@ -8,19 +8,13 @@ import i18n from "@/lib/i18n";
 export const Route = createFileRoute("/{-$locale}/search")({
   component: RouteComponent,
 
-  loader: async (ctx) => {
-    const { context } = ctx;
-    const { country, queryClient } = context;
-
-    // Only prefetch tags on initial load - SearchContainer handles search results client-side
-    await queryClient.ensureQueryData({
-      queryKey: ["all-tags"],
-      queryFn: () => httpClient.v1Get("/search/tags").catch(() => null),
-    });
-
-    return {
-      country,
-    };
+  loader: ({ context }) => {
+    if (!import.meta.env.SSR) {
+      void context.queryClient.prefetchQuery({
+        queryKey: ["all-tags"],
+        queryFn: () => httpClient.v1Get("/search/tags").catch(() => null),
+      });
+    }
   },
 
   validateSearch: zodSearchValidator(formSchema),

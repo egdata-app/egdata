@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { DehydratedState } from "@tanstack/react-query";
-import { dehydrate, HydrationBoundary, useQueries } from "@tanstack/react-query";
+import { useQueries } from "@tanstack/react-query";
 import { httpClient } from "@/lib/http-client";
 import {
   sellerCoverQueryOptions,
@@ -10,8 +9,6 @@ import {
 import { useCountry } from "@/hooks/use-country";
 import { getImage } from "@/lib/get-image";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getQueryClient } from "@/lib/client";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
 import { SearchContainer } from "@/components/search/SearchContainer";
 import buildImageUrl, { buildSrcSet } from "@/lib/build-image-url";
 import { useTranslation } from "@/lib/paraglide-react";
@@ -43,18 +40,7 @@ interface SellerStats {
 }
 
 export const Route = createFileRoute("/{-$locale}/sellers/$id")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-      country: string;
-    };
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <RouteComponent />
-      </HydrationBoundary>
-    );
-  },
+  component: RouteComponent,
 
   headers: () => ({
     "Cache-Control": "public, s-maxage=60, stale-while-revalidate=600",
@@ -64,59 +50,55 @@ export const Route = createFileRoute("/{-$locale}/sellers/$id")({
     const { queryClient, country } = context;
     const { id } = params;
 
-    await Promise.allSettled([
-      queryClient.prefetchQuery(sellerLandingQueryOptions(id, country)),
-      queryClient.prefetchQuery(sellerCoverQueryOptions(id, country)),
-      queryClient.prefetchQuery({
-        queryKey: ["seller:stats", { id }],
-        queryFn: async () =>
-          httpClient.v1Get<SellerStats>(`/sellers/${id}/stats`).catch(() => null),
-      }),
-    ]);
+    const landingOptions = sellerLandingQueryOptions(id, country);
+    const statsOptions = {
+      queryKey: ["seller:stats", { id }] as const,
+      queryFn: async () => httpClient.v1Get<SellerStats>(`/sellers/${id}/stats`).catch(() => null),
+    };
+
+    if (import.meta.env.SSR) {
+      await Promise.allSettled([
+        queryClient.prefetchQuery(landingOptions),
+        queryClient.prefetchQuery(statsOptions),
+      ]);
+    } else {
+      void queryClient.prefetchQuery(landingOptions);
+      void queryClient.prefetchQuery(sellerCoverQueryOptions(id, country));
+      void queryClient.prefetchQuery(statsOptions);
+    }
+
+    const seller = queryClient.getQueryData<SellerBannerOffer[]>(landingOptions.queryKey);
+    const stats = queryClient.getQueryData<SellerStats | null>(statsOptions.queryKey);
+    const hasLoaded = seller !== undefined || stats !== undefined;
+    const sellerName = hasLoaded
+      ? (seller?.[0]?.seller?.name ?? stats?.seller?.name ?? null)
+      : undefined;
 
     return {
       id,
-      dehydratedState: dehydrate(queryClient),
+      sellerName,
       country,
     };
   },
 
   validateSearch: zodSearchValidator(formSchema),
 
-  head: (ctx) => {
-    const { params, loaderData } = ctx;
-    const queryClient = getQueryClient();
-
-    if (!loaderData) {
-      return {
-        meta: [
-          {
-            title: i18n.t("sellers.meta.notFoundTitle"),
-            description: i18n.t("sellers.meta.notFoundDescription"),
-          },
-        ],
-      };
+  head: ({ loaderData }) => {
+    if (!loaderData || loaderData.sellerName === undefined) {
+      return {};
     }
 
-    const seller = getFetchedQuery<SellerBannerOffer[]>(
-      queryClient,
-      loaderData?.dehydratedState,
-      sellerLandingQueryOptions(params.id, loaderData.country).queryKey,
-    );
-
-    const stats = getFetchedQuery<SellerStats | null>(queryClient, loaderData?.dehydratedState, [
-      "seller:stats",
-      { id: params.id },
-    ]);
-
-    const sellerName = seller?.[0]?.seller?.name ?? stats?.seller.name;
+    const { sellerName } = loaderData;
 
     if (!sellerName)
       return {
         meta: [
           {
             title: i18n.t("sellers.meta.notFoundTitle"),
-            description: i18n.t("sellers.meta.notFoundDescription"),
+          },
+          {
+            name: "description",
+            content: i18n.t("sellers.meta.notFoundDescription"),
           },
         ],
       };
@@ -133,11 +115,7 @@ export const Route = createFileRoute("/{-$locale}/sellers/$id")({
 
 function RouteComponent() {
   const { t } = useTranslation();
-  const { id } = Route.useLoaderData() as {
-    dehydratedState: DehydratedState;
-    id: string;
-    country: string;
-  };
+  const { id } = Route.useParams();
   const { country } = useCountry();
   const navigate = Route.useNavigate();
   const search = Route.useSearch();

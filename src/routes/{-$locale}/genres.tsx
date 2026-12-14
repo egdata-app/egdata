@@ -1,13 +1,9 @@
 import { httpClient } from "@/lib/http-client";
 import { cn } from "@/lib/utils";
-import {
-  dehydrate,
-  type DehydratedState,
-  HydrationBoundary,
-  useQuery,
-} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@/components/app/localized-link";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/lib/paraglide-react";
 import i18n from "@/lib/i18n";
 
@@ -35,24 +31,17 @@ export interface Image {
 }
 
 export const Route = createFileRoute("/{-$locale}/genres")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <GenresPage />
-      </HydrationBoundary>
-    );
-  },
+  component: GenresPage,
 
   head: () => {
     return {
       meta: [
         {
           title: i18n.t("genres.meta.title"),
-          description: i18n.t("genres.meta.description"),
+        },
+        {
+          name: "description",
+          content: i18n.t("genres.meta.description"),
         },
       ],
     };
@@ -61,23 +50,44 @@ export const Route = createFileRoute("/{-$locale}/genres")({
   loader: async ({ context }) => {
     const { queryClient } = context;
 
-    await queryClient.prefetchQuery({
+    const genresQuery = {
       queryKey: ["genres-list"],
       queryFn: () => httpClient.v1Get<GenreResponse[]>("/offers/genres").catch(() => []),
-    });
-
-    return {
-      dehydratedState: dehydrate(queryClient),
     };
+
+    if (import.meta.env.SSR) {
+      await queryClient.prefetchQuery(genresQuery);
+      return;
+    }
+
+    void queryClient.prefetchQuery(genresQuery);
   },
 });
 
 function GenresPage() {
   const { t } = useTranslation();
-  const { data: genres } = useQuery({
+  const { data: genres, isLoading } = useQuery({
     queryKey: ["genres-list"],
     queryFn: () => httpClient.v1Get<GenreResponse[]>("/offers/genres"),
   });
+
+  if (!genres && isLoading) {
+    return (
+      <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6">
+        <header className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-4">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            {t("genres.heading")}
+          </h1>
+          <Skeleton className="h-5 w-8" />
+        </header>
+        <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 12 }).map((_, index) => (
+            <Skeleton key={index} className="h-[300px] w-full rounded-xl" />
+          ))}
+        </div>
+      </main>
+    );
+  }
 
   if (!genres) {
     return null;

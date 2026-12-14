@@ -12,22 +12,14 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLocale } from "@/hooks/use-locale";
-import { getQueryClient } from "@/lib/client";
-import { generateSandboxMeta } from "@/lib/generate-sandbox-meta";
-import {
-  sandboxBaseGameQueryOptions,
-  sandboxQueryOptions,
-  type SandboxBaseGame,
-  type SandboxIdentity,
-} from "@/queries/sandbox";
-import { getFetchedQuery } from "@/lib/get-fetched-query";
+import { generateSandboxMeta, pickSandboxMeta } from "@/lib/generate-sandbox-meta";
+import { sandboxBaseGameQueryOptions, sandboxQueryOptions } from "@/queries/sandbox";
 import { getRarity } from "@/lib/get-rarity";
 import { httpClient } from "@/lib/http-client";
 import { cn } from "@/lib/utils";
 import type { AchievementSet } from "@/queries/offer-achievements";
 import { CardStackIcon, EyeOpenIcon } from "@radix-ui/react-icons";
-import type { DehydratedState } from "@tanstack/react-query";
-import { dehydrate, HydrationBoundary, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { EyeClosedIcon, FileWarningIcon, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -35,39 +27,57 @@ import { useTranslation } from "@/lib/paraglide-react";
 import i18n from "@/lib/i18n";
 
 export const Route = createFileRoute("/{-$locale}/sandboxes/$id/achievements")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-    };
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <SandboxAchievementsPage />
-      </HydrationBoundary>
-    );
-  },
+  component: SandboxAchievementsPage,
 
   loader: async ({ context, params }) => {
     const { id } = params;
     const { country, queryClient } = context;
+    const sandboxQuery = sandboxQueryOptions(id);
+    const baseGameQuery = sandboxBaseGameQueryOptions(id, country);
 
-    await queryClient.prefetchQuery({
+    if (import.meta.env.SSR) {
+      const [sandbox, offer] = await Promise.all([
+        queryClient.ensureQueryData(sandboxQuery).catch(() => null),
+        queryClient.ensureQueryData(baseGameQuery).catch(() => null),
+      ]);
+
+      return {
+        sandboxMeta: pickSandboxMeta(
+          sandbox,
+          offer,
+          id === "ue" && offer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
+        ),
+      };
+    }
+
+    void queryClient.prefetchQuery({
       queryKey: ["sandbox", "achievements", { id }],
       queryFn: () => httpClient.v1Get<AchievementSet[]>(`/sandboxes/${id}/achievements`),
     });
 
+    const cachedSandbox = queryClient.getQueryData(sandboxQuery.queryKey);
+    const cachedOffer = queryClient.getQueryData(baseGameQuery.queryKey);
+
     return {
-      id,
-      country,
-      dehydratedState: dehydrate(queryClient),
+      sandboxMeta:
+        cachedSandbox === undefined
+          ? undefined
+          : pickSandboxMeta(
+              cachedSandbox,
+              cachedOffer,
+              id === "ue" && cachedOffer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
+            ),
     };
   },
 
   head: (ctx) => {
-    const { params } = ctx;
-    const queryClient = getQueryClient();
+    if (!ctx.loaderData || ctx.loaderData.sandboxMeta === undefined) {
+      return {
+        meta: [],
+      };
+    }
 
-    if (!ctx.loaderData) {
+    if (!ctx.loaderData.sandboxMeta) {
       return {
         meta: [
           {
@@ -78,31 +88,12 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/achievements")({
       };
     }
 
-    const { id } = params;
-
-    const sandbox = getFetchedQuery<SandboxIdentity>(
-      queryClient,
-      ctx.loaderData?.dehydratedState,
-      sandboxQueryOptions(id).queryKey,
-    );
-    const offer = getFetchedQuery<SandboxBaseGame>(
-      queryClient,
-      ctx.loaderData?.dehydratedState,
-      sandboxBaseGameQueryOptions(id, ctx.loaderData?.country).queryKey,
-    );
-
-    if (!sandbox)
-      return {
-        meta: [
-          {
-            title: i18n.t("sandboxes.notFoundTitle"),
-            description: i18n.t("sandboxes.notFoundDescription"),
-          },
-        ],
-      };
-
     return {
-      meta: generateSandboxMeta(sandbox, offer, i18n.t("sandboxes.metaAchievementsTitle")),
+      meta: generateSandboxMeta(
+        ctx.loaderData.sandboxMeta,
+        undefined,
+        i18n.t("sandboxes.metaAchievementsTitle"),
+      ),
     };
   },
 });

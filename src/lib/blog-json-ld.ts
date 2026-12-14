@@ -74,10 +74,35 @@ export interface BlogArticleJsonLdOptions {
   categoryLabel?: string;
   blogLabel?: string;
   locale?: string;
+  wordCount?: number;
 }
 
+export type BlogArticleJsonLdInput = Pick<
+  BlogArticleSummary,
+  | "slug"
+  | "title"
+  | "summary"
+  | "coverImage"
+  | "articleType"
+  | "tags"
+  | "games"
+  | "sources"
+  | "readingTimeMinutes"
+  | "date"
+  | "publishedAt"
+  | "createdAt"
+  | "updatedAt"
+> & {
+  content?: string;
+};
+
+export type BlogIndexJsonLdArticle = Pick<
+  BlogArticleSummary,
+  "slug" | "title" | "summary" | "coverImage" | "articleType" | "date" | "publishedAt" | "createdAt"
+>;
+
 export function buildBlogArticleJsonLd(
-  article: BlogArticle,
+  article: BlogArticle | BlogArticleJsonLdInput,
   options: BlogArticleJsonLdOptions = {},
 ) {
   const path = `/blog/${encodeURIComponent(article.slug)}`;
@@ -89,7 +114,12 @@ export function buildBlogArticleJsonLd(
   const blogLabel = options.blogLabel || "Blog";
   const inLanguage = options.locale || "en-US";
   const readingMinutes = Math.max(1, Math.round(article.readingTimeMinutes || 1));
-  const wordCount = countBlogWords(article.content);
+  const wordCount =
+    typeof options.wordCount === "number"
+      ? options.wordCount
+      : typeof article.content === "string"
+        ? countBlogWords(article.content)
+        : 0;
 
   const uniqueGames = Array.from(
     new Map(
@@ -191,7 +221,7 @@ export interface BlogIndexJsonLdOptions {
 }
 
 export function buildBlogIndexJsonLd(
-  articles: BlogArticleSummary[],
+  articles: BlogIndexJsonLdArticle[],
   options: BlogIndexJsonLdOptions,
 ) {
   const inLanguage = options.locale || "en-US";

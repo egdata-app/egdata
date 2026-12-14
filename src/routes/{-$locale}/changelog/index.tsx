@@ -8,8 +8,7 @@ import {
   getV1TotalPages,
   type V1CursorPaginationMeta,
 } from "@/lib/v1-adapters";
-import type { DehydratedState } from "@tanstack/react-query";
-import { dehydrate, HydrationBoundary, keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
 import { Loader2, RefreshCw, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -154,30 +153,16 @@ export const Route = createFileRoute("/{-$locale}/changelog/")({
     page: search.page ?? 1,
   }),
 
-  loader: async ({ context, deps }) => {
-    const { queryClient } = context;
-
-    await queryClient.prefetchQuery({
-      queryKey: buildChangelogQueryKey(deps),
-      queryFn: () => fetchChangelogFeedPage(deps).catch(() => null),
-    });
-
-    return {
-      dehydratedState: dehydrate(queryClient),
-    };
+  loader: ({ context, deps }) => {
+    if (!import.meta.env.SSR) {
+      void context.queryClient.prefetchQuery({
+        queryKey: buildChangelogQueryKey(deps),
+        queryFn: () => fetchChangelogFeedPage(deps),
+      });
+    }
   },
 
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <ChangelogPage />
-      </HydrationBoundary>
-    );
-  },
+  component: () => <ChangelogPage />,
 
   head() {
     return {

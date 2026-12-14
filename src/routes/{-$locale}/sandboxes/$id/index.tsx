@@ -10,8 +10,7 @@ import i18n from "@/lib/i18n";
 import { timeAgo } from "@/lib/time-ago";
 import { cn } from "@/lib/utils";
 import { sandboxHubQueryOptions, type SandboxHubData } from "@/queries/sandbox-hub";
-import type { DehydratedState } from "@tanstack/react-query";
-import { dehydrate, HydrationBoundary, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@/components/app/localized-link";
 import { DateTime } from "luxon";
@@ -33,50 +32,33 @@ import {
 import { useTranslation } from "@/lib/paraglide-react";
 
 export const Route = createFileRoute("/{-$locale}/sandboxes/$id/")({
-  component: () => {
-    const { dehydratedState } = Route.useLoaderData() as {
-      dehydratedState: DehydratedState;
-      id: string;
-    };
-
-    return (
-      <HydrationBoundary state={dehydratedState}>
-        <SandboxHubPage />
-      </HydrationBoundary>
-    );
-  },
+  component: SandboxHubPage,
 
   loader: async ({ context, params }) => {
     const { id } = params;
     const { country, queryClient } = context;
-
-    await queryClient
-      .ensureQueryData(
-        sandboxHubQueryOptions({
-          id,
-          country: country || "US",
-          offerLimit: 8,
-          updateLimit: 8,
-        }),
-      )
-      .catch(() => null);
-
-    await Promise.all(
-      sandboxCatalogGroups.map((group) =>
-        queryClient.prefetchQuery(
-          sandboxCatalogQueryOptions(
-            id,
-            { q: "", group: group.id, types: "", page: 1, pageSize: 4 },
-            country || "US",
-          ),
-        ),
-      ),
-    );
-
-    return {
+    const hubQuery = sandboxHubQueryOptions({
       id,
-      dehydratedState: dehydrate(queryClient),
-    };
+      country: country || "US",
+      offerLimit: 8,
+      updateLimit: 8,
+    });
+
+    if (import.meta.env.SSR) {
+      await queryClient.prefetchQuery(hubQuery);
+      return;
+    }
+
+    void queryClient.prefetchQuery(hubQuery);
+    for (const group of sandboxCatalogGroups) {
+      void queryClient.prefetchQuery(
+        sandboxCatalogQueryOptions(
+          id,
+          { q: "", group: group.id, types: "", page: 1, pageSize: 4 },
+          country || "US",
+        ),
+      );
+    }
   },
 });
 
