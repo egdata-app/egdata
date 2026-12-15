@@ -36,6 +36,12 @@ import { DateTime } from "luxon";
 import { formatTimeToHumanReadable } from "@/lib/time-to-human-readable";
 import { getEffectivePrice } from "@/lib/effective-price";
 import { hasOfferRequirements, OfferRequirementsCard } from "@/components/app/offer-requirements";
+import {
+  OfferCompatibilityCard,
+  OfferPcGamingWikiCard,
+} from "@/components/app/offer-compatibility";
+import { hasPcGamingWikiData, hasPlayabilityCompatibility } from "@/lib/compatibility";
+import { offerCompatibilityQueryOptions } from "@/queries/compatibility";
 import { offerRequirementsQueryOptions } from "@/queries/hardware";
 
 const OVERVIEW_CARD_CLASS =
@@ -60,6 +66,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/")({
         void queryClient.prefetchQuery(getOfferIgdb(id));
         void queryClient.prefetchQuery(getOfferPriceFairness(id, country));
         void queryClient.prefetchQuery(offerTopsQueryOptions(id));
+        void queryClient.prefetchQuery(offerCompatibilityQueryOptions(id));
       }
     }
 
@@ -91,6 +98,7 @@ function RouteComponent() {
     topsQuery,
     igdbQuery,
     requirementsQuery,
+    compatibilityQuery,
   ] = useQueries({
     queries: [
       offerGenresQueryOptions(id),
@@ -129,6 +137,7 @@ function RouteComponent() {
       },
       getOfferIgdb(id),
       offerRequirementsQueryOptions(id),
+      offerCompatibilityQueryOptions(id),
     ],
   });
 
@@ -143,6 +152,7 @@ function RouteComponent() {
   const { data: tops } = topsQuery;
   const { data: igdb } = igdbQuery;
   const { data: requirements } = requirementsQuery;
+  const { data: compatibility } = compatibilityQuery;
   const timeToBeat = igdb?.timeToBeat;
 
   const hasTops = Boolean(tops && Object.keys(tops).length > 0);
@@ -490,6 +500,31 @@ function RouteComponent() {
           )}
         </OverviewColumn>
       </div>
+      {hasPlayabilityCompatibility(compatibility) && (
+        <div className="mt-8 w-full">
+          <OverviewSection title={t("offerDetail.compatibility.title")}>
+            <Card className={OVERVIEW_CARD_CLASS}>
+              <CardContent className="p-6">
+                <OfferCompatibilityCard compatibility={compatibility} />
+              </CardContent>
+            </Card>
+          </OverviewSection>
+        </div>
+      )}
+      {hasPcGamingWikiData(compatibility?.pcgamingwiki) && (
+        <div className="mt-8 w-full">
+          <OverviewSection
+            title={t("offerDetail.compatibility.pcgamingwiki.title")}
+            href={compatibility.pcgamingwiki.pageUrl || undefined}
+          >
+            <Card className={OVERVIEW_CARD_CLASS}>
+              <CardContent className="p-6">
+                <OfferPcGamingWikiCard pcgamingwiki={compatibility.pcgamingwiki} />
+              </CardContent>
+            </Card>
+          </OverviewSection>
+        </div>
+      )}
       {hasOfferRequirements(requirements) && requirements && (
         <div className="mt-8 w-full">
           <OverviewSection title={t("offerDetail.requirements.title")}>
