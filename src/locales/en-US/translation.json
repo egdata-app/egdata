@@ -333,6 +333,97 @@
         "additional": "Additional Notes"
       }
     },
+    "compatibility": {
+      "title": "Playability & Compatibility",
+      "geforceNow": {
+        "title": "GeForce NOW",
+        "available": "Available",
+        "openLink": "Play on GeForce NOW"
+      },
+      "protondb": {
+        "title": "ProtonDB",
+        "reports_one": "{{count}} report",
+        "reports_other": "{{count}} reports",
+        "trending": "Trending",
+        "openLink": "View on ProtonDB",
+        "tiers": {
+          "native": "Native",
+          "platinum": "Platinum",
+          "gold": "Gold",
+          "silver": "Silver",
+          "bronze": "Bronze",
+          "borked": "Borked"
+        }
+      },
+      "steamDeck": {
+        "title": "Steam Deck",
+        "openLink": "View on Steam",
+        "categories": {
+          "verified": "Verified",
+          "playable": "Playable",
+          "unsupported": "Unsupported"
+        }
+      },
+      "pcgamingwiki": {
+        "title": "PC Technical Features",
+        "attribution": "View on PCGamingWiki",
+        "drm": "DRM",
+        "engine": "Engine",
+        "cloudSaves": "Cloud Saves",
+        "cloudSaveFields": {
+          "epicGamesLauncher": "Epic Games Launcher",
+          "steam": "Steam"
+        },
+        "statuses": {
+          "limited": "Limited",
+          "hackable": "Hackable"
+        },
+        "sections": {
+          "video": "Video",
+          "input": "Input",
+          "network": "Network"
+        },
+        "video": {
+          "widescreen": "Widescreen",
+          "multimonitor": "Multi-monitor",
+          "ultrawide": "Ultra-widescreen",
+          "fourK": "4K Ultra HD",
+          "fov": "FOV",
+          "windowed": "Windowed",
+          "borderless": "Borderless",
+          "anisotropic": "Anisotropic Filtering",
+          "antialiasing": "Anti-aliasing",
+          "upscaling": "Upscaling",
+          "frameRate": "Frame Rate",
+          "vsync": "V-Sync",
+          "hdr": "HDR",
+          "rayTracing": "Ray Tracing",
+          "colorBlind": "Colorblind Mode"
+        },
+        "input": {
+          "keyRemapping": "Key Remapping",
+          "mouseAcceleration": "Mouse Acceleration",
+          "mouseSensitivity": "Mouse Sensitivity",
+          "controllerSupport": "Controller Support",
+          "fullController": "Full Controller Support",
+          "controllerRemapping": "Controller Remapping",
+          "xinput": "XInput",
+          "dualshock4": "DualShock 4",
+          "dualsense": "DualSense",
+          "hapticFeedback": "Haptic Feedback",
+          "adaptiveTriggers": "Adaptive Triggers"
+        },
+        "network": {
+          "crossplay": "Crossplay",
+          "localPlayers": "Local Players",
+          "lanPlayers": "LAN Players",
+          "onlinePlayers": "Online Players",
+          "matchmaking": "Matchmaking",
+          "p2p": "P2P",
+          "dedicatedServers": "Dedicated Servers"
+        }
+      }
+    },
     "achievements": {
       "title": "Achievements",
       "sortBy": "Sort by",
