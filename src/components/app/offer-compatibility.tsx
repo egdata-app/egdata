@@ -1,20 +1,24 @@
 import type { ReactNode } from "react";
 import {
-  AlertCircle,
-  AlertTriangle,
-  ArrowUpRight,
-  Check,
-  CheckCircle2,
-  Cloud,
-  Cpu,
-  Gamepad2,
-  Globe,
-  Monitor,
-  Shield,
-  Wrench,
-  X,
-  XCircle,
-} from "lucide-react";
+  CloudSaveStoreIcon,
+  CloudSyncIcon,
+  DrmShieldIcon,
+  EngineChipIcon,
+  ExternalArrowIcon,
+  GeForceNowOsIcon,
+  InputControllerIcon,
+  NetworkGlobeIcon,
+  NvidiaIcon,
+  PcGamingWikiIcon,
+  ProtonDbIcon,
+  SpecCheckIcon,
+  SpecCrossIcon,
+  SpecHackableIcon,
+  SpecLimitedIcon,
+  SteamDeckIcon,
+  SteamDeckStatusBadgeIcon,
+  VideoDisplayIcon,
+} from "@/components/icons/compatibility";
 import { Badge } from "@/components/ui/badge";
 import {
   cleanPcGamingWikiList,
@@ -56,16 +60,14 @@ const STEAM_DECK_CATEGORY_STYLES: Record<SteamDeckCategory, string> = {
   unsupported: "border-red-500/30 bg-red-500/15 text-red-300",
 };
 
-function SteamDeckStatusIcon({ category }: { category: SteamDeckCategory }) {
-  switch (category) {
-    case "verified":
-      return <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />;
-    case "playable":
-      return <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />;
-    case "unsupported":
-      return <XCircle className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-}
+const PROTONDB_ICON_STYLES: Record<ProtonDbTier, string> = {
+  native: "border-emerald-400/25 bg-emerald-500/10 text-emerald-300",
+  platinum: "border-slate-200/30 bg-slate-200/10 text-slate-100",
+  gold: "border-amber-400/25 bg-amber-500/10 text-amber-300",
+  silver: "border-zinc-400/25 bg-zinc-400/10 text-zinc-200",
+  bronze: "border-orange-500/25 bg-orange-600/10 text-orange-300",
+  borked: "border-red-500/25 bg-red-500/10 text-red-300",
+};
 
 export function OfferCompatibilityCard({ compatibility }: { compatibility: OfferCompatibility }) {
   const { t } = useTranslation();
@@ -101,7 +103,7 @@ export function OfferCompatibilityCard({ compatibility }: { compatibility: Offer
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="inline-flex size-8 items-center justify-center rounded-lg border border-lime-400/25 bg-lime-500/10 text-lime-300">
-                  <Cloud className="size-4" aria-hidden="true" />
+                  <NvidiaIcon className="size-4" />
                 </span>
                 <span className="text-sm font-semibold text-foreground">
                   {t("offerDetail.compatibility.geforceNow.title")}
@@ -119,9 +121,10 @@ export function OfferCompatibilityCard({ compatibility }: { compatibility: Offer
                 {gfnOsTypes.map((os) => (
                   <span
                     key={os}
-                    className="inline-flex items-center rounded-md border border-white/10 bg-card/70 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-card/70 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
                   >
-                    {os}
+                    <GeForceNowOsIcon osLabel={os} />
+                    <span>{os}</span>
                   </span>
                 ))}
               </div>
@@ -135,7 +138,7 @@ export function OfferCompatibilityCard({ compatibility }: { compatibility: Offer
               className="inline-flex w-fit items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-lime-300"
             >
               <span>{t("offerDetail.compatibility.geforceNow.openLink")}</span>
-              <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+              <ExternalArrowIcon />
             </a>
           )}
         </div>
@@ -145,9 +148,19 @@ export function OfferCompatibilityCard({ compatibility }: { compatibility: Offer
         <div className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-background/50 p-4 transition-colors hover:border-white/20">
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-foreground">
-                {t("offerDetail.compatibility.protondb.title")}
-              </span>
+              <div className="flex items-center gap-2">
+                <span
+                  className={cn(
+                    "inline-flex size-8 items-center justify-center rounded-lg border",
+                    PROTONDB_ICON_STYLES[protonTier],
+                  )}
+                >
+                  <ProtonDbIcon className="size-4" />
+                </span>
+                <span className="text-sm font-semibold text-foreground">
+                  {t("offerDetail.compatibility.protondb.title")}
+                </span>
+              </div>
               <Badge
                 variant="outline"
                 className={cn("text-xs font-semibold capitalize", PROTONDB_TIER_STYLES[protonTier])}
@@ -179,7 +192,7 @@ export function OfferCompatibilityCard({ compatibility }: { compatibility: Offer
               className="inline-flex w-fit items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
             >
               <span>{t("offerDetail.compatibility.protondb.openLink")}</span>
-              <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+              <ExternalArrowIcon />
             </a>
           )}
         </div>
@@ -190,8 +203,8 @@ export function OfferCompatibilityCard({ compatibility }: { compatibility: Offer
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex size-8 items-center justify-center rounded-lg border border-white/10 bg-card/70 text-foreground/80">
-                  <Gamepad2 className="size-4" aria-hidden="true" />
+                <span className="inline-flex size-8 items-center justify-center rounded-lg border border-sky-400/25 bg-sky-500/10 text-sky-300">
+                  <SteamDeckIcon className="size-4" />
                 </span>
                 <span className="text-sm font-semibold text-foreground">
                   {t("offerDetail.compatibility.steamDeck.title")}
@@ -204,7 +217,7 @@ export function OfferCompatibilityCard({ compatibility }: { compatibility: Offer
                   STEAM_DECK_CATEGORY_STYLES[steamDeckCategory],
                 )}
               >
-                <SteamDeckStatusIcon category={steamDeckCategory} />
+                <SteamDeckStatusBadgeIcon category={steamDeckCategory} />
                 <span>
                   {t(`offerDetail.compatibility.steamDeck.categories.${steamDeckCategory}`)}
                 </span>
@@ -219,7 +232,7 @@ export function OfferCompatibilityCard({ compatibility }: { compatibility: Offer
               className="inline-flex w-fit items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
             >
               <span>{t("offerDetail.compatibility.steamDeck.openLink")}</span>
-              <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+              <ExternalArrowIcon />
             </a>
           )}
         </div>
@@ -231,9 +244,11 @@ export function OfferCompatibilityCard({ compatibility }: { compatibility: Offer
 function PcGamingWikiSpecPill({
   label,
   value,
+  leadingIcon,
 }: {
   label: string;
   value: NormalizedPcGamingWikiValue;
+  leadingIcon?: ReactNode;
 }) {
   const { t } = useTranslation();
 
@@ -241,21 +256,24 @@ function PcGamingWikiSpecPill({
     case "supported":
       return (
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-200">
-          <Check className="size-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+          {leadingIcon}
+          <SpecCheckIcon className="text-emerald-400" />
           <span>{label}</span>
         </span>
       );
     case "unsupported":
       return (
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-background/40 px-2.5 py-1 text-xs font-medium text-muted-foreground">
-          <X className="size-3.5 shrink-0 text-red-400/80" aria-hidden="true" />
+          {leadingIcon}
+          <SpecCrossIcon className="text-red-400/80" />
           <span>{label}</span>
         </span>
       );
     case "limited":
       return (
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/25 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-200">
-          <AlertTriangle className="size-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+          {leadingIcon}
+          <SpecLimitedIcon className="text-amber-400" />
           <span>{label}</span>
           <span className="text-[11px] text-amber-300/80">
             ({t("offerDetail.compatibility.pcgamingwiki.statuses.limited")})
@@ -265,7 +283,8 @@ function PcGamingWikiSpecPill({
     case "hackable":
       return (
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/25 bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-200">
-          <Wrench className="size-3.5 shrink-0 text-sky-400" aria-hidden="true" />
+          {leadingIcon}
+          <SpecHackableIcon className="text-sky-400" />
           <span>{label}</span>
           <span className="text-[11px] text-sky-300/80">
             ({t("offerDetail.compatibility.pcgamingwiki.statuses.hackable")})
@@ -275,6 +294,7 @@ function PcGamingWikiSpecPill({
     case "value":
       return (
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-background/60 px-2.5 py-1 text-xs font-medium text-foreground">
+          {leadingIcon}
           <span className="text-muted-foreground">{label}:</span>
           <span className="tabular-nums">{value.displayValue ?? value.raw}</span>
         </span>
@@ -337,7 +357,7 @@ export function OfferPcGamingWikiCard({ pcgamingwiki }: { pcgamingwiki: OfferPcG
           {drm.length > 0 && (
             <div className="flex flex-col gap-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Shield className="size-3.5" aria-hidden="true" />
+                <DrmShieldIcon />
                 {t("offerDetail.compatibility.pcgamingwiki.drm")}
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -357,7 +377,7 @@ export function OfferPcGamingWikiCard({ pcgamingwiki }: { pcgamingwiki: OfferPcG
           {engines.length > 0 && (
             <div className="flex flex-col gap-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Cpu className="size-3.5" aria-hidden="true" />
+                <EngineChipIcon />
                 {t("offerDetail.compatibility.pcgamingwiki.engine")}
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -377,7 +397,7 @@ export function OfferPcGamingWikiCard({ pcgamingwiki }: { pcgamingwiki: OfferPcG
           {cloudSaves.length > 0 && (
             <div className="flex flex-col gap-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                <Cloud className="size-3.5" aria-hidden="true" />
+                <CloudSyncIcon />
                 {t("offerDetail.compatibility.pcgamingwiki.cloudSaves")}
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -386,6 +406,7 @@ export function OfferPcGamingWikiCard({ pcgamingwiki }: { pcgamingwiki: OfferPcG
                     key={item.key}
                     label={t(`offerDetail.compatibility.pcgamingwiki.cloudSaveFields.${item.key}`)}
                     value={item.value}
+                    leadingIcon={<CloudSaveStoreIcon storeKey={item.key} />}
                   />
                 ))}
               </div>
@@ -397,19 +418,19 @@ export function OfferPcGamingWikiCard({ pcgamingwiki }: { pcgamingwiki: OfferPcG
       <div className="flex flex-col gap-5">
         <PcGamingWikiSpecGroup
           title={t("offerDetail.compatibility.pcgamingwiki.sections.video")}
-          icon={<Monitor className="size-4 text-primary/80" aria-hidden="true" />}
+          icon={<VideoDisplayIcon className="text-primary/80" />}
           items={videoItems}
           labelPrefix="offerDetail.compatibility.pcgamingwiki.video"
         />
         <PcGamingWikiSpecGroup
           title={t("offerDetail.compatibility.pcgamingwiki.sections.input")}
-          icon={<Gamepad2 className="size-4 text-primary/80" aria-hidden="true" />}
+          icon={<InputControllerIcon className="text-primary/80" />}
           items={inputItems}
           labelPrefix="offerDetail.compatibility.pcgamingwiki.input"
         />
         <PcGamingWikiSpecGroup
           title={t("offerDetail.compatibility.pcgamingwiki.sections.network")}
-          icon={<Globe className="size-4 text-primary/80" aria-hidden="true" />}
+          icon={<NetworkGlobeIcon className="text-primary/80" />}
           items={networkItems}
           labelPrefix="offerDetail.compatibility.pcgamingwiki.network"
         />
@@ -421,10 +442,11 @@ export function OfferPcGamingWikiCard({ pcgamingwiki }: { pcgamingwiki: OfferPcG
             href={pcgamingwiki.pageUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-primary"
           >
+            <PcGamingWikiIcon className="size-3.5 text-sky-400" />
             <span>{t("offerDetail.compatibility.pcgamingwiki.attribution")}</span>
-            <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+            <ExternalArrowIcon />
           </a>
         </div>
       )}
