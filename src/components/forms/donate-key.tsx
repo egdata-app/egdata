@@ -11,6 +11,27 @@ import consola from "consola";
 import { AlertCircle, CheckCircle, Loader } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 
+const DEFAULT_DONATE_KEY_ERROR = "Something went wrong. Please try again.";
+
+function extractDonateKeyErrorMessage(err: unknown): string {
+  if (err && typeof err === "object" && "response" in err) {
+    const response = (err as { response?: unknown }).response;
+    if (typeof response === "string" && response.trim()) {
+      return response;
+    }
+    if (response && typeof response === "object") {
+      const data = response as Record<string, unknown>;
+      for (const field of ["error", "message", "detail"] as const) {
+        const value = data[field];
+        if (typeof value === "string" && value.trim()) {
+          return value;
+        }
+      }
+    }
+  }
+  return DEFAULT_DONATE_KEY_ERROR;
+}
+
 export function DonateKeyForm() {
   const [key, setKey] = useState("");
   const [sending, setSending] = useState(false);
@@ -34,8 +55,7 @@ export function DonateKeyForm() {
       setId(res.id);
     } catch (err) {
       consola.error(err);
-      const errorObj = err as { response?: string };
-      setError(errorObj.response ?? "Something went wrong. Please try again.");
+      setError(extractDonateKeyErrorMessage(err));
     } finally {
       setSending(false);
     }
@@ -88,7 +108,7 @@ export function DonateKeyForm() {
       </div>
       <div className="flex justify-center space-x-2">
         <Button type="submit" isDisabled={key.length !== 20 || sending}>
-          {sending ?? <Loader className="animate-spin" />}
+          {sending && <Loader className="animate-spin" />}
           Donate
         </Button>
       </div>
