@@ -30,6 +30,7 @@ import type { JSX, ReactNode } from "react";
 import { useMemo } from "react";
 import { DateTime } from "luxon";
 import { getGiveawaysStats, GiveawaysStats } from "@/components/modules/giveaway-stats";
+import { YearInReviewPromoBanner } from "@/components/year-in-review/promo-banner";
 import { cn } from "@/lib/utils";
 import { calculatePrice } from "@/lib/calculate-price";
 import { HoverCard, HoverCardTrigger } from "@/components/ui/hover-card";
@@ -679,13 +680,16 @@ function RouteComponent() {
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 space-y-12 py-6 px-4 sm:px-6 lg:px-8">
-      <SearchPulseHero
-        onSearch={() => setFocus(true)}
-        changes={liveChangelistQuery.data ?? []}
-        isLoading={liveChangelistQuery.isLoading}
-        isFetching={liveChangelistQuery.isFetching}
-        isError={liveChangelistQuery.isError}
-      />
+      <div className="space-y-6">
+        <YearInReviewPromoBanner year={2026} />
+        <SearchPulseHero
+          onSearch={() => setFocus(true)}
+          changes={liveChangelistQuery.data ?? []}
+          isLoading={liveChangelistQuery.isLoading}
+          isFetching={liveChangelistQuery.isFetching}
+          isError={liveChangelistQuery.isError}
+        />
+      </div>
 
       {/* Stats Strip */}
       <div className="grid grid-cols-2 gap-6 py-2 md:grid-cols-4">

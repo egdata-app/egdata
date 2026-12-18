@@ -725,6 +725,55 @@
     },
     "labels": {
       "offersCount": "{{count}} offers available in this event"
+    },
+    "history": {
+      "meta": {
+        "title": "{{title}} — Sale History | egdata.app",
+        "description": "Browse historical discounts and recorded prices from {{title}} on the Epic Games Store."
+      },
+      "actions": {
+        "backToSales": "Back to Sales",
+        "search": "Search",
+        "clearSearch": "Clear search",
+        "loadMore": "Load More",
+        "loadingMore": "Loading more...",
+        "retry": "Try again"
+      },
+      "labels": {
+        "historicalArchive": "Historical Sale Archive",
+        "offersCount": "{{count}} offers recorded",
+        "avgDiscount": "Avg. discount {{pct}}%",
+        "salePrice": "Sale price",
+        "currentPrice": "Now {{price}}",
+        "free": "Free",
+        "showingCount": "Showing {{shown}} of {{total}} offers"
+      },
+      "filters": {
+        "searchPlaceholder": "Search offers in this sale...",
+        "searchAriaLabel": "Search offers in this sale",
+        "sortAriaLabel": "Sort offers by",
+        "sortByPlaceholder": "Sort by",
+        "sortDirectionAsc": "Ascending order",
+        "sortDirectionDesc": "Descending order",
+        "sortDirectionToggle": "Toggle sort direction"
+      },
+      "sort": {
+        "discountPct": "Discount %",
+        "price": "Price",
+        "releaseDate": "Release Date",
+        "title": "Title"
+      },
+      "empty": {
+        "title": "No offers found",
+        "filteredDescription": "No recorded offers in this sale match \"{{query}}\".",
+        "description": "No discounted offers were recorded for this sale."
+      },
+      "errors": {
+        "notFound": "Historical sale not found",
+        "notFoundDescription": "We could not find historical pricing records for \"{{name}}\".",
+        "loadFailedTitle": "Failed to load sale history",
+        "loadFailedDescription": "There was a problem loading the recorded offers for this sale. Please try again."
+      }
     }
   },
   "collections": {
@@ -2824,6 +2873,312 @@
       "categoryTitle": "{{category}} - EGDATA Blog | egdata.app",
       "categoryDescription": "Browse {{category}} articles, data analysis, and Epic Games Store coverage on egdata.app.",
       "tagTitle": "#{{tag}} - EGDATA Blog | egdata.app"
+    }
+  },
+  "yearInReview": {
+    "meta": {
+      "title": "Epic Games Store {{year}} Year in Review | egdata.app",
+      "description": "Explore every catalog release, weekly free game, historical price low, storefront chart leader, and verified build tracked by EGDATA across {{year}}."
+    },
+    "nav": {
+      "ariaLabel": "Year in review chapters",
+      "overview": "Overview",
+      "freeGames": "Free Games",
+      "releases": "Releases",
+      "discounts": "Discounts",
+      "charts": "Charts",
+      "tech": "Tech & Builds",
+      "summary": "Summary"
+    },
+    "promoBanner": {
+      "ariaLabel": "EGDATA {{year}} Year in Review",
+      "eyebrow": "{{year}} Year in Review",
+      "title": "Explore the Epic Games Store {{year}} Year in Review",
+      "description": "Free games, catalog releases, historical lows, chart leaders, and verified builds tracked across {{year}}.",
+      "cta": "Explore {{year}}",
+      "dismiss": "Dismiss banner"
+    },
+    "share": {
+      "copyLink": "Copy link",
+      "copied": "Copied",
+      "linkCopied": "Link copied to clipboard",
+      "copyFailed": "Failed to copy link",
+      "shareOnX": "Share on X",
+      "shareOnReddit": "Reddit",
+      "shareOnBluesky": "Bluesky"
+    },
+    "offerCard": {
+      "livePrice": "Live price",
+      "free": "Free",
+      "snapshotPrice": "Snapshot price",
+      "delisted": "Delisted",
+      "viewOffer": "View offer"
+    },
+    "hero": {
+      "eyebrow": "EGDATA · {{year}} Year in Review",
+      "earlyPreviewBadge": "Early Preview · Logged-in access only · Data through {{end}} (started {{start}})",
+      "coverageRange": "Coverage: {{start}} – {{end}}",
+      "title": "Epic Games Store in Review",
+      "subtitle": "Every catalog release, weekly giveaway, historical price low, chart run, and verified build tracked by EGDATA across {{year}}.",
+      "jumpTo": "Jump to:",
+      "kpis": {
+        "newReleasesLabel": "New Releases",
+        "newReleasesSub": "{{creations}} total catalog creations tracked",
+        "newReleasesYoYSub": "{{yoy}} vs 2025 ({{count}} releases)",
+        "freeGamesLabel": "Free Games Given Away",
+        "freeGamesSub": "{{pc}} PC · {{mobile}} Mobile slots",
+        "giveawayValueLabel": "Total Giveaway Value",
+        "giveawayValueSub": "Combined regular price in {{region}} region",
+        "priceChangesLabel": "Price Changes Tracked",
+        "priceChangesSub": "{{builds}} verified builds indexed"
+      }
+    },
+    "freeGames": {
+      "eyebrow": "Free Games",
+      "title": "{{year}} Giveaway Vault",
+      "lead": "A full year of weekly PC drops, holiday mystery giveaways, and mobile freebies.",
+      "kpis": {
+        "totalSlots": "Total Giveaway Slots",
+        "uniqueTitles": "Unique Titles",
+        "repeatedSlots": "Repeated Slots",
+        "platformSplit": "PC / Mobile Split",
+        "platformSplitValue": "{{pc}} PC / {{mobile}} Mobile",
+        "mobileBreakdown": "{{android}} Android · {{ios}} iOS"
+      },
+      "chart": {
+        "title": "Monthly Giveaway Cadence",
+        "subtitle": "Stacked PC and mobile giveaway slots per month",
+        "pcLabel": "PC",
+        "mobileLabel": "Mobile",
+        "valueLabel": "Monthly value (USD)"
+      },
+      "topSellers": {
+        "title": "Top Giveaway Publishers",
+        "subtitle": "Sellers contributing the most free slots in 2026",
+        "empty": "No seller breakdown available.",
+        "slotsCount_one": "{{count}} slot",
+        "slotsCount_other": "{{count}} slots"
+      },
+      "highlights": {
+        "title": "Standout Giveaways",
+        "highestValue": "Highest Value",
+        "mostRepeated": "Most Repeated",
+        "mobileSpotlight": "Mobile Spotlight",
+        "holidayMystery": "Holiday Mystery",
+        "valueLabel": "Regular price",
+        "repeatsLabel": "Total drops",
+        "repeatValue_one": "{{count}} time",
+        "repeatValue_other": "{{count}} times",
+        "dateLabel": "Giveaway date"
+      },
+      "filters": {
+        "all": "All",
+        "pc": "PC",
+        "mobile": "Mobile",
+        "repeats": "Repeats"
+      },
+      "carousel": {
+        "title": "Every 2026 Freebie",
+        "count_one": "{{count}} giveaway matching filter",
+        "count_other": "{{count}} giveaways matching filter",
+        "empty": "No giveaways match this filter.",
+        "repeatTag": "Repeat",
+        "windowLabel": "Window"
+      }
+    },
+    "releases": {
+      "eyebrow": "Catalog Growth",
+      "title": "Releases & Catalog Velocity in {{year}}",
+      "lead": "Tracking every base game release, offer type, and genre shift across the storefront.",
+      "kpis": {
+        "total2026": "2026 Releases",
+        "yoyChange": "Year-over-Year",
+        "total2025Sub": "vs {{count}} releases in 2025",
+        "allCatalogOffers": "All Catalog Releases",
+        "allCatalogOffersSub": "Base games, editions, add-ons & more",
+        "creations2026": "Catalog Creations",
+        "peakMonth": "Peak Release Month",
+        "peakMonthCount": "{{count}} releases"
+      },
+      "chart": {
+        "title": "Monthly Releases Trajectory",
+        "subtitle": "2026 monthly release pace with optional 2025 comparison",
+        "year2026Label": "2026 Releases",
+        "year2025Label": "2025 Releases",
+        "creationsLabel": "Catalog Creations",
+        "toggle2025On": "2025 Overlay: On",
+        "toggle2025Off": "2025 Overlay: Off"
+      },
+      "offerTypes": {
+        "title": "Offer Type Breakdown",
+        "subtitle": "Distribution across base games, editions, add-ons, and bundles"
+      },
+      "topGenres": {
+        "title": "Top Genres",
+        "subtitle": "Most frequent catalog genres released in 2026"
+      },
+      "milestonesSection": {
+        "title": "2026 Store Milestones"
+      },
+      "milestones": {
+        "springSale": {
+          "title": "Spring Sale Wave",
+          "description": "First major storewide discount event of 2026 kicks off across the catalog."
+        },
+        "megaSale": {
+          "title": "Epic MEGA Sale 2026",
+          "description": "Flagship May–June promotion paired with Vault mystery giveaways and deep catalog cuts."
+        },
+        "summerSale": {
+          "title": "Summer Sale 2026",
+          "description": "Mid-year seasonal discounts span thousands of offers across PC and mobile."
+        },
+        "launcherBeta": {
+          "title": "Epic Games Launcher Preview Beta",
+          "description": "Epic rolls out its redesigned launcher preview experience on October 14, 2026."
+        },
+        "peakReleases": {
+          "title": "Peak Release Month",
+          "description": "November sets the high-water mark for monthly base game launches in 2026."
+        },
+        "holidayGiveaways": {
+          "title": "Holiday Sale & Mystery Giveaways",
+          "description": "Year-end festival of storewide deals and mystery free games closes out 2026."
+        }
+      }
+    },
+    "discounts": {
+      "eyebrow": "Sales & Pricing",
+      "title": "Discounts & Historical Lows in {{year}}",
+      "lead": "How deep seasonal sales cut and where offers hit brand-new all-time lows.",
+      "kpis": {
+        "historicalLows": "New Historical Lows",
+        "discountedOffers": "Discounted Offers",
+        "snapshotsSub": "{{count}} discount snapshots logged",
+        "averageDiscount": "Average Discount",
+        "medianDiscount": "Median Discount"
+      },
+      "majorSales": {
+        "title": "Major Sales Events",
+        "subtitle": "Select a flagship sale to inspect its scale and average discount",
+        "empty": "No major sales recorded.",
+        "viewSale": "View sale",
+        "offersLabel": "Discounted offers",
+        "avgDiscountLabel": "Average discount"
+      },
+      "distribution": {
+        "title": "Discount Depth Distribution",
+        "subtitle": "Share of discounted offers by percentage tier",
+        "offersLabel": "Offers"
+      },
+      "notableLows": {
+        "title": "Notable 2026 Historical Lows",
+        "subtitle": "Snapshot lows paired with live regional pricing",
+        "lowBadge": "-{{pct}}% Low",
+        "recordedLowLabel": "Low ({{date}})"
+      }
+    },
+    "charts": {
+      "eyebrow": "Storefront Charts",
+      "title": "{{year}} Chart Dominance",
+      "lead": "Weekly storefront rankings across top sellers, most played, wishlisted, and new releases.",
+      "coverageWithDates": "{{count}} snapshots · {{range}}",
+      "coverageSnapshotsOnly": "{{count}} snapshots",
+      "empty": "No chart entries recorded for this collection.",
+      "leaderTitle": "#1 Chart Leader",
+      "legendNumber1": "Weeks at #1",
+      "legendTop10": "Other Top 10 weeks",
+      "tabs": {
+        "topSellers": "Top Sellers",
+        "mostPlayed": "Most Played",
+        "topWishlisted": "Top Wishlisted",
+        "topNewReleases": "Top New Releases"
+      },
+      "modes": {
+        "yearSnapshots": "2026 weekly snapshots",
+        "lifetimeAndYear": "Lifetime & {{year}} combined"
+      },
+      "leaderboardTitle": "{{collection}} Leaderboard",
+      "bestRankBadge": "Best #{{rank}}",
+      "weeksInTop10Label": "Top 10 streak",
+      "weeksCount_one": "{{count}} wk",
+      "weeksCount_other": "{{count}} wks",
+      "weeksAtNumber1_one": "{{count}} wk at #1",
+      "weeksAtNumber1_other": "{{count}} wks at #1"
+    },
+    "tech": {
+      "eyebrow": "Builds & Tech",
+      "title": "Under the Hood in {{year}}",
+      "lead": "Verified depot manifests, engine adoption, anti-cheat shifts, and the biggest installs of the year.",
+      "kpis": {
+        "verifiedBuilds": "Verified Builds Indexed",
+        "verifiedBuildsSub": "Depot manifests inspected across 2026",
+        "distinctApps": "Distinct Apps Updated",
+        "distinctAppsSub": "Unique titles receiving verified patches"
+      },
+      "chart": {
+        "title": "Monthly Verified Builds",
+        "subtitle": "Manifests processed and verified per month",
+        "buildsLabel": "Verified builds"
+      },
+      "stack": {
+        "title": "Technology Stack Footprint",
+        "subtitle": "Detected engines, anti-cheat, and SDKs across indexed apps",
+        "empty": "No entries recorded in this category.",
+        "tabs": {
+          "engines": "Engines",
+          "antiCheat": "Anti-Cheat",
+          "drm": "DRM",
+          "sdks": "Upscaling & SDKs"
+        }
+      },
+      "mostPatched": {
+        "title": "Most Patched Games",
+        "subtitle": "Apps with the highest verified build count in 2026",
+        "empty": "No build frequency data available.",
+        "buildsCount_one": "{{count}} build",
+        "buildsCount_other": "{{count}} builds"
+      },
+      "largestInstalls": {
+        "title": "Largest Installs",
+        "subtitle": "Heaviest verified installations indexed in 2026",
+        "empty": "No install size data available.",
+        "downloadSize": "Download: {{size}}"
+      },
+      "transitions": {
+        "title": "Notable Tech Transitions",
+        "subtitle": "Significant middleware and protection changes detected in builds",
+        "added": "Added",
+        "removed": "Removed"
+      }
+    },
+    "closing": {
+      "eyebrow": "Wrap-Up",
+      "title": "That Was {{year}} on EGDATA",
+      "lead": "Share the {{year}} retrospective or dive straight into live Epic Games Store tracking.",
+      "shareTitle": "EGDATA {{year}} Year in Review",
+      "bento": {
+        "title": "{{year}} in 6 Numbers",
+        "subtitle": "Snapshot highlights from across the {{year}} catalog",
+        "newReleases": "New Releases",
+        "freeGames": "Free Games",
+        "giveawayValue": "Giveaway Value",
+        "historicalLows": "Historical Lows",
+        "verifiedBuilds": "Verified Builds",
+        "discountedOffers": "Discounted Offers",
+        "catalogCreations": "Catalog Creations"
+      },
+      "links": {
+        "explore": "Explore",
+        "freebiesTitle": "Free Games",
+        "freebiesDesc": "Current weekly PC & mobile giveaways and archive",
+        "releasesTitle": "Release Stats",
+        "releasesDesc": "Live monthly release charts and projections",
+        "salesTitle": "Active Sales",
+        "salesDesc": "Ongoing discounts and seasonal store events",
+        "searchTitle": "Catalog Search",
+        "searchDesc": "Filter every offer, tag, seller, and price tier"
+      }
     }
   }
 }

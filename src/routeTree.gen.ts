@@ -21,6 +21,7 @@ import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
+import { Route as Char123LocaleChar1252026RouteImport } from './routes/{-$locale}/2026'
 import { Route as Char123LocaleChar125AboutRouteImport } from './routes/{-$locale}/about'
 import { Route as Char123LocaleChar125AndroidBetaRouteImport } from './routes/{-$locale}/android-beta'
 import { Route as Char123LocaleChar125DashboardRouteImport } from './routes/{-$locale}/dashboard'
@@ -57,12 +58,15 @@ import { Route as Char123LocaleChar125ProfileIdRouteImport } from './routes/{-$l
 import { Route as Char123LocaleChar125PromotionsIdRouteImport } from './routes/{-$locale}/promotions/$id'
 import { Route as Char123LocaleChar125SalesIndexRouteImport } from './routes/{-$locale}/sales/index'
 import { Route as Char123LocaleChar125SalesIdRouteImport } from './routes/{-$locale}/sales/$id'
+import { Route as Char123LocaleChar125SalesHistoryRouteImport } from './routes/{-$locale}/sales/history'
 import { Route as Char123LocaleChar125SandboxesIdRouteImport } from './routes/{-$locale}/sandboxes/$id'
 import { Route as Char123LocaleChar125SellersIdRouteImport } from './routes/{-$locale}/sellers/$id'
 import { Route as Char123LocaleChar125StatsCreationsRouteImport } from './routes/{-$locale}/stats/creations'
 import { Route as Char123LocaleChar125StatsReleasesRouteImport } from './routes/{-$locale}/stats/releases'
 import { Route as Char123LocaleChar125TagsIdRouteImport } from './routes/{-$locale}/tags/$id'
 import { Route as Char123LocaleChar125TechnologiesIdRouteImport } from './routes/{-$locale}/technologies/$id'
+import { Route as Char123LocaleChar125YearInReviewIndexRouteImport } from './routes/{-$locale}/year-in-review/index'
+import { Route as Char123LocaleChar125YearInReviewYearRouteImport } from './routes/{-$locale}/year-in-review/$year'
 import { Route as Char123LocaleChar125BuildsIdFilesRouteImport } from './routes/{-$locale}/builds/$id/files'
 import { Route as Char123LocaleChar125BuildsIdInstallOptionsRouteImport } from './routes/{-$locale}/builds/$id/install-options'
 import { Route as Char123LocaleChar125BuildsIdItemsRouteImport } from './routes/{-$locale}/builds/$id/items'
@@ -155,6 +159,12 @@ const Char123LocaleChar125IndexRoute =
   Char123LocaleChar125IndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
+const Char123LocaleChar1252026Route =
+  Char123LocaleChar1252026RouteImport.update({
+    id: '/2026',
+    path: '/2026',
     getParentRoute: () => Char123LocaleChar125Route,
   } as any)
 const Char123LocaleChar125AboutRoute =
@@ -368,6 +378,12 @@ const Char123LocaleChar125SalesIdRoute =
     path: '/sales/$id',
     getParentRoute: () => Char123LocaleChar125Route,
   } as any)
+const Char123LocaleChar125SalesHistoryRoute =
+  Char123LocaleChar125SalesHistoryRouteImport.update({
+    id: '/sales/history',
+    path: '/sales/history',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
 const Char123LocaleChar125SandboxesIdRoute =
   Char123LocaleChar125SandboxesIdRouteImport.update({
     id: '/sandboxes/$id',
@@ -402,6 +418,18 @@ const Char123LocaleChar125TechnologiesIdRoute =
   Char123LocaleChar125TechnologiesIdRouteImport.update({
     id: '/technologies/$id',
     path: '/technologies/$id',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
+const Char123LocaleChar125YearInReviewIndexRoute =
+  Char123LocaleChar125YearInReviewIndexRouteImport.update({
+    id: '/year-in-review/',
+    path: '/year-in-review/',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
+const Char123LocaleChar125YearInReviewYearRoute =
+  Char123LocaleChar125YearInReviewYearRouteImport.update({
+    id: '/year-in-review/$year',
+    path: '/year-in-review/$year',
     getParentRoute: () => Char123LocaleChar125Route,
   } as any)
 const Char123LocaleChar125BuildsIdFilesRoute =
@@ -609,6 +637,7 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/{-$locale}/2026': typeof Char123LocaleChar1252026Route
   '/{-$locale}/about': typeof Char123LocaleChar125AboutRoute
   '/{-$locale}/android-beta': typeof Char123LocaleChar125AndroidBetaRoute
   '/{-$locale}/dashboard': typeof Char123LocaleChar125DashboardRoute
@@ -640,18 +669,21 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/profile/$id': typeof Char123LocaleChar125ProfileIdRouteWithChildren
   '/{-$locale}/promotions/$id': typeof Char123LocaleChar125PromotionsIdRoute
   '/{-$locale}/sales/$id': typeof Char123LocaleChar125SalesIdRoute
+  '/{-$locale}/sales/history': typeof Char123LocaleChar125SalesHistoryRoute
   '/{-$locale}/sandboxes/$id': typeof Char123LocaleChar125SandboxesIdRouteWithChildren
   '/{-$locale}/sellers/$id': typeof Char123LocaleChar125SellersIdRoute
   '/{-$locale}/stats/creations': typeof Char123LocaleChar125StatsCreationsRoute
   '/{-$locale}/stats/releases': typeof Char123LocaleChar125StatsReleasesRoute
   '/{-$locale}/tags/$id': typeof Char123LocaleChar125TagsIdRoute
   '/{-$locale}/technologies/$id': typeof Char123LocaleChar125TechnologiesIdRoute
+  '/{-$locale}/year-in-review/$year': typeof Char123LocaleChar125YearInReviewYearRoute
   '/{-$locale}/blog/': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/changelog/': typeof Char123LocaleChar125ChangelogIndexRoute
   '/{-$locale}/collections/': typeof Char123LocaleChar125CollectionsIndexRoute
   '/{-$locale}/freebies/': typeof Char123LocaleChar125FreebiesIndexRoute
   '/{-$locale}/hardware/': typeof Char123LocaleChar125HardwareIndexRoute
   '/{-$locale}/sales/': typeof Char123LocaleChar125SalesIndexRoute
+  '/{-$locale}/year-in-review/': typeof Char123LocaleChar125YearInReviewIndexRoute
   '/{-$locale}/builds/$id/files': typeof Char123LocaleChar125BuildsIdFilesRoute
   '/{-$locale}/builds/$id/install-options': typeof Char123LocaleChar125BuildsIdInstallOptionsRoute
   '/{-$locale}/builds/$id/items': typeof Char123LocaleChar125BuildsIdItemsRoute
@@ -696,6 +728,7 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/{-$locale}/2026': typeof Char123LocaleChar1252026Route
   '/{-$locale}/about': typeof Char123LocaleChar125AboutRoute
   '/{-$locale}/android-beta': typeof Char123LocaleChar125AndroidBetaRoute
   '/{-$locale}/dashboard': typeof Char123LocaleChar125DashboardRoute
@@ -724,17 +757,20 @@ export interface FileRoutesByTo {
   '/{-$locale}/hardware/$id': typeof Char123LocaleChar125HardwareIdRoute
   '/{-$locale}/promotions/$id': typeof Char123LocaleChar125PromotionsIdRoute
   '/{-$locale}/sales/$id': typeof Char123LocaleChar125SalesIdRoute
+  '/{-$locale}/sales/history': typeof Char123LocaleChar125SalesHistoryRoute
   '/{-$locale}/sellers/$id': typeof Char123LocaleChar125SellersIdRoute
   '/{-$locale}/stats/creations': typeof Char123LocaleChar125StatsCreationsRoute
   '/{-$locale}/stats/releases': typeof Char123LocaleChar125StatsReleasesRoute
   '/{-$locale}/tags/$id': typeof Char123LocaleChar125TagsIdRoute
   '/{-$locale}/technologies/$id': typeof Char123LocaleChar125TechnologiesIdRoute
+  '/{-$locale}/year-in-review/$year': typeof Char123LocaleChar125YearInReviewYearRoute
   '/{-$locale}/blog': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/changelog': typeof Char123LocaleChar125ChangelogIndexRoute
   '/{-$locale}/collections': typeof Char123LocaleChar125CollectionsIndexRoute
   '/{-$locale}/freebies': typeof Char123LocaleChar125FreebiesIndexRoute
   '/{-$locale}/hardware': typeof Char123LocaleChar125HardwareIndexRoute
   '/{-$locale}/sales': typeof Char123LocaleChar125SalesIndexRoute
+  '/{-$locale}/year-in-review': typeof Char123LocaleChar125YearInReviewIndexRoute
   '/{-$locale}/builds/$id/files': typeof Char123LocaleChar125BuildsIdFilesRoute
   '/{-$locale}/builds/$id/install-options': typeof Char123LocaleChar125BuildsIdInstallOptionsRoute
   '/{-$locale}/builds/$id/items': typeof Char123LocaleChar125BuildsIdItemsRoute
@@ -780,6 +816,7 @@ export interface FileRoutesById {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/{-$locale}/2026': typeof Char123LocaleChar1252026Route
   '/{-$locale}/about': typeof Char123LocaleChar125AboutRoute
   '/{-$locale}/android-beta': typeof Char123LocaleChar125AndroidBetaRoute
   '/{-$locale}/dashboard': typeof Char123LocaleChar125DashboardRoute
@@ -811,18 +848,21 @@ export interface FileRoutesById {
   '/{-$locale}/profile/$id': typeof Char123LocaleChar125ProfileIdRouteWithChildren
   '/{-$locale}/promotions/$id': typeof Char123LocaleChar125PromotionsIdRoute
   '/{-$locale}/sales/$id': typeof Char123LocaleChar125SalesIdRoute
+  '/{-$locale}/sales/history': typeof Char123LocaleChar125SalesHistoryRoute
   '/{-$locale}/sandboxes/$id': typeof Char123LocaleChar125SandboxesIdRouteWithChildren
   '/{-$locale}/sellers/$id': typeof Char123LocaleChar125SellersIdRoute
   '/{-$locale}/stats/creations': typeof Char123LocaleChar125StatsCreationsRoute
   '/{-$locale}/stats/releases': typeof Char123LocaleChar125StatsReleasesRoute
   '/{-$locale}/tags/$id': typeof Char123LocaleChar125TagsIdRoute
   '/{-$locale}/technologies/$id': typeof Char123LocaleChar125TechnologiesIdRoute
+  '/{-$locale}/year-in-review/$year': typeof Char123LocaleChar125YearInReviewYearRoute
   '/{-$locale}/blog/': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/changelog/': typeof Char123LocaleChar125ChangelogIndexRoute
   '/{-$locale}/collections/': typeof Char123LocaleChar125CollectionsIndexRoute
   '/{-$locale}/freebies/': typeof Char123LocaleChar125FreebiesIndexRoute
   '/{-$locale}/hardware/': typeof Char123LocaleChar125HardwareIndexRoute
   '/{-$locale}/sales/': typeof Char123LocaleChar125SalesIndexRoute
+  '/{-$locale}/year-in-review/': typeof Char123LocaleChar125YearInReviewIndexRoute
   '/{-$locale}/builds/$id/files': typeof Char123LocaleChar125BuildsIdFilesRoute
   '/{-$locale}/builds/$id/install-options': typeof Char123LocaleChar125BuildsIdInstallOptionsRoute
   '/{-$locale}/builds/$id/items': typeof Char123LocaleChar125BuildsIdItemsRoute
@@ -870,6 +910,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
+    | '/{-$locale}/2026'
     | '/{-$locale}/about'
     | '/{-$locale}/android-beta'
     | '/{-$locale}/dashboard'
@@ -901,18 +942,21 @@ export interface FileRouteTypes {
     | '/{-$locale}/profile/$id'
     | '/{-$locale}/promotions/$id'
     | '/{-$locale}/sales/$id'
+    | '/{-$locale}/sales/history'
     | '/{-$locale}/sandboxes/$id'
     | '/{-$locale}/sellers/$id'
     | '/{-$locale}/stats/creations'
     | '/{-$locale}/stats/releases'
     | '/{-$locale}/tags/$id'
     | '/{-$locale}/technologies/$id'
+    | '/{-$locale}/year-in-review/$year'
     | '/{-$locale}/blog/'
     | '/{-$locale}/changelog/'
     | '/{-$locale}/collections/'
     | '/{-$locale}/freebies/'
     | '/{-$locale}/hardware/'
     | '/{-$locale}/sales/'
+    | '/{-$locale}/year-in-review/'
     | '/{-$locale}/builds/$id/files'
     | '/{-$locale}/builds/$id/install-options'
     | '/{-$locale}/builds/$id/items'
@@ -957,6 +1001,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
+    | '/{-$locale}/2026'
     | '/{-$locale}/about'
     | '/{-$locale}/android-beta'
     | '/{-$locale}/dashboard'
@@ -985,17 +1030,20 @@ export interface FileRouteTypes {
     | '/{-$locale}/hardware/$id'
     | '/{-$locale}/promotions/$id'
     | '/{-$locale}/sales/$id'
+    | '/{-$locale}/sales/history'
     | '/{-$locale}/sellers/$id'
     | '/{-$locale}/stats/creations'
     | '/{-$locale}/stats/releases'
     | '/{-$locale}/tags/$id'
     | '/{-$locale}/technologies/$id'
+    | '/{-$locale}/year-in-review/$year'
     | '/{-$locale}/blog'
     | '/{-$locale}/changelog'
     | '/{-$locale}/collections'
     | '/{-$locale}/freebies'
     | '/{-$locale}/hardware'
     | '/{-$locale}/sales'
+    | '/{-$locale}/year-in-review'
     | '/{-$locale}/builds/$id/files'
     | '/{-$locale}/builds/$id/install-options'
     | '/{-$locale}/builds/$id/items'
@@ -1040,6 +1088,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
+    | '/{-$locale}/2026'
     | '/{-$locale}/about'
     | '/{-$locale}/android-beta'
     | '/{-$locale}/dashboard'
@@ -1071,18 +1120,21 @@ export interface FileRouteTypes {
     | '/{-$locale}/profile/$id'
     | '/{-$locale}/promotions/$id'
     | '/{-$locale}/sales/$id'
+    | '/{-$locale}/sales/history'
     | '/{-$locale}/sandboxes/$id'
     | '/{-$locale}/sellers/$id'
     | '/{-$locale}/stats/creations'
     | '/{-$locale}/stats/releases'
     | '/{-$locale}/tags/$id'
     | '/{-$locale}/technologies/$id'
+    | '/{-$locale}/year-in-review/$year'
     | '/{-$locale}/blog/'
     | '/{-$locale}/changelog/'
     | '/{-$locale}/collections/'
     | '/{-$locale}/freebies/'
     | '/{-$locale}/hardware/'
     | '/{-$locale}/sales/'
+    | '/{-$locale}/year-in-review/'
     | '/{-$locale}/builds/$id/files'
     | '/{-$locale}/builds/$id/install-options'
     | '/{-$locale}/builds/$id/items'
@@ -1220,6 +1272,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/{-$locale}/'
       preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
+    '/{-$locale}/2026': {
+      id: '/{-$locale}/2026'
+      path: '/2026'
+      fullPath: '/{-$locale}/2026'
+      preLoaderRoute: typeof Char123LocaleChar1252026RouteImport
       parentRoute: typeof Char123LocaleChar125Route
     }
     '/{-$locale}/about': {
@@ -1474,6 +1533,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125SalesIdRouteImport
       parentRoute: typeof Char123LocaleChar125Route
     }
+    '/{-$locale}/sales/history': {
+      id: '/{-$locale}/sales/history'
+      path: '/sales/history'
+      fullPath: '/{-$locale}/sales/history'
+      preLoaderRoute: typeof Char123LocaleChar125SalesHistoryRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
     '/{-$locale}/sandboxes/$id': {
       id: '/{-$locale}/sandboxes/$id'
       path: '/sandboxes/$id'
@@ -1514,6 +1580,20 @@ declare module '@tanstack/react-router' {
       path: '/technologies/$id'
       fullPath: '/{-$locale}/technologies/$id'
       preLoaderRoute: typeof Char123LocaleChar125TechnologiesIdRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
+    '/{-$locale}/year-in-review/': {
+      id: '/{-$locale}/year-in-review/'
+      path: '/year-in-review'
+      fullPath: '/{-$locale}/year-in-review/'
+      preLoaderRoute: typeof Char123LocaleChar125YearInReviewIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
+    '/{-$locale}/year-in-review/$year': {
+      id: '/{-$locale}/year-in-review/$year'
+      path: '/year-in-review/$year'
+      fullPath: '/{-$locale}/year-in-review/$year'
+      preLoaderRoute: typeof Char123LocaleChar125YearInReviewYearRouteImport
       parentRoute: typeof Char123LocaleChar125Route
     }
     '/{-$locale}/builds/$id/files': {
@@ -1900,6 +1980,7 @@ const Char123LocaleChar125CollectionsIdWeekRouteWithChildren =
   )
 
 interface Char123LocaleChar125RouteChildren {
+  Char123LocaleChar1252026Route: typeof Char123LocaleChar1252026Route
   Char123LocaleChar125AboutRoute: typeof Char123LocaleChar125AboutRoute
   Char123LocaleChar125AndroidBetaRoute: typeof Char123LocaleChar125AndroidBetaRoute
   Char123LocaleChar125DashboardRoute: typeof Char123LocaleChar125DashboardRoute
@@ -1926,18 +2007,21 @@ interface Char123LocaleChar125RouteChildren {
   Char123LocaleChar125ProfileIdRoute: typeof Char123LocaleChar125ProfileIdRouteWithChildren
   Char123LocaleChar125PromotionsIdRoute: typeof Char123LocaleChar125PromotionsIdRoute
   Char123LocaleChar125SalesIdRoute: typeof Char123LocaleChar125SalesIdRoute
+  Char123LocaleChar125SalesHistoryRoute: typeof Char123LocaleChar125SalesHistoryRoute
   Char123LocaleChar125SandboxesIdRoute: typeof Char123LocaleChar125SandboxesIdRouteWithChildren
   Char123LocaleChar125SellersIdRoute: typeof Char123LocaleChar125SellersIdRoute
   Char123LocaleChar125StatsCreationsRoute: typeof Char123LocaleChar125StatsCreationsRoute
   Char123LocaleChar125StatsReleasesRoute: typeof Char123LocaleChar125StatsReleasesRoute
   Char123LocaleChar125TagsIdRoute: typeof Char123LocaleChar125TagsIdRoute
   Char123LocaleChar125TechnologiesIdRoute: typeof Char123LocaleChar125TechnologiesIdRoute
+  Char123LocaleChar125YearInReviewYearRoute: typeof Char123LocaleChar125YearInReviewYearRoute
   Char123LocaleChar125BlogIndexRoute: typeof Char123LocaleChar125BlogIndexRoute
   Char123LocaleChar125ChangelogIndexRoute: typeof Char123LocaleChar125ChangelogIndexRoute
   Char123LocaleChar125CollectionsIndexRoute: typeof Char123LocaleChar125CollectionsIndexRoute
   Char123LocaleChar125FreebiesIndexRoute: typeof Char123LocaleChar125FreebiesIndexRoute
   Char123LocaleChar125HardwareIndexRoute: typeof Char123LocaleChar125HardwareIndexRoute
   Char123LocaleChar125SalesIndexRoute: typeof Char123LocaleChar125SalesIndexRoute
+  Char123LocaleChar125YearInReviewIndexRoute: typeof Char123LocaleChar125YearInReviewIndexRoute
   Char123LocaleChar125CollectionsIdWeekRoute: typeof Char123LocaleChar125CollectionsIdWeekRouteWithChildren
   Char123LocaleChar125StoreNamespaceSlugRoute: typeof Char123LocaleChar125StoreNamespaceSlugRoute
   Char123LocaleChar125CollectionsIdIndexRoute: typeof Char123LocaleChar125CollectionsIdIndexRoute
@@ -1945,6 +2029,7 @@ interface Char123LocaleChar125RouteChildren {
 }
 
 const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
+  Char123LocaleChar1252026Route: Char123LocaleChar1252026Route,
   Char123LocaleChar125AboutRoute: Char123LocaleChar125AboutRoute,
   Char123LocaleChar125AndroidBetaRoute: Char123LocaleChar125AndroidBetaRoute,
   Char123LocaleChar125DashboardRoute: Char123LocaleChar125DashboardRoute,
@@ -1979,6 +2064,7 @@ const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
     Char123LocaleChar125ProfileIdRouteWithChildren,
   Char123LocaleChar125PromotionsIdRoute: Char123LocaleChar125PromotionsIdRoute,
   Char123LocaleChar125SalesIdRoute: Char123LocaleChar125SalesIdRoute,
+  Char123LocaleChar125SalesHistoryRoute: Char123LocaleChar125SalesHistoryRoute,
   Char123LocaleChar125SandboxesIdRoute:
     Char123LocaleChar125SandboxesIdRouteWithChildren,
   Char123LocaleChar125SellersIdRoute: Char123LocaleChar125SellersIdRoute,
@@ -1989,6 +2075,8 @@ const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
   Char123LocaleChar125TagsIdRoute: Char123LocaleChar125TagsIdRoute,
   Char123LocaleChar125TechnologiesIdRoute:
     Char123LocaleChar125TechnologiesIdRoute,
+  Char123LocaleChar125YearInReviewYearRoute:
+    Char123LocaleChar125YearInReviewYearRoute,
   Char123LocaleChar125BlogIndexRoute: Char123LocaleChar125BlogIndexRoute,
   Char123LocaleChar125ChangelogIndexRoute:
     Char123LocaleChar125ChangelogIndexRoute,
@@ -1999,6 +2087,8 @@ const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
   Char123LocaleChar125HardwareIndexRoute:
     Char123LocaleChar125HardwareIndexRoute,
   Char123LocaleChar125SalesIndexRoute: Char123LocaleChar125SalesIndexRoute,
+  Char123LocaleChar125YearInReviewIndexRoute:
+    Char123LocaleChar125YearInReviewIndexRoute,
   Char123LocaleChar125CollectionsIdWeekRoute:
     Char123LocaleChar125CollectionsIdWeekRouteWithChildren,
   Char123LocaleChar125StoreNamespaceSlugRoute:

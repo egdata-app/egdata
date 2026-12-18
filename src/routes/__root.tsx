@@ -485,14 +485,14 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       </head>
       <body className="antialiased">
         <GlobalBackground />
-        <div className="md:container relative z-[1] mx-auto overflow-x-clip">
+        <div className="relative z-[1] overflow-x-clip">
           <LocaleProvider initialLocale={locale} initialTimezone={timezone}>
             <CountryProvider defaultCountry={country || "US"}>
               <FeatureFlagsProvider initialFlags={resolvedFeatureFlags}>
                 <CompareProvider>
                   <SearchProvider>
                     <Navbar />
-                    <div className="pt-6">
+                    <div className="md:container mx-auto pt-6">
                       <PreferencesProvider>
                         <CookiesProvider
                           initialSelection={analyticsCookies as unknown as CookiesSelection}

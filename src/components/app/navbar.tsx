@@ -423,246 +423,255 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 flex h-16 w-full shrink-0 items-center px-4 md:px-6 gap-2 border-b border-border/50 bg-background/85 backdrop-blur-md">
-      <SheetTrigger isOpen={sheetOpen} onOpenChange={setSheetOpen}>
-        <Button variant="outline" size="icon" className="lg:hidden">
-          <MenuIcon className="h-5 w-5" />
-          <span className="sr-only">{t("nav.toggleMenu")}</span>
-        </Button>
-        <SheetContent side="left" className="flex w-[300px] flex-col gap-0 p-0 sm:w-[360px]">
-          <SheetHeader className="flex-row items-center space-y-0 border-b border-border/50 p-4 pr-12 text-left">
-            <Link to="/{-$locale}" className="flex items-center gap-2">
-              <img
-                src="https://cdn.egdata.app/logo_simple_white_clean.png"
-                alt={t("nav.logoAlt")}
-                width={32}
-                height={32}
+    <header className="sticky top-0 z-50 h-16 w-full shrink-0 border-b border-border/50 bg-background/85 backdrop-blur-md">
+      <div className="md:container mx-auto flex h-full w-full items-center gap-2 px-4 md:px-6">
+        <SheetTrigger isOpen={sheetOpen} onOpenChange={setSheetOpen}>
+          <Button variant="outline" size="icon" className="lg:hidden">
+            <MenuIcon className="h-5 w-5" />
+            <span className="sr-only">{t("nav.toggleMenu")}</span>
+          </Button>
+          <SheetContent side="left" className="flex w-[300px] flex-col gap-0 p-0 sm:w-[360px]">
+            <SheetHeader className="flex-row items-center space-y-0 border-b border-border/50 p-4 pr-12 text-left">
+              <Link to="/{-$locale}" className="flex items-center gap-2">
+                <img
+                  src="https://cdn.egdata.app/logo_simple_white_clean.png"
+                  alt={t("nav.logoAlt")}
+                  width={32}
+                  height={32}
+                />
+                <SheetTitle className="text-lg text-foreground font-display font-bold tracking-tight">
+                  {t("common.appName")}
+                </SheetTitle>
+              </Link>
+            </SheetHeader>
+            <div className="p-4 pb-2">
+              <button
+                type="button"
+                onClick={handleSearchClick}
+                className="flex h-10 w-full cursor-text items-center gap-2 rounded-md border border-border/60 bg-card/40 px-3 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+              >
+                <SearchIcon className="h-4 w-4 shrink-0" />
+                <span className="truncate">{t("common.searchPlaceholder")}</span>
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto p-4 pt-2" aria-label={t("nav.toggleMenu")}>
+              <Accordion className="w-full">
+                <AccordionItem id="explore" className="border-b-0">
+                  <AccordionTrigger className={cn(mobileRowClass, "w-full hover:no-underline")}>
+                    <span className="flex items-center gap-3">
+                      <CompassIcon
+                        className="h-4 w-4 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      {t("nav.explore")}
+                    </span>
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-0">
+                    <MobileExploreMenu />
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+              <div className="my-2 border-t border-border/50" aria-hidden="true" />
+              <MobileNavLink
+                to="/{-$locale}/search"
+                icon={LayoutGridIcon}
+                label={t("nav.browse")}
               />
-              <SheetTitle className="text-lg text-foreground font-display font-bold tracking-tight">
-                {t("common.appName")}
-              </SheetTitle>
-            </Link>
-          </SheetHeader>
-          <div className="p-4 pb-2">
-            <button
-              type="button"
-              onClick={handleSearchClick}
-              className="flex h-10 w-full cursor-text items-center gap-2 rounded-md border border-border/60 bg-card/40 px-3 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
-            >
-              <SearchIcon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{t("common.searchPlaceholder")}</span>
-            </button>
-          </div>
-          <nav className="flex-1 overflow-y-auto p-4 pt-2" aria-label={t("nav.toggleMenu")}>
-            <Accordion className="w-full">
-              <AccordionItem id="explore" className="border-b-0">
-                <AccordionTrigger className={cn(mobileRowClass, "w-full hover:no-underline")}>
-                  <span className="flex items-center gap-3">
-                    <CompassIcon
+              <MobileNavLink
+                to="/{-$locale}/freebies"
+                icon={GiftIcon}
+                label={t("nav.freeGamesItemTitle")}
+              />
+              <MobileNavLink to="/{-$locale}/sales" icon={TagIcon} label={t("nav.sales")} />
+              {blogEnabled && (
+                <MobileNavLink to="/{-$locale}/blog" icon={NewspaperIcon} label={t("nav.blog")} />
+              )}
+              <MobileNavLink
+                to="/{-$locale}/changelog"
+                icon={HistoryIcon}
+                label={t("nav.changelog")}
+              />
+              <MobileNavLink to="/{-$locale}/about" icon={InfoIcon} label={t("nav.about")} />
+            </nav>
+            <div className="border-t border-border/50 p-4">
+              {user ? (
+                <div className="mb-3 space-y-1">
+                  <div className="flex items-center gap-3 px-3 py-2">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage
+                        src={
+                          user.avatar?.medium
+                            ? user.avatar?.medium
+                            : `https://shared-static-prod.epicgames.com/epic-profile-icon/D8033C/${user.displayName[0].toUpperCase()}/icon.png?size=512`
+                        }
+                      />
+                      <AvatarFallback>{user.displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                    <span className="truncate text-sm font-medium">{user.displayName}</span>
+                  </div>
+                  <a href="/dashboard" className={mobileRowClass}>
+                    <LayoutDashboardIcon
                       className="h-4 w-4 shrink-0 text-muted-foreground"
                       aria-hidden="true"
                     />
-                    {t("nav.explore")}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="pb-0">
-                  <MobileExploreMenu />
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-            <div className="my-2 border-t border-border/50" aria-hidden="true" />
-            <MobileNavLink to="/{-$locale}/search" icon={LayoutGridIcon} label={t("nav.browse")} />
-            <MobileNavLink
-              to="/{-$locale}/freebies"
-              icon={GiftIcon}
-              label={t("nav.freeGamesItemTitle")}
-            />
-            <MobileNavLink to="/{-$locale}/sales" icon={TagIcon} label={t("nav.sales")} />
-            {blogEnabled && (
-              <MobileNavLink to="/{-$locale}/blog" icon={NewspaperIcon} label={t("nav.blog")} />
-            )}
-            <MobileNavLink
-              to="/{-$locale}/changelog"
-              icon={HistoryIcon}
-              label={t("nav.changelog")}
-            />
-            <MobileNavLink to="/{-$locale}/about" icon={InfoIcon} label={t("nav.about")} />
-          </nav>
-          <div className="border-t border-border/50 p-4">
-            {user ? (
-              <div className="mb-3 space-y-1">
-                <div className="flex items-center gap-3 px-3 py-2">
-                  <Avatar className="h-8 w-8">
-                    <AvatarImage
-                      src={
-                        user.avatar?.medium
-                          ? user.avatar?.medium
-                          : `https://shared-static-prod.epicgames.com/epic-profile-icon/D8033C/${user.displayName[0].toUpperCase()}/icon.png?size=512`
-                      }
+                    <span className="truncate">{t("nav.dashboard")}</span>
+                  </a>
+                  <a href="/auth/logout" className={mobileRowClass}>
+                    <LogOutIcon
+                      className="h-4 w-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
                     />
-                    <AvatarFallback>{user.displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
-                  </Avatar>
-                  <span className="truncate text-sm font-medium">{user.displayName}</span>
+                    <span className="truncate">{t("nav.logout")}</span>
+                  </a>
+                  <div className="my-2 border-t border-border/50" aria-hidden="true" />
                 </div>
-                <a href="/dashboard" className={mobileRowClass}>
-                  <LayoutDashboardIcon
-                    className="h-4 w-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{t("nav.dashboard")}</span>
-                </a>
-                <a href="/auth/logout" className={mobileRowClass}>
-                  <LogOutIcon
-                    className="h-4 w-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{t("nav.logout")}</span>
-                </a>
-                <div className="my-2 border-t border-border/50" aria-hidden="true" />
-              </div>
-            ) : (
-              <button
-                type="button"
-                className={cn(mobileRowClass, "mb-3 w-full")}
-                onClick={async () => {
-                  await authClient.signIn.social({
-                    provider: "epic",
-                  });
-                }}
-              >
-                <LogInIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span className="truncate">{t("nav.signIn")}</span>
-              </button>
-            )}
-            <DiscordBotPopover />
-          </div>
-        </SheetContent>
-      </SheetTrigger>
-      <Link to="/{-$locale}" className="hidden lg:flex justify-center items-center">
-        <img
-          src="https://cdn.egdata.app/logo_simple_white_clean.png"
-          alt={t("nav.logoAlt")}
-          width={32}
-          height={32}
-        />
-        <span className="text-lg text-foreground font-display font-bold tracking-tight ml-2">
-          {t("common.appName")}
-        </span>
-      </Link>
-      <NavigationMenu className="hidden lg:flex">
-        <NavigationMenuList>
-          {visibleRoutes.map((route) => {
-            if (route.component) {
-              return (
-                <NavigationMenuItem key={route.nameKey} className="bg-transparent">
-                  <NavigationMenuTrigger
-                    onClick={() => {
-                      if (route.href) {
-                        navigate({
-                          to: route.href,
-                        });
-                      }
-                    }}
-                    className={cn(
-                      "bg-transparent text-sm font-medium",
-                      "hover:text-primary z-50",
-                      "active:text-primary data-[active]:text-primary data-[state=open]:text-primary",
-                    )}
-                  >
-                    {t(route.nameKey)}
-                  </NavigationMenuTrigger>
-                  <NavigationMenuContent>{route.component()}</NavigationMenuContent>
-                </NavigationMenuItem>
-              );
-            }
-
-            return (
-              <NavigationMenuLink key={route.nameKey} asChild>
-                <Link
-                  key={route.nameKey}
-                  to={route.href}
-                  className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
+              ) : (
+                <button
+                  type="button"
+                  className={cn(mobileRowClass, "mb-3 w-full")}
+                  onClick={async () => {
+                    await authClient.signIn.social({
+                      provider: "epic",
+                    });
+                  }}
                 >
-                  {route.icon && <img src={route.icon} alt="" className="w-4 h-4" />}
-                  {t(route.nameKey)}
-                </Link>
-              </NavigationMenuLink>
-            );
-          })}
-          <DiscordBotPopover />
-        </NavigationMenuList>
-      </NavigationMenu>
-      <div className="ml-auto flex min-w-0 items-center gap-2 md:gap-3">
-        <button
-          type="button"
-          className="hidden min-w-0 cursor-text items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground lg:inline-flex lg:h-9 lg:max-w-[200px] xl:max-w-none"
-          onClick={handleSearchClick}
-        >
-          <SearchIcon className="h-4 w-4 shrink-0" />
-          <span className="min-w-0 truncate">{t("common.searchPlaceholder")}</span>
-          <kbd className="ml-1 hidden h-5 shrink-0 items-center gap-0.5 rounded-full border border-border/70 bg-background/70 px-2 text-[0.7rem] text-muted-foreground xl:inline-flex">
-            ⌘K
-          </kbd>
-        </button>
-        <CountriesSelector />
-        <LocaleSelector />
-        {user && (
-          <DropdownMenuTrigger>
-            <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
-              <Avatar>
-                <AvatarImage
-                  src={
-                    user.avatar?.medium
-                      ? user.avatar?.medium
-                      : `https://shared-static-prod.epicgames.com/epic-profile-icon/D8033C/${user.displayName[0].toUpperCase()}/icon.png?size=512`
-                  }
-                />
-                <AvatarFallback>{user.displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
-              </Avatar>
-            </Button>
-            <DropdownMenu placement="bottom end">
-              <DropdownMenuLabel>
-                <span className="text-muted-foreground">
-                  {t("nav.helloUser", { name: user.displayName })}
-                </span>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem href="/dashboard" className="cursor-pointer">
-                {t("nav.dashboard")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem href="/auth/logout" className="cursor-pointer">
-                {t("nav.logout")}
-              </DropdownMenuItem>
-            </DropdownMenu>
-          </DropdownMenuTrigger>
-        )}
-        {!user && (
-          <Avatar
-            className="cursor-pointer"
-            onClick={async () => {
-              await authClient.signIn.social({
-                provider: "epic",
-              });
-            }}
+                  <LogInIcon
+                    className="h-4 w-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{t("nav.signIn")}</span>
+                </button>
+              )}
+              <DiscordBotPopover />
+            </div>
+          </SheetContent>
+        </SheetTrigger>
+        <Link to="/{-$locale}" className="hidden lg:flex justify-center items-center">
+          <img
+            src="https://cdn.egdata.app/logo_simple_white_clean.png"
+            alt={t("nav.logoAlt")}
+            width={32}
+            height={32}
+          />
+          <span className="text-lg text-foreground font-display font-bold tracking-tight ml-2">
+            {t("common.appName")}
+          </span>
+        </Link>
+        <NavigationMenu className="hidden lg:flex">
+          <NavigationMenuList>
+            {visibleRoutes.map((route) => {
+              if (route.component) {
+                return (
+                  <NavigationMenuItem key={route.nameKey} className="bg-transparent">
+                    <NavigationMenuTrigger
+                      onClick={() => {
+                        if (route.href) {
+                          navigate({
+                            to: route.href,
+                          });
+                        }
+                      }}
+                      className={cn(
+                        "bg-transparent text-sm font-medium",
+                        "hover:text-primary z-50",
+                        "active:text-primary data-[active]:text-primary data-[state=open]:text-primary",
+                      )}
+                    >
+                      {t(route.nameKey)}
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>{route.component()}</NavigationMenuContent>
+                  </NavigationMenuItem>
+                );
+              }
+
+              return (
+                <NavigationMenuLink key={route.nameKey} asChild>
+                  <Link
+                    key={route.nameKey}
+                    to={route.href}
+                    className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
+                  >
+                    {route.icon && <img src={route.icon} alt="" className="w-4 h-4" />}
+                    {t(route.nameKey)}
+                  </Link>
+                </NavigationMenuLink>
+              );
+            })}
+            <DiscordBotPopover />
+          </NavigationMenuList>
+        </NavigationMenu>
+        <div className="ml-auto flex min-w-0 items-center gap-2 md:gap-3">
+          <button
+            type="button"
+            className="hidden min-w-0 cursor-text items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground lg:inline-flex lg:h-9 lg:max-w-[200px] xl:max-w-none"
+            onClick={handleSearchClick}
           >
-            <AvatarFallback>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="size-5"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </AvatarFallback>
-          </Avatar>
-        )}
-        <ComparisonPortal />
+            <SearchIcon className="h-4 w-4 shrink-0" />
+            <span className="min-w-0 truncate">{t("common.searchPlaceholder")}</span>
+            <kbd className="ml-1 hidden h-5 shrink-0 items-center gap-0.5 rounded-full border border-border/70 bg-background/70 px-2 text-[0.7rem] text-muted-foreground xl:inline-flex">
+              ⌘K
+            </kbd>
+          </button>
+          <CountriesSelector />
+          <LocaleSelector />
+          {user && (
+            <DropdownMenuTrigger>
+              <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
+                <Avatar>
+                  <AvatarImage
+                    src={
+                      user.avatar?.medium
+                        ? user.avatar?.medium
+                        : `https://shared-static-prod.epicgames.com/epic-profile-icon/D8033C/${user.displayName[0].toUpperCase()}/icon.png?size=512`
+                    }
+                  />
+                  <AvatarFallback>{user.displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
+                </Avatar>
+              </Button>
+              <DropdownMenu placement="bottom end">
+                <DropdownMenuLabel>
+                  <span className="text-muted-foreground">
+                    {t("nav.helloUser", { name: user.displayName })}
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem href="/dashboard" className="cursor-pointer">
+                  {t("nav.dashboard")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem href="/auth/logout" className="cursor-pointer">
+                  {t("nav.logout")}
+                </DropdownMenuItem>
+              </DropdownMenu>
+            </DropdownMenuTrigger>
+          )}
+          {!user && (
+            <Avatar
+              className="cursor-pointer"
+              onClick={async () => {
+                await authClient.signIn.social({
+                  provider: "epic",
+                });
+              }}
+            >
+              <AvatarFallback>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="size-5"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M7.5 6a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM3.751 20.105a8.25 8.25 0 0 1 16.498 0 .75.75 0 0 1-.437.695A18.683 18.683 0 0 1 12 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 0 1-.437-.695Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </AvatarFallback>
+            </Avatar>
+          )}
+          <ComparisonPortal />
+        </div>
       </div>
     </header>
   );

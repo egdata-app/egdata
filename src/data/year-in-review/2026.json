@@ -1,0 +1,3346 @@
+{
+  "year": 2026,
+  "generatedAt": "2026-12-18T14:06:02.210Z",
+  "coverageStartDate": "2026-01-01",
+  "coverageEndDate": "2026-12-18",
+  "isFinal": false,
+  "hero": {
+    "newReleases": 1573,
+    "newCreations": 1693,
+    "totalGiveaways": 137,
+    "pcGiveaways": 89,
+    "mobileGiveaways": 48,
+    "giveawayValueByRegion": {
+      "US": {
+        "amount": 203520,
+        "currencyCode": "USD"
+      },
+      "EURO": {
+        "amount": 188149,
+        "currencyCode": "EUR"
+      },
+      "GB": {
+        "amount": 165407,
+        "currencyCode": "GBP"
+      },
+      "JP": {
+        "amount": 212173,
+        "currencyCode": "JPY"
+      },
+      "BR": {
+        "amount": 548011,
+        "currencyCode": "BRL"
+      },
+      "CA": {
+        "amount": 241172,
+        "currencyCode": "CAD"
+      },
+      "AU": {
+        "amount": 285735,
+        "currencyCode": "AUD"
+      }
+    },
+    "priceChangesTracked": 12140232,
+    "verifiedBuildsIndexed": 1763
+  },
+  "freeGames": {
+    "totalSlots": 137,
+    "uniqueOffers": 133,
+    "repeatedSlots": 11,
+    "pcSlots": 89,
+    "mobileSlots": 48,
+    "androidSlots": 48,
+    "iosSlots": 48,
+    "byMonth": [
+      {
+        "month": 1,
+        "pc": 7,
+        "mobile": 5,
+        "valueUsd": 17738
+      },
+      {
+        "month": 2,
+        "pc": 8,
+        "mobile": 4,
+        "valueUsd": 17288
+      },
+      {
+        "month": 3,
+        "pc": 9,
+        "mobile": 4,
+        "valueUsd": 18489
+      },
+      {
+        "month": 4,
+        "pc": 7,
+        "mobile": 5,
+        "valueUsd": 14789
+      },
+      {
+        "month": 5,
+        "pc": 8,
+        "mobile": 4,
+        "valueUsd": 22388
+      },
+      {
+        "month": 6,
+        "pc": 8,
+        "mobile": 4,
+        "valueUsd": 19788
+      },
+      {
+        "month": 7,
+        "pc": 9,
+        "mobile": 4,
+        "valueUsd": 22187
+      },
+      {
+        "month": 8,
+        "pc": 7,
+        "mobile": 4,
+        "valueUsd": 15890
+      },
+      {
+        "month": 9,
+        "pc": 7,
+        "mobile": 4,
+        "valueUsd": 13689
+      },
+      {
+        "month": 10,
+        "pc": 10,
+        "mobile": 5,
+        "valueUsd": 25485
+      },
+      {
+        "month": 11,
+        "pc": 6,
+        "mobile": 4,
+        "valueUsd": 9692
+      },
+      {
+        "month": 12,
+        "pc": 3,
+        "mobile": 1,
+        "valueUsd": 6097
+      }
+    ],
+    "topSellers": [
+      {
+        "sellerId": "o-yw5ga5z854qs64ld82qey3dz2d7z32",
+        "name": "Plug In Digital SAS",
+        "count": 9
+      },
+      {
+        "sellerId": "o-p2r3ev92ukcxb6xl3jfc52cqvmwpn5",
+        "name": "Playdigious",
+        "count": 7
+      },
+      {
+        "sellerId": "o-v7c8xq9bmhtqhakulz7lrptnz8b628",
+        "name": "White Thorn Digital",
+        "count": 7
+      },
+      {
+        "sellerId": "o-vzv8n7jse99sluj4vaa8522rh45cvg",
+        "name": "Akupara Games",
+        "count": 6
+      },
+      {
+        "sellerId": "o-bhpk86rgthezed539g3hb5avacecqt",
+        "name": "Atari",
+        "count": 4
+      },
+      {
+        "sellerId": "o-83e82fecwnr2s4jzm3gw3dd428lhnn",
+        "name": "BancyCo",
+        "count": 4
+      },
+      {
+        "sellerId": "o-7jby5x5ez3xmyf5qhgur72hlye379e",
+        "name": "Goblinz Studio SAS",
+        "count": 4
+      },
+      {
+        "sellerId": "o-pc4ubv4cz3zqmbu63wfgl4akadwkde",
+        "name": "Yak & Co",
+        "count": 4
+      }
+    ],
+    "highlights": [
+      {
+        "offerId": "cf74202d25fb4028982ba0df88c5a54e",
+        "namespace": "5c10bee95e764d44bb35230a61aaf869",
+        "fallbackTitle": "Sunderfolk - Standard Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/71c943751e9642c3918ba6b20ebe4b13/sunderfolk-19wvx.png",
+        "sellerName": "Dreamhaven, Inc.",
+        "category": "highest-value",
+        "valueUsd": 4999,
+        "startDate": "2026-05-14T15:00:00.000Z"
+      },
+      {
+        "offerId": "a9748abde1c94b66aae5250bb9fc5503",
+        "namespace": "7e508f543b05465abe3a935960eb70ac",
+        "fallbackTitle": "Idle Champions of the Forgotten Realms",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/a53f91e55c6840018cb5de0b204f1ad9/idle-champions-of-the-forgotten-realms-1wm6a.png",
+        "sellerName": "Codename Entertainment",
+        "category": "most-repeated",
+        "valueUsd": 0,
+        "repeatCount": 7,
+        "startDate": "2026-11-05T16:00:00.000Z"
+      },
+      {
+        "offerId": "ebd1c03e942343659114f960c614b0d2",
+        "namespace": "27889a9762154a4db7cb5feefbd0f842",
+        "fallbackTitle": "Galaxy Kart",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/fbeed7cfd1524dbf80f272cca866a506/galaxy-kart-16oy9.png",
+        "sellerName": "Naked Monkey Ltda. ME (dba. VRMonkey)",
+        "category": "mobile",
+        "valueUsd": 1999,
+        "startDate": "2026-10-29T15:47:00.000Z"
+      },
+      {
+        "offerId": "b5d4165634b946f2a40e5162a7b6288f",
+        "namespace": "d5241c76f178492ea1540fce45616757",
+        "fallbackTitle": "My Time at Sandrock",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/e65d8864e0e84d6eb7fe228b2041c15f/EGS_MyTimeatSandrock_PatheaGames_S2_1200x1600-2b9676663f5d2becfd7e343c719e454a",
+        "sellerName": "Epic Dev Test Account",
+        "category": "holiday-mystery",
+        "valueUsd": 0,
+        "startDate": "2026-12-17T16:00:00.000Z"
+      }
+    ],
+    "allGiveaways": [
+      {
+        "offerId": "b5d4165634b946f2a40e5162a7b6288f",
+        "namespace": "d5241c76f178492ea1540fce45616757",
+        "fallbackTitle": "My Time at Sandrock",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/e65d8864e0e84d6eb7fe228b2041c15f/EGS_MyTimeatSandrock_PatheaGames_S2_1200x1600-2b9676663f5d2becfd7e343c719e454a",
+        "sellerName": "Epic Dev Test Account",
+        "startDate": "2026-12-17T16:00:00.000Z",
+        "endDate": "2026-12-18T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 0
+      },
+      {
+        "offerId": "7b2e983c6a1e4d08865afcdaf150decc",
+        "namespace": "0c05e0889c3e42a4be1d81077d6e653a",
+        "fallbackTitle": "Skull and Bones Deluxe Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/0c05e0889c3e42a4be1d81077d6e653a/EGST_StorePortrait_1200x1600_1200x1600-a4d44d021eb64dff871dc2cdb10c390a",
+        "sellerName": "Ubisoft Entertainment",
+        "startDate": "2026-12-10T16:00:00.000Z",
+        "endDate": "2026-12-17T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 3999
+      },
+      {
+        "offerId": "687971660625495daedc0575cbdc93f1",
+        "namespace": "e8f54b457ad74180a20ae88028ae45a6",
+        "fallbackTitle": "Hidden around the World",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/cdf1c3552b43498c90edd711d6808ea1/hidden-around-the-world-rhkmw.png",
+        "sellerName": "Ogre Pixel",
+        "startDate": "2026-12-03T16:50:00.000Z",
+        "endDate": "2026-12-10T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 299
+      },
+      {
+        "offerId": "72bd05148adb4e2cacb8b2efaa4c0297",
+        "namespace": "ca2e8ee2cacc4b69abd275a50422b010",
+        "fallbackTitle": "Strange Antiquities",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/d0e3b7c3690c485ca7a435d298262ab2/strange-antiquities-1ozyj.png",
+        "sellerName": "Iceberg Interactive",
+        "startDate": "2026-12-03T16:00:00.000Z",
+        "endDate": "2026-12-10T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1799
+      },
+      {
+        "offerId": "06efd0ae3b86484d81df987811639e07",
+        "namespace": "f0f423b22ddd4b7eb6478868e96a7c4e",
+        "fallbackTitle": "A Tiny Sticker Tale",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/c6c836321fcc42629df46f057b796cc7/a-tiny-sticker-tale-snyhu.png",
+        "sellerName": "Ogre Pixel",
+        "startDate": "2026-11-26T16:59:00.000Z",
+        "endDate": "2026-12-03T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 399
+      },
+      {
+        "offerId": "0623017cf9f341efbe07557f46beb4e8",
+        "namespace": "bda8d2133655435982b9118972792328",
+        "fallbackTitle": "Firestone – Idle Clicker Online RPG",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/69576a28f7154fe9a0dce97508da5163/firestone-online-idle-rpg-8wivv.jpg",
+        "sellerName": "AM Holyday Studios Ltd",
+        "startDate": "2026-11-26T16:00:00.000Z",
+        "endDate": "2026-12-03T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": true,
+        "originalPriceUsd": 0
+      },
+      {
+        "offerId": "f0a333114190492c84a9decd2bb43875",
+        "namespace": "7e95faaa77054b80828dd7d64bbeb4ff",
+        "fallbackTitle": "Bread and Fred",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/545b4dd8bb364c12b719268198a93ef3/bread-and-fred-pr4o2.jpg",
+        "sellerName": "Atari",
+        "startDate": "2026-11-26T16:00:00.000Z",
+        "endDate": "2026-12-03T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "a64debf3537943b7b659381aa7590688",
+        "namespace": "4385ab59e5354baf969098fbe1efd59f",
+        "fallbackTitle": "Lonesome Village",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/571d12daaea54561aa8bc7e0fb0c6123/lonesome-village-rwg2l.jpg",
+        "sellerName": "Ogre Pixel",
+        "startDate": "2026-11-19T16:46:00.000Z",
+        "endDate": "2026-11-26T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "1f9a12b06b4f437790b6913ad136a08c",
+        "namespace": "3d6441ab9d4246208bc97d7babf664b5",
+        "fallbackTitle": "Mark of the Deep",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/83a240506a884c10ad8fb99694e57a0d/mark-of-the-deep-1lope.png",
+        "sellerName": "Light Up Games",
+        "startDate": "2026-11-19T16:00:00.000Z",
+        "endDate": "2026-11-26T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "728cf05d10c14ce688b437165862c6b2",
+        "namespace": "02d659f31e1c43a78c43fd9fd9edc089",
+        "fallbackTitle": "Knightica",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/357100ca5613420e98208c5f14585e9d/knightica-1m6b7.png",
+        "sellerName": "Goblinz Studio SAS",
+        "startDate": "2026-11-12T16:47:00.000Z",
+        "endDate": "2026-11-19T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "9975548b6d404a94b8a9bdb34cad49e9",
+        "namespace": "02d659f31e1c43a78c43fd9fd9edc089",
+        "fallbackTitle": "Knightica",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/357100ca5613420e98208c5f14585e9d/knightica-1xc3d.png",
+        "sellerName": "Goblinz Studio SAS",
+        "startDate": "2026-11-12T16:00:00.000Z",
+        "endDate": "2026-11-19T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "17c98e8e31324538ada224b5b87fee07",
+        "namespace": "3766493c9a6d4172b7f283eec441df0a",
+        "fallbackTitle": "Chants of Sennaar",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/f7657876fce54ba3bc14987fbb705037/chants-of-sennaar-6m6pt.png",
+        "sellerName": "Playdigious",
+        "startDate": "2026-11-05T16:45:00.000Z",
+        "endDate": "2026-11-12T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 799
+      },
+      {
+        "offerId": "a9748abde1c94b66aae5250bb9fc5503",
+        "namespace": "7e508f543b05465abe3a935960eb70ac",
+        "fallbackTitle": "Idle Champions of the Forgotten Realms",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/a53f91e55c6840018cb5de0b204f1ad9/idle-champions-of-the-forgotten-realms-1wm6a.png",
+        "sellerName": "Codename Entertainment",
+        "startDate": "2026-11-05T16:00:00.000Z",
+        "endDate": "2026-11-12T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": true,
+        "originalPriceUsd": 0
+      },
+      {
+        "offerId": "3be0a0d8479946d78f60d90c9442a0b4",
+        "namespace": "27e33143fc9e4de8bbf76782292933d4",
+        "fallbackTitle": "Flotsam",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/5c36b876e80d4285b9993947efeeaf2b/flotsam-12rh8.jpg",
+        "sellerName": "Pajama Llama Games",
+        "startDate": "2026-11-05T16:00:00.000Z",
+        "endDate": "2026-11-12T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "ebd1c03e942343659114f960c614b0d2",
+        "namespace": "27889a9762154a4db7cb5feefbd0f842",
+        "fallbackTitle": "Galaxy Kart",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/fbeed7cfd1524dbf80f272cca866a506/galaxy-kart-16oy9.png",
+        "sellerName": "Naked Monkey Ltda. ME (dba. VRMonkey)",
+        "startDate": "2026-10-29T15:47:00.000Z",
+        "endDate": "2026-11-05T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "4e469c7d8bbf49bcabc2c07127d3d946",
+        "namespace": "489af623d8284d518502f8ee9d33b828",
+        "fallbackTitle": "Sorry We're Closed",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/9ab7eaaeb2f041969b350955b789f0f7/sorry-were-closed-16sj7.png",
+        "sellerName": "Akupara Games",
+        "startDate": "2026-10-29T15:00:00.000Z",
+        "endDate": "2026-11-05T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": true,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "4e469c7d8bbf49bcabc2c07127d3d946",
+        "namespace": "489af623d8284d518502f8ee9d33b828",
+        "fallbackTitle": "Sorry We're Closed",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/9ab7eaaeb2f041969b350955b789f0f7/sorry-were-closed-16sj7.png",
+        "sellerName": "Akupara Games",
+        "startDate": "2026-10-29T15:00:00.000Z",
+        "endDate": "2026-11-05T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": true,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "b4363ca6c155415da6d2686d117b9eca",
+        "namespace": "c7e46cce751b40b6937e878abd0fc531",
+        "fallbackTitle": "Home - A Unique Horror Adventure",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/46fc0cdb9f164a848e916249a8f68fc7/home-1tmpu.png",
+        "sellerName": "BancyCo",
+        "startDate": "2026-10-22T15:48:00.000Z",
+        "endDate": "2026-10-29T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 299
+      },
+      {
+        "offerId": "6aab3ddef4f84fbc9dd81c60f9d8549c",
+        "namespace": "156c17659ff0468bb533eba104a1f19f",
+        "fallbackTitle": "Sker Ritual",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/43d96f4437e34c87b7eff08831d1b1de/sker-ritual-4dco7.jpg",
+        "sellerName": "Skybound Game Studios, Inc.",
+        "startDate": "2026-10-22T15:00:00.000Z",
+        "endDate": "2026-10-29T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "06190191cede42afb633fe89ef08c27e",
+        "namespace": "c7e46cce751b40b6937e878abd0fc531",
+        "fallbackTitle": "Home - A Unique Horror Adventure",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/46fc0cdb9f164a848e916249a8f68fc7/home-14ws1.png",
+        "sellerName": "BancyCo",
+        "startDate": "2026-10-22T15:00:00.000Z",
+        "endDate": "2026-10-29T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "78da9f9f97694aebb79a5c6f1fd73b78",
+        "namespace": "45f125178d8c4bc18e1827a307bcc5c0",
+        "fallbackTitle": "Agent A: A puzzle in disguise",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/45db4fbe68fe43f4b025dec2014d42e7/agent-a-a-puzzle-in-disguise-aupbv.png",
+        "sellerName": "Yak & Co",
+        "startDate": "2026-10-15T15:52:00.000Z",
+        "endDate": "2026-10-22T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 599
+      },
+      {
+        "offerId": "db1202a30c5541dd99cdf54c918a9348",
+        "namespace": "45f125178d8c4bc18e1827a307bcc5c0",
+        "fallbackTitle": "Agent A: A puzzle in disguise",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/45db4fbe68fe43f4b025dec2014d42e7/agent-a-a-puzzle-in-disguise-gqv76.png",
+        "sellerName": "Yak & Co",
+        "startDate": "2026-10-15T15:00:00.000Z",
+        "endDate": "2026-10-22T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "6a846880836044a2adad614ac771f487",
+        "namespace": "a0c80bf673a548bc97b4bb25abfaf2b4",
+        "fallbackTitle": "Bad Cheese",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/6cbb0e3805c4436bafd028cafff48307/bad-cheese-kcgyv.png",
+        "sellerName": "FEARDEMIC sp. z o.o.",
+        "startDate": "2026-10-15T15:00:00.000Z",
+        "endDate": "2026-10-22T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1299
+      },
+      {
+        "offerId": "dec6eafbe23f4ae2896f3ec0d3310816",
+        "namespace": "6fe6ca3e7dae48ac80f9b5cd7b8947e5",
+        "fallbackTitle": "The Big Con",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/18e7235bae77408c9224ee8e25d23456/thebigconmobile-ajbvn.jpg",
+        "sellerName": "Mighty Yell Studios",
+        "startDate": "2026-10-08T15:50:00.000Z",
+        "endDate": "2026-10-15T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 599
+      },
+      {
+        "offerId": "cb733f3432db46bca94965b422c33ede",
+        "namespace": "436099305a2249a8bbe4d9113fc41d53",
+        "fallbackTitle": "Out of Sight",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/6e1bf54cfa6344c89d41e4e7af036ac9/out-of-sight-tfgmv.jpg",
+        "sellerName": "The Gang Studio AB",
+        "startDate": "2026-10-08T15:00:00.000Z",
+        "endDate": "2026-10-15T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "af6b823b8698465f9aedc3bddf2e8686",
+        "namespace": "bfb80547289b477193ce3b14d83cd292",
+        "fallbackTitle": "TerraScape",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/a740a2eed807469f88b9dff17e7cd3a3/terrascape-x908b.png",
+        "sellerName": "Bitfall Studios GmbH",
+        "startDate": "2026-10-08T15:00:00.000Z",
+        "endDate": "2026-10-15T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1699
+      },
+      {
+        "offerId": "89131e73045d4c5b935dbc9834fc7b4a",
+        "namespace": "db665435888341f69ec556d5408e7798",
+        "fallbackTitle": "Bridge Constructor Studio",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/f1d15131f52f4ef7bc917ac348e2fe9d/bridge-constructor-studio-1jh6w.jpg",
+        "sellerName": "Headup Gmbh",
+        "startDate": "2026-10-01T15:51:00.000Z",
+        "endDate": "2026-10-08T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "af4c34934afe4db0870b8a1d82dceb94",
+        "namespace": "9bd512d68e3143909842932ac45a4182",
+        "fallbackTitle": "BURIED STARS",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/e2dc55c2709641a18fc37ef7ce32cfdd/buried-stars-yijfe.png",
+        "sellerName": "LINE Games Corporation",
+        "startDate": "2026-10-01T15:00:00.000Z",
+        "endDate": "2026-10-08T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 3999
+      },
+      {
+        "offerId": "7ae00c3e89174012b175cc73b4737723",
+        "namespace": "a90f2381d7aa48c09b4080515a9541cd",
+        "fallbackTitle": "System Shock 2: 25th Anniversary Remaster",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/690ff600d5134d9ab12c96862ed5257a/system-shock-2-25th-anniversary-remaster-15vqr.jpg",
+        "sellerName": "Atari",
+        "startDate": "2026-10-01T15:00:00.000Z",
+        "endDate": "2026-10-08T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2999
+      },
+      {
+        "offerId": "a1940eb85ff048ada66c02c3a8feabe1",
+        "namespace": "2bfd5ca43ef443739ada168e017e1b78",
+        "fallbackTitle": "Cardpocalypse",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b2209fe4081f490794ae55680b556cfc/cardpocalypse-jshwi.jpg",
+        "sellerName": "Gambrinous",
+        "startDate": "2026-09-24T15:46:00.000Z",
+        "endDate": "2026-10-01T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 599
+      },
+      {
+        "offerId": "6d99eae44d724baf84d6261a7a0f05d2",
+        "namespace": "36074aa6badf45698cced1a44e837fa2",
+        "fallbackTitle": "Mechabellum",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/131adc2288294d74aaff6a2f02b51d59/mechabellum-1jq5t.jpg",
+        "sellerName": "Dreamhaven, Inc.",
+        "startDate": "2026-09-24T15:00:00.000Z",
+        "endDate": "2026-10-01T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "7c14bf0cffdd43be968fdcf28e5af653",
+        "namespace": "a940fa38f001486a9884640924119576",
+        "fallbackTitle": "Astrea Six Sided Oracles",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/4515173972ae4444a2582bc690c150bd/download-astrea-six-sided-oracles-offer-av5rc.png",
+        "sellerName": "Akupara Games",
+        "startDate": "2026-09-24T15:00:00.000Z",
+        "endDate": "2026-10-01T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": true,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "bc7d594727444416b983f3747b2a8bdb",
+        "namespace": "f20a4eda0f2d486ea73cab8af1224e31",
+        "fallbackTitle": "Mindcop",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/984cdc148ea6423e866ca6e04a1b429f/mindcop-1ppb5.jpg",
+        "sellerName": "Plug In Digital SAS",
+        "startDate": "2026-09-17T15:47:00.000Z",
+        "endDate": "2026-09-24T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 599
+      },
+      {
+        "offerId": "b9ff3f98367a45cdac289dff6683a2bc",
+        "namespace": "59ff4d481277487d8c073166ba7612d3",
+        "fallbackTitle": "Shogun Showdown",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/450bcfdb9c00453394d7ccc2948ba5db/shogun-showdown-6ynli.jpg",
+        "sellerName": "Goblinz Studio SAS",
+        "startDate": "2026-09-17T15:00:00.000Z",
+        "endDate": "2026-09-24T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "8a20c6c8d5b5417e800c687e9d72013e",
+        "namespace": "f20a4eda0f2d486ea73cab8af1224e31",
+        "fallbackTitle": "Mindcop",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/984cdc148ea6423e866ca6e04a1b429f/mindcop-1ppb5.jpg",
+        "sellerName": "Plug In Digital SAS",
+        "startDate": "2026-09-17T15:00:00.000Z",
+        "endDate": "2026-09-24T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "cccd00ad19d6471682f9736bf0492c9f",
+        "namespace": "cb87ac984c3c4c19b0a4e3e89048f187",
+        "fallbackTitle": "Alone With You",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/04b7a1d78c904065b5c24f9e7816c99a/alone-with-you-awuh7.png",
+        "sellerName": "BancyCo",
+        "startDate": "2026-09-10T15:50:00.000Z",
+        "endDate": "2026-09-17T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "e9bb092228f544c582e2c9395fae96f3",
+        "namespace": "0cb5817d554740e8bedf9ceea32522bd",
+        "fallbackTitle": "Astral Ascent",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/974c8a587d714d8d9e0c3b0fefe61a35/astral-ascent-15n1j.jpg",
+        "sellerName": "Hibernian Workshop",
+        "startDate": "2026-09-10T15:00:00.000Z",
+        "endDate": "2026-09-17T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "c76046dddcdb43619c33ce0395941033",
+        "namespace": "639daf403b554ee9b02eee5eedafc302",
+        "fallbackTitle": "Luftrausers",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/85ddeeec9d4243b3a2d78aab87bfae7f/luftrausers-11phb.png",
+        "sellerName": "Devolver Digital, Inc.",
+        "startDate": "2026-09-10T15:00:00.000Z",
+        "endDate": "2026-09-17T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 999
+      },
+      {
+        "offerId": "48ab71c1112b47e08df0476564f74b2b",
+        "namespace": "9c7a70d78df948ddaf1b51722b16d6b8",
+        "fallbackTitle": "Evan's Remains",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/5e35f2ebdaec4ff5b7548ccc55d6c40b/evans-remains-mhuad.jpg",
+        "sellerName": "White Thorn Digital",
+        "startDate": "2026-09-03T15:45:00.000Z",
+        "endDate": "2026-09-10T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "b8cc76ce7d6645f0a282b843a072cc78",
+        "namespace": "cb87ac984c3c4c19b0a4e3e89048f187",
+        "fallbackTitle": "Alone With You",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/04b7a1d78c904065b5c24f9e7816c99a/alone-with-you-ven8l.png",
+        "sellerName": "BancyCo",
+        "startDate": "2026-09-03T15:00:00.000Z",
+        "endDate": "2026-09-10T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 999
+      },
+      {
+        "offerId": "e427b24483d2461e8ea2af4deebea32d",
+        "namespace": "0558e58003aa447a8ace48c3a0d53b54",
+        "fallbackTitle": "Down in Bermuda",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/77dba99a6e6245d19bb2fb552cb7590c/down-in-bermuda-1epzm.png",
+        "sellerName": "Yak & Co",
+        "startDate": "2026-08-27T15:48:00.000Z",
+        "endDate": "2026-09-03T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 599
+      },
+      {
+        "offerId": "8f1fcf01e32e4fd4b2ae0a9737992760",
+        "namespace": "f570d80aa4fe463ca53c4410d1c75e1e",
+        "fallbackTitle": "Rival Stars Horse Racing : Desktop Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/3355791f5b4740618adac242cf0dd46c/rival-stars-horse-racing-lsten.jpg",
+        "sellerName": "Prodigy Design Ltd",
+        "startDate": "2026-08-27T15:00:00.000Z",
+        "endDate": "2026-09-03T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "8401414902e84f2cb9afa9142f051d32",
+        "namespace": "08ae29e4f70a4b62aa055e383381aa82",
+        "fallbackTitle": "Breathedge",
+        "fallbackImage": "https://cdn1.epicgames.com/08ae29e4f70a4b62aa055e383381aa82/offer/EGS_Breathedge_RedRuinsSoftworks_S2-1200x1600-c0559585221ea11c9d48273c3a79b1ba.jpg",
+        "sellerName": "Hypetrain Digital",
+        "startDate": "2026-08-27T15:00:00.000Z",
+        "endDate": "2026-09-03T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": true,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "fa2e3fea86db44f58ff1214996e9f432",
+        "namespace": "45b137b2ecd14e01a54b52e575f1632d",
+        "fallbackTitle": "Caravan SandWitch",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/95b9a9a220e8483c8c1a70ad692de4b3/caravan-sandwitch-1mytj.png",
+        "sellerName": "Plug In Digital SAS",
+        "startDate": "2026-08-20T15:56:00.000Z",
+        "endDate": "2026-08-27T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 799
+      },
+      {
+        "offerId": "b467b7d3570e44c0b84e59475f4a5636",
+        "namespace": "2bfd5ca43ef443739ada168e017e1b78",
+        "fallbackTitle": "Cardpocalypse Standard Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/2bfd5ca43ef443739ada168e017e1b78/cards2_1200x1600-2e006bcbe82d7cf71d5102fc3566b7e5",
+        "sellerName": "Gambrinous",
+        "startDate": "2026-08-20T15:00:00.000Z",
+        "endDate": "2026-08-27T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "a802acab90af4a07952a07a9fa677f2f",
+        "namespace": "72520902fc594621b6daa5a6217b4ee7",
+        "fallbackTitle": "Epic Mage Bundle",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/92837229023341268267ff64cae425a5/albion-online-1tnzy.png",
+        "sellerName": "Sandbox Interactive GmbH",
+        "startDate": "2026-08-20T15:00:00.000Z",
+        "endDate": "2026-08-27T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 0
+      },
+      {
+        "offerId": "c4b09b8d4a5c44238a6d67760468d783",
+        "namespace": "929fdfbe0bf2408380976ddd9d20b1aa",
+        "fallbackTitle": "Beholder: Conductor",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/59d860fa9039404795bcc15b938d12db/beholder-conductor-12n9b.png",
+        "sellerName": "Plug In Digital SAS",
+        "startDate": "2026-08-13T15:59:00.000Z",
+        "endDate": "2026-08-20T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 699
+      },
+      {
+        "offerId": "0e44600a079e419abbb291ccf5af9ee7",
+        "namespace": "45b137b2ecd14e01a54b52e575f1632d",
+        "fallbackTitle": "Caravan SandWitch",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/95b9a9a220e8483c8c1a70ad692de4b3/caravan-sandwitch-fku42.jpg",
+        "sellerName": "Plug In Digital SAS",
+        "startDate": "2026-08-13T15:00:00.000Z",
+        "endDate": "2026-08-20T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "9a8572c74bf94274a5495f1c6f148b2e",
+        "namespace": "aa7a9b99dac643b1acd565509a4ca2be",
+        "fallbackTitle": "A Guidebook Of Babel",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/e8fb4e1fce7b4d6083e6550d545d6680/a-guidebook-of-babel-tnulv.jpg",
+        "sellerName": "Thermite Games",
+        "startDate": "2026-08-06T15:54:00.000Z",
+        "endDate": "2026-08-13T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "871cc4ff18444059890a4d28653a62d5",
+        "namespace": "1c83ea77e736438f9852b31aeb4f7a20",
+        "fallbackTitle": "Beacon Pines",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/c89a3b955d704c3c97ddd2aba5265a38/download-beacon-pines-offer-1ko2w.jpg",
+        "sellerName": "Surprise Attack Pty Ltd DBA Fellow Traveller Games",
+        "startDate": "2026-08-06T15:00:00.000Z",
+        "endDate": "2026-08-13T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "231e8f6d250a453f9c44c0adf3a34656",
+        "namespace": "c5f6069e7dd644dab009294f0fddc7a7",
+        "fallbackTitle": "We Were Here Together",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/f24f7e149dc64df18f14dfab4f6dae4d/we-were-here-together-12ukl.png",
+        "sellerName": "TMG Studios B.V.",
+        "startDate": "2026-08-06T15:00:00.000Z",
+        "endDate": "2026-08-13T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": true,
+        "originalPriceUsd": 1299
+      },
+      {
+        "offerId": "6b8b4dfd2c13437dad063ca2e8c8e9cb",
+        "namespace": "5645a537b6a44f6f82d122729f3253ed",
+        "fallbackTitle": "Mutazione",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/022752a30f53497bb173a432a9229e54/mutazione-h7cfk.png",
+        "sellerName": "Akupara Games",
+        "startDate": "2026-07-30T15:51:00.000Z",
+        "endDate": "2026-08-06T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 999
+      },
+      {
+        "offerId": "fb86769d4908427986ca9f7d94b581c2",
+        "namespace": "dfe95c9009f548b0b167b3d65cc91979",
+        "fallbackTitle": "OTXO",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/f6da0031691c4d94a6e21255b18c1710/otxo-1qsng.jpg",
+        "sellerName": "Super Rare Games",
+        "startDate": "2026-07-30T15:00:00.000Z",
+        "endDate": "2026-08-06T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "c71375f1ac9444fcae1ca584a53ba6f0",
+        "namespace": "ce5d3cf74f36450cb7136952dc5b520f",
+        "fallbackTitle": "Sol Cesto",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/30d70e74bab1498686aba69969a6c19e/sol-cesto-g83am.png",
+        "sellerName": "Goblinz Studio SAS",
+        "startDate": "2026-07-30T15:00:00.000Z",
+        "endDate": "2026-08-06T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1399
+      },
+      {
+        "offerId": "1505df0b8de84944b11ea9ace08ae34f",
+        "namespace": "c5730ad3d7004a65a472a7699b88008a",
+        "fallbackTitle": "Foretales",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/2b593b82aea84695b1608d74d3850ceb/download-foretales-offer-o19ij.jpg",
+        "sellerName": "Plug In Digital SAS",
+        "startDate": "2026-07-23T15:56:00.000Z",
+        "endDate": "2026-07-30T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "223c59e227e74e079a1bbe5a234b896f",
+        "namespace": "c5730ad3d7004a65a472a7699b88008a",
+        "fallbackTitle": "Foretales",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/2b593b82aea84695b1608d74d3850ceb/download-foretales-offer-o19ij.jpg",
+        "sellerName": "Plug In Digital SAS",
+        "startDate": "2026-07-23T15:00:00.000Z",
+        "endDate": "2026-07-30T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "afbeeb6e2d144831990b9ad42159a15b",
+        "namespace": "b002ccbe10f946f082a63bf85fa30558",
+        "fallbackTitle": "The Ouroboros King",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/33630d7105014582a478094e89953f49/the-ouroboros-king-1gzzw.jpg",
+        "sellerName": "Plug In Digital SAS",
+        "startDate": "2026-07-16T15:50:00.000Z",
+        "endDate": "2026-07-23T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 799
+      },
+      {
+        "offerId": "371545146a944478ad5a87f9b581ac29",
+        "namespace": "2c198b4055e64df698944727dbb561ea",
+        "fallbackTitle": "Echo Generation: Midnight Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/d85d8cbcd8bd43308d262ba62af5b5ce/echo-generation-midnight-edition-1b7uz.jpg",
+        "sellerName": "Cococucumber Inc",
+        "startDate": "2026-07-16T15:00:00.000Z",
+        "endDate": "2026-07-23T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "c27f2bb0dd9b4c4ca4973e653ab8a5be",
+        "namespace": "9f3ffc77b7264d63859bfd9bc935c9f8",
+        "fallbackTitle": "Luto",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/eda0432529164b29b8a659d627d660e4/luto-6z9b4.png",
+        "sellerName": "Broken Bird Games",
+        "startDate": "2026-07-16T15:00:00.000Z",
+        "endDate": "2026-07-23T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "6a3374e171bb4d60ad280c882d74c3db",
+        "namespace": "286af74903fa418d931df4916c59779d",
+        "fallbackTitle": "Princess Farmer",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/d08c25c96a954b1b8cb0c22c3fec015f/princess-farmer-jc635.jpg",
+        "sellerName": "White Thorn Digital",
+        "startDate": "2026-07-10T16:45:00.000Z",
+        "endDate": "2026-07-16T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "e5da2c017d4d4afab9f4c56525b66100",
+        "namespace": "740ba4a6fbed4062a9c43d52c5996b0b",
+        "fallbackTitle": "Nova Lands",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/9a2764693c414ecda63d8f785452a4bb/download-nova-lands-offer-gtjce.png",
+        "sellerName": "Hypetrain Digital",
+        "startDate": "2026-07-09T15:00:00.000Z",
+        "endDate": "2026-07-16T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "f247e0af293645bda266fa9957d82d62",
+        "namespace": "b0a2eaef9e8e4fca9d8f9d4aa26fed4d",
+        "fallbackTitle": "Tattoo Tycoon",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/0b68dfc82a014fe2ac9971f13e0e3ce5/tattoo-tycoon-10uee.jpg",
+        "sellerName": "THQ Nordic Mobile",
+        "startDate": "2026-07-09T15:00:00.000Z",
+        "endDate": "2026-07-16T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2999
+      },
+      {
+        "offerId": "9bf3d3188d1e498095bc23c0955538d9",
+        "namespace": "973ce75835994a35ab386d56ed2dffa3",
+        "fallbackTitle": "River City Girls 2",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/dfdcd48c05c6483284cb40b333dc71e4/river-city-girls-2-12b0w.png",
+        "sellerName": "WayForward",
+        "startDate": "2026-07-02T15:00:00.000Z",
+        "endDate": "2026-07-09T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 3999
+      },
+      {
+        "offerId": "4ef54d5829b04656902dfa1f29b3b732",
+        "namespace": "2e13c6ccfb3147ec8c67985160c48296",
+        "fallbackTitle": "I Have No Mouth, and I Must Scream",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b153ccd09d834353a8f27ffa9b41f5a2/i-have-no-mouth-and-i-must-scream-1f2lo.png",
+        "sellerName": "Atari",
+        "startDate": "2026-07-02T15:00:00.000Z",
+        "endDate": "2026-07-09T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 999
+      },
+      {
+        "offerId": "b430f3e8c16e4a519a99d32a4453f7c7",
+        "namespace": "45108224b9eb45c8a86556d4a0d6c8d1",
+        "fallbackTitle": "Teenage Mutant Ninja Turtles - Shredder's Revenge",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/25153bd44d864f00b4dec4888ac74d76/teenage-mutant-ninja-turtles--shredders-revenge-1gbzt.jpg",
+        "sellerName": "Playdigious",
+        "startDate": "2026-06-25T15:47:00.000Z",
+        "endDate": "2026-07-02T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 899
+      },
+      {
+        "offerId": "bbccf66ad70e492d812e031e17f93b9d",
+        "namespace": "1c6e13038e00432ba0a3c11bb85d1d5f",
+        "fallbackTitle": "Voidwrought",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/ae3f962fab4d42eba2dbefa4a1e76ff6/voidwrought-9gwxt.png",
+        "sellerName": "Kwalee",
+        "startDate": "2026-06-25T15:00:00.000Z",
+        "endDate": "2026-07-02T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "4ec50a302f1449b3bf706a199c333ab8",
+        "namespace": "f01b3e0178d448f0b93911e292d8e614",
+        "fallbackTitle": "RollerCoaster Tycoon 3 Complete Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/f01b3e0178d448f0b93911e292d8e614/offer/EGS_RollerCoasterTycoon3CompleteEdition_FrontierDevelopments_S6-1200x1600-591ca93f3bee7bc55a90b77ccc36eb84.jpg",
+        "sellerName": "Atari",
+        "startDate": "2026-06-25T15:00:00.000Z",
+        "endDate": "2026-07-02T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "4943ede186ff4b67840e3e59ecdaf76c",
+        "namespace": "e2d49ab2557448a2a9724c42999066f1",
+        "fallbackTitle": "Construction Simulator 3",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/0f2312fd1acc40af8ede297e257b1cd5/construction-simulator-3-8v822.jpg",
+        "sellerName": "Store Rider",
+        "startDate": "2026-06-18T15:52:00.000Z",
+        "endDate": "2026-06-25T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 599
+      },
+      {
+        "offerId": "aee7ec395d054078a48d867849e2a550",
+        "namespace": "9704b88f02244a60b9b0ab81e0e31389",
+        "fallbackTitle": "ROBOBEAT",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/91105717b53044ed8e384e5fada71db8/robobeat-15z8d.png",
+        "sellerName": "Kwalee",
+        "startDate": "2026-06-18T15:00:00.000Z",
+        "endDate": "2026-06-25T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "ea365d314ecf4224a5f58d2d7430e7aa",
+        "namespace": "e4ef0c8c500a41eaa57c53d32410595d",
+        "fallbackTitle": "Citizen Sleeper",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/919d5976f3804d4cabb8ca90ea43a956/citizen-sleeper-a7mun.jpg",
+        "sellerName": "Surprise Attack Pty Ltd DBA Fellow Traveller Games",
+        "startDate": "2026-06-18T15:00:00.000Z",
+        "endDate": "2026-06-25T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "7db8b0275a974889923a85ce9e911936",
+        "namespace": "e04dd85a41d740ac972df346afd913a6",
+        "fallbackTitle": "Guild of Dungeoneering Ultimate Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/d048815ffed0480c8ac257b8b7807e2b/guild-of-dungeoneering-ultimate-96bxs.jpg",
+        "sellerName": "Gambrinous",
+        "startDate": "2026-06-11T15:58:00.000Z",
+        "endDate": "2026-06-18T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 799
+      },
+      {
+        "offerId": "eb6ae87e73d94d2c96bab3c4da4dd3de",
+        "namespace": "e64225d40c214f32a71ccf6a7a612d6b",
+        "fallbackTitle": "Warhammer 40K Speed Freeks",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/a1af14251fb748fc9bda63bfc260f933/warhammer-40k-speed-freeks-1qfk9.png",
+        "sellerName": "Wired Productions",
+        "startDate": "2026-06-11T15:00:00.000Z",
+        "endDate": "2026-06-18T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "7f0ab2828f9743d0abc6612a11222fdf",
+        "namespace": "b002ccbe10f946f082a63bf85fa30558",
+        "fallbackTitle": "The Ouroboros King",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/33630d7105014582a478094e89953f49/the-ouroboros-king-1f4ei.jpg",
+        "sellerName": "Plug In Digital SAS",
+        "startDate": "2026-06-11T15:00:00.000Z",
+        "endDate": "2026-06-18T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 999
+      },
+      {
+        "offerId": "69657a7a252741bdbc72fbaebe5bb07b",
+        "namespace": "8bd7d123bc59474ebb2552793dc0fdbb",
+        "fallbackTitle": "Wytchwood",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/fe0a31132d6e4404bd145ce2e2ed5ed7/wytchwood-1fg83.jpg",
+        "sellerName": "White Thorn Digital",
+        "startDate": "2026-06-04T15:51:00.000Z",
+        "endDate": "2026-06-11T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "f1e2d2a5fd1048369e4483ff70db5ddc",
+        "namespace": "898ae428ada149888c1cdd97aaa29845",
+        "fallbackTitle": "Rogue Waters",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/0432328c147947ce8ac177a88ce06cc0/rogue-waters-fkag9.jpg",
+        "sellerName": "Tripwire Interactive",
+        "startDate": "2026-06-04T15:00:00.000Z",
+        "endDate": "2026-06-11T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2999
+      },
+      {
+        "offerId": "c2f05f471b6f43cc8e864199f2503bc2",
+        "namespace": "3a18db06dff0465b8a58308aa29020a0",
+        "fallbackTitle": "Songs of Conquest",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/3a18db06dff0465b8a58308aa29020a0/EGS_SongsofConquest_Lavapotion_S2_1200x1600-b35270b59f6a951b671e056b0f280f0d",
+        "sellerName": "Coffee Stain Publishing",
+        "startDate": "2026-06-04T15:00:00.000Z",
+        "endDate": "2026-06-11T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2999
+      },
+      {
+        "offerId": "d7a3f947597a4cd5b3fd47462e73c967",
+        "namespace": "228e0d2c9edd4c1189fc00ba49d8fb1a",
+        "fallbackTitle": "Northgard",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/92d5cfe1c2e74b4096a2d6619fdfb0f6/northgard-1xq6o.jpg",
+        "sellerName": "Playdigious",
+        "startDate": "2026-05-28T15:46:00.000Z",
+        "endDate": "2026-06-04T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 899
+      },
+      {
+        "offerId": "e2288058d8ea4cf3ba25bab3680c21b9",
+        "namespace": "52b71983d55a48c899abbc022b380c1c",
+        "fallbackTitle": "LONESTAR",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/142bbd5f45fb4cf7a61b301d8a3b9900/lonestar-1o6dd.jpg",
+        "sellerName": "Thermite Games",
+        "startDate": "2026-05-28T15:00:00.000Z",
+        "endDate": "2026-06-04T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1299
+      },
+      {
+        "offerId": "32bb24ce7e564ddaac76a4a41d7efc1d",
+        "namespace": "92e8ff0ca9bb421c831dc0f6fc8ef54d",
+        "fallbackTitle": "Calico",
+        "fallbackImage": "https://cdn1.epicgames.com/92e8ff0ca9bb421c831dc0f6fc8ef54d/offer/EGS_Calico_PeachyKeenGames_S4-1200x1600-fea0c48d6e8df8f29b11566214ef7000.jpg",
+        "sellerName": "White Thorn Digital",
+        "startDate": "2026-05-28T15:00:00.000Z",
+        "endDate": "2026-06-04T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1199
+      },
+      {
+        "offerId": "013f16fdbbf84493900eaf15c9f17d0b",
+        "namespace": "a5a82a0ca371468cb35a9a47e4747082",
+        "fallbackTitle": "Monument Valley 3",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/4b555b48044646f78cb7a98425cc083e/monument-valley-3-plh3u.png",
+        "sellerName": "ustwo games",
+        "startDate": "2026-05-21T15:47:00.000Z",
+        "endDate": "2026-05-28T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "dcf67ef91de64cdf8606b595e9a5d205",
+        "namespace": "0558e58003aa447a8ace48c3a0d53b54",
+        "fallbackTitle": "Down in Bermuda",
+        "fallbackImage": "https://cdn1.epicgames.com/0558e58003aa447a8ace48c3a0d53b54/offer/EGS_DowninBermuda_YakCo_S2-1200x1600-dba8b5c164bae127a679160dc88ae3fd.jpg",
+        "sellerName": "Yak & Co",
+        "startDate": "2026-05-21T15:00:00.000Z",
+        "endDate": "2026-05-28T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "b7736092073c49688f43a0e818c91936",
+        "namespace": "5aab0660c2db4caa8a535d267a84633c",
+        "fallbackTitle": "Tomb Raider I-III Remastered Starring Lara Croft",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/20e7e7b1cd6b430cb062405676369c2a/tomb-raider-iiii-remastered-p2ubx.jpg",
+        "sellerName": "Aspyr Media, Inc.",
+        "startDate": "2026-05-21T15:00:00.000Z",
+        "endDate": "2026-05-28T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2999
+      },
+      {
+        "offerId": "f89357d455fe4038a5376ce601c29e6c",
+        "namespace": "2df8b055a5674c8e9211fc51f8efd210",
+        "fallbackTitle": "Arranger: A Role-Puzzling Adventure",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/fee7dc25f12c4400a5182c864fd89c66/arranger-a-rolepuzzling-adventure-1v4ha.jpg",
+        "sellerName": "Furniture & Mattress LLC",
+        "startDate": "2026-05-14T15:48:00.000Z",
+        "endDate": "2026-05-21T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 999
+      },
+      {
+        "offerId": "cf74202d25fb4028982ba0df88c5a54e",
+        "namespace": "5c10bee95e764d44bb35230a61aaf869",
+        "fallbackTitle": "Sunderfolk - Standard Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/71c943751e9642c3918ba6b20ebe4b13/sunderfolk-19wvx.png",
+        "sellerName": "Dreamhaven, Inc.",
+        "startDate": "2026-05-14T15:00:00.000Z",
+        "endDate": "2026-05-21T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 4999
+      },
+      {
+        "offerId": "a8953f3d2d55446aa2c8b4509b4b6960",
+        "namespace": "f2bfff793b224f6190a394f461c9a4b8",
+        "fallbackTitle": "The Telltale Batman Shadows Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/undefined/offer/TheTelltaleBatmanShadowsEdition_Tall-510x680-24368ffb56983936896f0a7d908667ec.jpg",
+        "sellerName": "LCG Entertainment, Inc.",
+        "startDate": "2026-05-14T15:00:00.000Z",
+        "endDate": "2026-05-21T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2999
+      },
+      {
+        "offerId": "f0091b3eaea04cb0a729dd040f057a72",
+        "namespace": "820e78ed3f3b4e19a715a25181a0cdd8",
+        "fallbackTitle": "Teacup",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/63ab8e15805348a79688f4117bec5370/teacup-1sc3w.jpg",
+        "sellerName": "White Thorn Digital",
+        "startDate": "2026-05-07T15:48:00.000Z",
+        "endDate": "2026-05-14T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "4fb95c3f11754061b2b1a94e60d848bd",
+        "namespace": "2df8b055a5674c8e9211fc51f8efd210",
+        "fallbackTitle": "Arranger: A Role-Puzzling Adventure",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/fee7dc25f12c4400a5182c864fd89c66/arranger-a-rolepuzzling-adventure-1dhii.jpg",
+        "sellerName": "Furniture & Mattress LLC",
+        "startDate": "2026-05-07T15:00:00.000Z",
+        "endDate": "2026-05-14T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "40980262fdb24c149094f3febfe84cb6",
+        "namespace": "f14e8d865ad04b93a5df850ce7a59fe2",
+        "fallbackTitle": "Trash Goblin",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/113ae486fe9040d89a7fc25a501dc3b9/trash-goblin-6n7xr.png",
+        "sellerName": "Spilt Milk Studios",
+        "startDate": "2026-05-07T15:00:00.000Z",
+        "endDate": "2026-05-14T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "e79c2f402a3547c5b79ae0209d39d634",
+        "namespace": "f8824ae54e154af3944586455b2e9418",
+        "fallbackTitle": "Streets of Rage 4",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/a8803ee5e6b94a1f8fcbcac791fa5805/streets-of-rage-4-tipuu.jpg",
+        "sellerName": "Playdigious",
+        "startDate": "2026-04-30T15:57:00.000Z",
+        "endDate": "2026-05-07T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 799
+      },
+      {
+        "offerId": "0623017cf9f341efbe07557f46beb4e8",
+        "namespace": "bda8d2133655435982b9118972792328",
+        "fallbackTitle": "Firestone – Idle Clicker Online RPG",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/69576a28f7154fe9a0dce97508da5163/firestone-online-idle-rpg-8wivv.jpg",
+        "sellerName": "AM Holyday Studios Ltd",
+        "startDate": "2026-04-30T15:00:00.000Z",
+        "endDate": "2026-05-07T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": true,
+        "originalPriceUsd": 0
+      },
+      {
+        "offerId": "102da1ac6e864d7f84889f2c0a107ee2",
+        "namespace": "77c83b36cd1047f7aceeef2e5f84ab85",
+        "fallbackTitle": "Oddsparks: An Automation Adventure",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/f09aaab3f10e4c18a2948a5b829bd84d/oddsparks-an-automation-adventure-1mdut.png",
+        "sellerName": "THQ Nordic Mobile",
+        "startDate": "2026-04-30T15:00:00.000Z",
+        "endDate": "2026-05-07T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2999
+      },
+      {
+        "offerId": "c5450a64934e414e899becec36081db1",
+        "namespace": "d923c737f0d243ccab407605ea40d39e",
+        "fallbackTitle": "911 Operator",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/c06cc46c27954f55974e9e7a4f3b3849/911-operator-46k84.jpg",
+        "sellerName": "Games Operators S.A.",
+        "startDate": "2026-04-23T15:50:00.000Z",
+        "endDate": "2026-04-30T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 599
+      },
+      {
+        "offerId": "9e7d6a034aaf450dacda4b51695d113a",
+        "namespace": "12a3a68913864eaa8420e575eb6dbd42",
+        "fallbackTitle": "DOOMBLADE",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/df87b66c9f3042ac83311bdc9b442884/doomblade-58nf8.jpg",
+        "sellerName": "Iceberg Interactive",
+        "startDate": "2026-04-23T15:00:00.000Z",
+        "endDate": "2026-04-30T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "1ef6242d92094e189b2780b615142c1a",
+        "namespace": "b6f2c874cc5640e28239ec3554963f87",
+        "fallbackTitle": "Broken Sword : Reforged",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/5c57a17028644a7e9974bc7f54d2728a/broken-sword--reforged-xb0f6.jpg",
+        "sellerName": "Store Rider",
+        "startDate": "2026-04-16T15:45:00.000Z",
+        "endDate": "2026-04-23T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 999
+      },
+      {
+        "offerId": "3d11f228c8a442318bc17abf13f7db3b",
+        "namespace": "bc51d32ca88b41bda1e50f5876c0b16e",
+        "fallbackTitle": "The Stone of Madness",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/8de621e8d91b473f892472024035dc22/the-stone-of-madness-v4bor.jpg",
+        "sellerName": "Tripwire Interactive",
+        "startDate": "2026-04-16T15:00:00.000Z",
+        "endDate": "2026-04-23T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2999
+      },
+      {
+        "offerId": "dafe6b34ee364732a8cb77995b190876",
+        "namespace": "216a3608162a484c8a20b00b011960f8",
+        "fallbackTitle": "Dumb Ways to Draw",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/67f9b7f8cd35411685bfa78500185af2/dumb-ways-to-draw-8uv4c.png",
+        "sellerName": "PlaySide Studios LTD",
+        "startDate": "2026-04-09T15:57:00.000Z",
+        "endDate": "2026-04-16T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "bc9b3091841840ad974ff525873d48c1",
+        "namespace": "a01818d165284996896acce560c669fa",
+        "fallbackTitle": "Prop Sumo",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/a965174568cb492ca3ebbe7a95886261/propsumo-jc5go.png",
+        "sellerName": "Barrel Roll Games GmbH & Co. KG",
+        "startDate": "2026-04-09T15:00:00.000Z",
+        "endDate": "2026-04-16T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 999
+      },
+      {
+        "offerId": "b5699b084cce4db89b0172b2622f157c",
+        "namespace": "7c13deca13f3415b9f0f75084bbef55c",
+        "fallbackTitle": "Dumb Ways to Die 2: The Games",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/9a77263c339546f7b6ae675fddfdeb37/dumb-ways-to-die-2-uxg8o.png",
+        "sellerName": "PlaySide Studios LTD",
+        "startDate": "2026-04-02T15:53:00.000Z",
+        "endDate": "2026-04-09T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "c6479f31043943d0b1710cc5983f53c6",
+        "namespace": "59d27ef047494b999bf0b04ddc471a07",
+        "fallbackTitle": "Clone Drone in the Danger Zone",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/2300be8843b24d9a8abaa663a2b544f8/clone-drone-in-the-danger-zone-m3gyg.png",
+        "sellerName": "Doborog LLC",
+        "startDate": "2026-04-02T15:00:00.000Z",
+        "endDate": "2026-04-09T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "9f67865fcf0749a58f4d35827473266f",
+        "namespace": "7de6896ed120435fba9433d2732dadb4",
+        "fallbackTitle": "TOMAK: Save the Earth Regeneration",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/603c0097f96047c38bc199331b5cf95b/tomak--save-the-earth-regeneration-l1n5k.png",
+        "sellerName": "NETMARBLE MONSTER",
+        "startDate": "2026-04-02T00:00:00.000Z",
+        "endDate": "2026-04-16T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 899
+      },
+      {
+        "offerId": "9ad0eaa3cd7543eb84995ba13f855a4c",
+        "namespace": "d99073ba85b1432198e7e23009efda4d",
+        "fallbackTitle": "The Wreck",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/15ba1dd802b046ee9bba08ffb9e922e0/the-wreck-1j3ak.png",
+        "sellerName": "The Pixel Hunt",
+        "startDate": "2026-03-26T15:46:00.000Z",
+        "endDate": "2026-04-02T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 799
+      },
+      {
+        "offerId": "5d15c054641543c9a535b3b4ac29e843",
+        "namespace": "5ffdf739f9b549ebba9caf3596e7c632",
+        "fallbackTitle": "Hyper Echelon",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/866f5f0834324794a87759b5f4854636/hyper-echelon-11w7f.png",
+        "sellerName": "GangoGames LLC",
+        "startDate": "2026-03-26T15:00:00.000Z",
+        "endDate": "2026-04-02T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1299
+      },
+      {
+        "offerId": "d7b336a5c49f4a14b16359193caeb296",
+        "namespace": "dc6b31eb3a7540f28ccff83204aa1c3d",
+        "fallbackTitle": "Havendock",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/180018125def4cbabef241f199a79f35/havendock-xml9y.png",
+        "sellerName": "Pretty Soon S.A.",
+        "startDate": "2026-03-26T15:00:00.000Z",
+        "endDate": "2026-04-02T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "b06d87fde42341608b6e5bd8c4efb6bc",
+        "namespace": "72a060a94aa747e0869e6d2bc27a3aad",
+        "fallbackTitle": "Potion Permit",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/df7d51745d2f4800938bf4f2f38cf63c/potion-permit-1c3b6.jpg",
+        "sellerName": "Playdigious",
+        "startDate": "2026-03-19T15:27:00.000Z",
+        "endDate": "2026-03-26T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 699
+      },
+      {
+        "offerId": "b3d56c3e27fc4816bf6cc0cefecd4948",
+        "namespace": "d400b874b09b4cd49d149358c67aa453",
+        "fallbackTitle": "Electrician Simulator",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/d0be4faac92a49ebae039c0e0d386e42/electrician-simulator-musl9.png",
+        "sellerName": "Gaming Factory",
+        "startDate": "2026-03-19T15:00:00.000Z",
+        "endDate": "2026-03-26T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1799
+      },
+      {
+        "offerId": "d3b29bd0dac74187970db0d79bf4b18e",
+        "namespace": "84c76746bce94effb8e1047fabfd7eb7",
+        "fallbackTitle": "World of Warships — Epic Anniversary Tachibana Pack",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/4eb4296fe40e4130a61adbf2d6b34586/world-of-warships-tll35.png",
+        "sellerName": "Wargaming Group Limited",
+        "startDate": "2026-03-19T15:00:00.000Z",
+        "endDate": "2026-03-26T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2500
+      },
+      {
+        "offerId": "fc39f9eeaf6b4385ba36813e3603eb3b",
+        "namespace": "664593356629471bba5388cd9a61ed4d",
+        "fallbackTitle": "Wonder Boy: The Dragon's Trap",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/079026cc222549ceaa8b5c16770507b9/wonder-boy-the-dragons-trap-1i3zq.jpg",
+        "sellerName": "Store Rider",
+        "startDate": "2026-03-12T15:18:00.000Z",
+        "endDate": "2026-03-19T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 899
+      },
+      {
+        "offerId": "4889207626a44fed973f5e72ae79ce9d",
+        "namespace": "30de69013f3b41b0ba594a8ef3b693ba",
+        "fallbackTitle": "Isonzo",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/30de69013f3b41b0ba594a8ef3b693ba/EGS_Isonzo_BlackMillGames_S2_1200x1600-1225b5b75f29ea6723fcb23b2f3fae46",
+        "sellerName": "BlackMill Games B.V.",
+        "startDate": "2026-03-12T15:00:00.000Z",
+        "endDate": "2026-03-19T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2999
+      },
+      {
+        "offerId": "c367569acede446995c5a3663e993446",
+        "namespace": "768ec2d3b5114ac4a800631b12ee3f31",
+        "fallbackTitle": "Cozy Grove",
+        "fallbackImage": "https://cdn1.epicgames.com/768ec2d3b5114ac4a800631b12ee3f31/offer/CG.2-1200x1600-6b8cbe5523543a3d16aa1d0aef8f188d.jpg",
+        "sellerName": "Spry Fox Inc",
+        "startDate": "2026-03-12T15:00:00.000Z",
+        "endDate": "2026-03-19T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "7044e765c3c84352a969288f81644d7d",
+        "namespace": "9fb5e9c7aff143a4ac76ebea3306683c",
+        "fallbackTitle": "Little Nightmares",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/03de534b692e491489b65117f88211af/little-nightmares-17awx.png",
+        "sellerName": "Playdigious",
+        "startDate": "2026-03-05T16:09:00.000Z",
+        "endDate": "2026-03-12T15:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 999
+      },
+      {
+        "offerId": "68d9f0e261464ba284e10418d98532ea",
+        "namespace": "263de26be57d43528bb9c7fdb133b9fe",
+        "fallbackTitle": "Turnip Boy Robs a Bank",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/12f0012342a94c95985afbaa7568b51b/turnip-boy-robs-a-bank-1gqxf.png",
+        "sellerName": "Graffiti Games",
+        "startDate": "2026-03-05T16:00:00.000Z",
+        "endDate": "2026-03-12T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "68d9f0e261464ba284e10418d98532ea",
+        "namespace": "263de26be57d43528bb9c7fdb133b9fe",
+        "fallbackTitle": "Turnip Boy Robs a Bank",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/12f0012342a94c95985afbaa7568b51b/turnip-boy-robs-a-bank-1gqxf.png",
+        "sellerName": "Graffiti Games",
+        "startDate": "2026-03-05T16:00:00.000Z",
+        "endDate": "2026-03-12T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": true,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "a9748abde1c94b66aae5250bb9fc5503",
+        "namespace": "7e508f543b05465abe3a935960eb70ac",
+        "fallbackTitle": "Idle Champions of the Forgotten Realms",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/a53f91e55c6840018cb5de0b204f1ad9/idle-champions-of-the-forgotten-realms-1wm6a.png",
+        "sellerName": "Codename Entertainment",
+        "startDate": "2026-03-05T16:00:00.000Z",
+        "endDate": "2026-03-12T15:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": true,
+        "originalPriceUsd": 0
+      },
+      {
+        "offerId": "8819df2d88a440cbba724c8bc1a81536",
+        "namespace": "abc34708e5a0420287f52302582e3fec",
+        "fallbackTitle": "Boxes: Lost Fragments",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/7f8e5cd71ae04eaeb7d782a5946db16f/boxes-lost-fragments-19j09.png",
+        "sellerName": "Snapbreak Games AB",
+        "startDate": "2026-02-26T16:05:00.000Z",
+        "endDate": "2026-03-05T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 899
+      },
+      {
+        "offerId": "0c9ceba4cc60473f97510ab2514a4b6e",
+        "namespace": "08e225ed73a2433198c025de20ec8173",
+        "fallbackTitle": "My Night Job",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/2f10ff8aadbb413a9f5b26bae07977af/my-night-job-907en.jpg",
+        "sellerName": "Webcore Games",
+        "startDate": "2026-02-26T16:00:00.000Z",
+        "endDate": "2026-03-05T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 999
+      },
+      {
+        "offerId": "14bd618815aa43209a3613e5bc2c2274",
+        "namespace": "abc34708e5a0420287f52302582e3fec",
+        "fallbackTitle": "Boxes: Lost Fragments",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/7f8e5cd71ae04eaeb7d782a5946db16f/boxes-lost-fragments-1m9c2.png",
+        "sellerName": "Snapbreak Games AB",
+        "startDate": "2026-02-26T16:00:00.000Z",
+        "endDate": "2026-03-05T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "333fe8af0d3a45729c8fc4edb2c53c9b",
+        "namespace": "438f0dfdc1a2432b99005457b60e319f",
+        "fallbackTitle": "Residual",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/e5b1bbcf43f34c7c9c2c8a87bb637cf9/residual-t7yj0.jpg",
+        "sellerName": "THQ Nordic Mobile",
+        "startDate": "2026-02-19T16:09:00.000Z",
+        "endDate": "2026-02-26T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 599
+      },
+      {
+        "offerId": "06cd7ef2079646dcb6c5b04e04e1d676",
+        "namespace": "511a5b709ee242fb9603378b071d99d7",
+        "fallbackTitle": "Return to Ash",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/07c1bf7c44dc4c2e8567923f03c7d307/return-to-ash-z874e.png",
+        "sellerName": "Serenity Forge",
+        "startDate": "2026-02-19T16:00:00.000Z",
+        "endDate": "2026-02-26T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 599
+      },
+      {
+        "offerId": "d6111db209c34b068736ca33411c9209",
+        "namespace": "1319020a7c08408489d4dc9c5b1df4c0",
+        "fallbackTitle": "STALCRAFT: X Starter Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/bed02187768e44afb05319f40660d9fa/stalcraft-x-2ckdu.png",
+        "sellerName": "EXBO EAST LLP",
+        "startDate": "2026-02-19T16:00:00.000Z",
+        "endDate": "2026-02-26T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "b27e3f1c1d2b43fd8b1e9bf67243d837",
+        "namespace": "87375f89fc4c4c7a8c681cf21febee06",
+        "fallbackTitle": "The Darkside Detective A Fumble in the Dark",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/0638bcc62d9f4ba2a53eb9093c54be31/the-darkside-detective-a-fumble-in-the-dark-v19kh.jpg",
+        "sellerName": "Akupara Games",
+        "startDate": "2026-02-12T16:10:00.000Z",
+        "endDate": "2026-02-19T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 699
+      },
+      {
+        "offerId": "9e3c580751a94c6d8a1b8b08b2e3d21f",
+        "namespace": "87375f89fc4c4c7a8c681cf21febee06",
+        "fallbackTitle": "The Darkside Detective A Fumble in the Dark",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/0638bcc62d9f4ba2a53eb9093c54be31/download-the-darkside-detective-a-fumble-in-the-dark-offer-1kw13.jpg",
+        "sellerName": "Akupara Games",
+        "startDate": "2026-02-12T16:00:00.000Z",
+        "endDate": "2026-02-19T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1499
+      },
+      {
+        "offerId": "9da459f7c3984877bd5a12bdc3b6b3af",
+        "namespace": "60b8d9b4c2be4e34aeec311c953c2ee2",
+        "fallbackTitle": "Nobody Wants to Die",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/dece0016082647a6af5759dbbedfc8eb/nobody-wants-to-die-kp3sf.jpg",
+        "sellerName": "Plaion",
+        "startDate": "2026-02-12T16:00:00.000Z",
+        "endDate": "2026-02-19T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "249ee1e9a6154d5eb88f29a6830b6c57",
+        "namespace": "969bbfac9e7840a986c1d594ccd55c01",
+        "fallbackTitle": "Botany Manor",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/42d56a88c22d4eaa8977bf5528a2396b/botany-manor-ftpy1.jpg",
+        "sellerName": "White Thorn Digital",
+        "startDate": "2026-02-05T16:09:00.000Z",
+        "endDate": "2026-02-12T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "855a903d4f694353ac20f74321f6e400",
+        "namespace": "969bbfac9e7840a986c1d594ccd55c01",
+        "fallbackTitle": "Botany Manor",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/42d56a88c22d4eaa8977bf5528a2396b/botany-manor-8e6i5.jpg",
+        "sellerName": "White Thorn Digital",
+        "startDate": "2026-02-05T16:00:00.000Z",
+        "endDate": "2026-02-12T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "f643a600e99c43cca99d1ca37b41fe33",
+        "namespace": "964bca52db2845498a7040b3733c4441",
+        "fallbackTitle": "Poison Retro Set",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/65338dc60d204dcb98752745bab52374/pixel-gun-3d-118gs.png",
+        "sellerName": "Cubic Games Studio Ltd",
+        "startDate": "2026-02-05T16:00:00.000Z",
+        "endDate": "2026-02-12T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "87b71e31476b4d4c9f9b06a6d05b4adc",
+        "namespace": "4ff8a9b45e4444b4a4be8f0290da9400",
+        "fallbackTitle": "Faily Brakes 2",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/cfd10bcf6a2a4d33b4cf9d44e26cedf7/faily-brakes-2-1f94l.png",
+        "sellerName": "Spunge Games Pty Ltd",
+        "startDate": "2026-01-29T16:10:00.000Z",
+        "endDate": "2026-02-05T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 199
+      },
+      {
+        "offerId": "b916500f733b4973802bdb4fdb276515",
+        "namespace": "8d8fb21ac3554271853582bad9d394d7",
+        "fallbackTitle": "Definitely Not Fried Chicken",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/a90fa1ecc6fd41b2b98bc04b40b23c71/definitely-not-fried-chicken-lzgl7.png",
+        "sellerName": "Silver Lining Interactive",
+        "startDate": "2026-01-29T16:00:00.000Z",
+        "endDate": "2026-02-05T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "d856aca8b72040ba8f7a10a39cf11ce0",
+        "namespace": "a3100205e194489088c7625c8c5c1596",
+        "fallbackTitle": "The Forest Quartet",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/5f711e24b6534e32981f910a38e20756/the-forest-quartet-1owgj.png",
+        "sellerName": "Bedtime Digital Games ApS",
+        "startDate": "2026-01-22T16:18:00.000Z",
+        "endDate": "2026-01-29T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 599
+      },
+      {
+        "offerId": "3d10f32b87b94b769524cd44a12e634a",
+        "namespace": "aca2ee0619aa482791f0a71dbf3eeac0",
+        "fallbackTitle": "Rustler - Grand Theft Horse",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/a1324ca83bc543ae8747f8d5a99d777a/rustler--grand-theft-horse-psdse.jpg",
+        "sellerName": "Games Operators S.A.",
+        "startDate": "2026-01-22T16:00:00.000Z",
+        "endDate": "2026-01-29T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 2499
+      },
+      {
+        "offerId": "4d6e9f56a0e04a5b96261bc8824c6f29",
+        "namespace": "5039feb6ca5845fd82101c890117ebc6",
+        "fallbackTitle": "Dumb Ways to Die",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/63dd97c2c58d47e195b51b2663337c9a/dumb-ways-to-die-q3nel.png",
+        "sellerName": "PlaySide Studios LTD",
+        "startDate": "2026-01-15T16:09:00.000Z",
+        "endDate": "2026-01-22T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 499
+      },
+      {
+        "offerId": "ed109adce3c042f792f48d629221ac8b",
+        "namespace": "962cf46ed59b42c1a16834193a7cde54",
+        "fallbackTitle": "Styx: Master of Shadows",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/45709e0bb07e43bd9e652991779d4dfa/styx-master-of-shadows-kdzzu.jpg",
+        "sellerName": "Nacon",
+        "startDate": "2026-01-15T16:00:00.000Z",
+        "endDate": "2026-01-22T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "9b99ffa5a53e4317824f4ccb2b6e68d2",
+        "namespace": "795fdebb6c6e497d98cee43057286743",
+        "fallbackTitle": "Styx: Shards of Darkness - Deluxe Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/6ccdf6a1518741f0842177137adc00b0/styx-shards-of-darkness-14ih5.jpg",
+        "sellerName": "Nacon",
+        "startDate": "2026-01-15T16:00:00.000Z",
+        "endDate": "2026-01-22T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 1999
+      },
+      {
+        "offerId": "a810e4372e48455c95b6488e275a46ac",
+        "namespace": "bd304830208f4c42a56f1ac6ad5eecd6",
+        "fallbackTitle": "Bouncemasters",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/c0ee39442aff4a9198e0b1df04087e8d/bouncemasters-1s5ti.png",
+        "sellerName": "JOYBITS LIMITED",
+        "startDate": "2026-01-08T16:17:00.000Z",
+        "endDate": "2026-01-15T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 249
+      },
+      {
+        "offerId": "b27e3b556f1048b9824c7196f32afceb",
+        "namespace": "6a8dfa6e441e4f2f9048a98776c6077d",
+        "fallbackTitle": "Bloons TD 6",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/764b2d57552c436590f50318bd7587f9/download-bloons-td-6-offer-100fo.jpg",
+        "sellerName": "Ninja Kiwi",
+        "startDate": "2026-01-08T16:00:00.000Z",
+        "endDate": "2026-01-15T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": true,
+        "originalPriceUsd": 1399
+      },
+      {
+        "offerId": "7c342674dbcb423588479134f5e92e16",
+        "namespace": "5b63da9584554295a2a70dd9544b4d93",
+        "fallbackTitle": "Skul: The Hero Slayer",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/cf279cf29eba4e14b93c898ef502239c/skul-the-hero-slayer-9br7w.jpg",
+        "sellerName": "Playdigious",
+        "startDate": "2026-01-01T16:16:00.000Z",
+        "endDate": "2026-01-08T16:00:00.000Z",
+        "platform": "mobile",
+        "isRepeat": false,
+        "originalPriceUsd": 799
+      },
+      {
+        "offerId": "4d8b69ecf29147bd8a8a5e5229a94e54",
+        "namespace": "d06b51d350914826bfbbf7f8d1fed56f",
+        "fallbackTitle": "Wildgate - Standard Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/66d8f537f1aa4636985ff868d51651eb/wildgate-vdv03.png",
+        "sellerName": "Dreamhaven, Inc.",
+        "startDate": "2026-01-01T16:00:00.000Z",
+        "endDate": "2026-01-08T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 999
+      },
+      {
+        "offerId": "59917cadc57c4f7ab3b5264c31f4e81b",
+        "namespace": "817686bfef41431b918f71c5bb3c5db7",
+        "fallbackTitle": "Total War: THREE KINGDOMS",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/3dafb7abbfc34385ba581cad1424865a/not-in-use--total-war-three-kingdoms-a8u58.jpg",
+        "sellerName": "SEGA of Europe",
+        "startDate": "2026-01-01T16:00:00.000Z",
+        "endDate": "2026-01-08T16:00:00.000Z",
+        "platform": "pc",
+        "isRepeat": false,
+        "originalPriceUsd": 3999
+      }
+    ]
+  },
+  "releases": {
+    "total2026": 1573,
+    "total2025": 1315,
+    "yoyChangePct": 19.6,
+    "totalCreations2026": 1693,
+    "peakMonth": {
+      "month": 11,
+      "count": 216
+    },
+    "byMonth": [
+      {
+        "month": 1,
+        "releases2026": 114,
+        "releases2025": 116,
+        "creations2026": 133
+      },
+      {
+        "month": 2,
+        "releases2026": 112,
+        "releases2025": 93,
+        "creations2026": 135
+      },
+      {
+        "month": 3,
+        "releases2026": 119,
+        "releases2025": 81,
+        "creations2026": 114
+      },
+      {
+        "month": 4,
+        "releases2026": 111,
+        "releases2025": 112,
+        "creations2026": 106
+      },
+      {
+        "month": 5,
+        "releases2026": 122,
+        "releases2025": 143,
+        "creations2026": 105
+      },
+      {
+        "month": 6,
+        "releases2026": 92,
+        "releases2025": 96,
+        "creations2026": 110
+      },
+      {
+        "month": 7,
+        "releases2026": 101,
+        "releases2025": 89,
+        "creations2026": 105
+      },
+      {
+        "month": 8,
+        "releases2026": 98,
+        "releases2025": 124,
+        "creations2026": 124
+      },
+      {
+        "month": 9,
+        "releases2026": 123,
+        "releases2025": 118,
+        "creations2026": 127
+      },
+      {
+        "month": 10,
+        "releases2026": 190,
+        "releases2025": 126,
+        "creations2026": 200
+      },
+      {
+        "month": 11,
+        "releases2026": 216,
+        "releases2025": 116,
+        "creations2026": 246
+      },
+      {
+        "month": 12,
+        "releases2026": 175,
+        "releases2025": 101,
+        "creations2026": 188
+      }
+    ],
+    "byOfferType": [
+      {
+        "offerType": "VIRTUAL_CURRENCY",
+        "count": 4225
+      },
+      {
+        "offerType": "BASE_GAME",
+        "count": 1573
+      },
+      {
+        "offerType": "ADD_ON",
+        "count": 929
+      },
+      {
+        "offerType": "DLC",
+        "count": 519
+      },
+      {
+        "offerType": "OTHERS",
+        "count": 322
+      },
+      {
+        "offerType": "EDITION",
+        "count": 254
+      },
+      {
+        "offerType": "CONSUMABLE",
+        "count": 54
+      },
+      {
+        "offerType": "IN_GAME_PURCHASE",
+        "count": 36
+      },
+      {
+        "offerType": "DYNAMIC_BUNDLE",
+        "count": 11
+      },
+      {
+        "offerType": "BUNDLE",
+        "count": 9
+      }
+    ],
+    "topGenres": [
+      {
+        "id": "1263",
+        "name": "Indie",
+        "count": 517
+      },
+      {
+        "id": "1393",
+        "name": "Simulation",
+        "count": 362
+      },
+      {
+        "id": "1216",
+        "name": "Action",
+        "count": 362
+      },
+      {
+        "id": "1296",
+        "name": "Casual",
+        "count": 341
+      },
+      {
+        "id": "1117",
+        "name": "Adventure",
+        "count": 320
+      },
+      {
+        "id": "1115",
+        "name": "Strategy",
+        "count": 222
+      },
+      {
+        "id": "1367",
+        "name": "RPG",
+        "count": 199
+      },
+      {
+        "id": "1298",
+        "name": "Puzzle",
+        "count": 192
+      },
+      {
+        "id": "1336",
+        "name": "Action-Adventure",
+        "count": 148
+      },
+      {
+        "id": "1218",
+        "name": "Horror",
+        "count": 146
+      }
+    ],
+    "milestones": [
+      {
+        "date": "2026-03-19",
+        "titleKey": "yearInReview.releases.milestones.springSale.title",
+        "descriptionKey": "yearInReview.releases.milestones.springSale.description"
+      },
+      {
+        "date": "2026-05-14",
+        "titleKey": "yearInReview.releases.milestones.megaSale.title",
+        "descriptionKey": "yearInReview.releases.milestones.megaSale.description"
+      },
+      {
+        "date": "2026-07-16",
+        "titleKey": "yearInReview.releases.milestones.summerSale.title",
+        "descriptionKey": "yearInReview.releases.milestones.summerSale.description"
+      },
+      {
+        "date": "2026-10-14",
+        "titleKey": "yearInReview.releases.milestones.launcherBeta.title",
+        "descriptionKey": "yearInReview.releases.milestones.launcherBeta.description"
+      },
+      {
+        "date": "2026-11-01",
+        "titleKey": "yearInReview.releases.milestones.peakReleases.title",
+        "descriptionKey": "yearInReview.releases.milestones.peakReleases.description"
+      },
+      {
+        "date": "2026-12-10",
+        "titleKey": "yearInReview.releases.milestones.holidayGiveaways.title",
+        "descriptionKey": "yearInReview.releases.milestones.holidayGiveaways.description"
+      }
+    ]
+  },
+  "discounts": {
+    "totalDiscountSnapshots": 81677,
+    "uniqueDiscountedOffers": 9193,
+    "newHistoricalLowsCount": 3418,
+    "averageDiscountPct": 57.4,
+    "medianDiscountPct": 60,
+    "distribution": [
+      {
+        "bucket": "1-25",
+        "count": 1128
+      },
+      {
+        "bucket": "26-50",
+        "count": 2768
+      },
+      {
+        "bucket": "51-75",
+        "count": 3294
+      },
+      {
+        "bucket": "76-95+",
+        "count": 2003
+      }
+    ],
+    "majorSales": [
+      {
+        "id": "d2e93096bf874f5f8f0daa6460a0cabe",
+        "name": "[Seasonal Sale] Winter Sale 2026",
+        "startDate": "2026-02-08",
+        "endDate": "2026-02-27",
+        "offerCount": 3479,
+        "avgDiscountPct": 58.8
+      },
+      {
+        "id": "d10aafbd6b6b4d5d892aaa4c756f082a",
+        "name": "[Seasonal Sale] Spring Sale 2026",
+        "startDate": "2026-03-30",
+        "endDate": "2026-04-13",
+        "offerCount": 4547,
+        "avgDiscountPct": 57.9
+      },
+      {
+        "id": "e51b277ffcb84a2da4843534746e5d6f",
+        "name": "[Tentpole Sale] Epic MEGA Sale 2026",
+        "startDate": "2026-05-14",
+        "endDate": "2026-06-11",
+        "offerCount": 4570,
+        "avgDiscountPct": 58.9
+      },
+      {
+        "id": "fd772cf0a8d84b8294ef42df2ddb1aea",
+        "name": "[Flex-Sale] Epic Savings: Jun-Jul 2026",
+        "startDate": "2026-06-18",
+        "endDate": "2026-07-02",
+        "offerCount": 490,
+        "avgDiscountPct": 62.5
+      },
+      {
+        "id": "36d110bea46a4ea08d4251f823753185",
+        "name": "[Seasonal Sale] Summer Sale 2026",
+        "startDate": "2026-07-16",
+        "endDate": "2026-07-30",
+        "offerCount": 3138,
+        "avgDiscountPct": 58.4
+      },
+      {
+        "id": "9d1e6bd67920449c890c1c14512f7e53",
+        "name": "[Seasonal Sale] End of Summer Sale 2026",
+        "startDate": "2026-09-03",
+        "endDate": "2026-09-17",
+        "offerCount": 3178,
+        "avgDiscountPct": 58.4
+      },
+      {
+        "id": "458884b5f5c446bdadb5db895365a23c",
+        "name": "[Seasonal Sale] Halloween Sale 2026",
+        "startDate": "2026-10-19",
+        "endDate": "2026-11-02",
+        "offerCount": 2783,
+        "avgDiscountPct": 58
+      },
+      {
+        "id": "b7c6e6886af4496eb7709615729dfce0",
+        "name": "[Seasonal Sale] Black Friday: Premium Editions Sale 2026",
+        "startDate": "2026-11-17",
+        "endDate": "2026-12-01",
+        "offerCount": 586,
+        "avgDiscountPct": 63
+      },
+      {
+        "id": "59ad7ad756bb45dcae077b41e0fb66d4",
+        "name": "[Seasonal Sale] Black Friday Weekend 2026",
+        "startDate": "2026-11-27",
+        "endDate": "2026-12-01",
+        "offerCount": 2575,
+        "avgDiscountPct": 57.8
+      },
+      {
+        "id": "04e37cea945e48a0b0a2d2671e8fa409",
+        "name": "[Tentpole Sale] Holiday Sale 2026",
+        "startDate": "2026-12-10",
+        "endDate": "2027-01-07",
+        "offerCount": 3714,
+        "avgDiscountPct": 57.4
+      }
+    ],
+    "notableLows": [
+      {
+        "offerId": "a31950aa730b4ae391e42a1c3f26b839",
+        "namespace": "e97659b501af4e3981d5430dad170911",
+        "fallbackTitle": "Hogwarts Legacy",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/e97659b501af4e3981d5430dad170911/cd72262b-d8ff-4732-8a31-ae0b52bdb3ad_1200x1600-1a2b53b3845f4728b13842c195662b8e",
+        "sellerName": "Warner Bros.",
+        "discountPct": 90,
+        "lowestPriceUsd": 599,
+        "originalPriceUsd": 5999,
+        "recordedAt": "2026-09-04T20:48:27.811Z"
+      },
+      {
+        "offerId": "c28d94d0ed334be8be6e0abb2d11c50e",
+        "namespace": "1d4d85b1051e41ee8f1a099e99d59f3f",
+        "fallbackTitle": "EA SPORTS FC™ 26 Standard Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/1d4d85b1051e41ee8f1a099e99d59f3f/EGS_EASPORTSFC26StandardEdition_EACANADA_S2_1200x1600-c576a62d0fa34fc3844768333798f906",
+        "sellerName": "Electronic Arts",
+        "discountPct": 80,
+        "lowestPriceUsd": 1399,
+        "originalPriceUsd": 6999,
+        "recordedAt": "2026-07-28T19:01:45.818Z"
+      },
+      {
+        "offerId": "5e0277378de542ce9bf891d2f919d6c8",
+        "namespace": "77f2b98e2cef40c8a7437518bf420e47",
+        "fallbackTitle": "Cyberpunk 2077",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/77f2b98e2cef40c8a7437518bf420e47/EGS_Cyberpunk2077_CDPROJEKTRED_S2_03_1200x1600-b1847981214ac013383111fc457eb9c5",
+        "sellerName": "CD PROJEKT RED",
+        "discountPct": 70,
+        "lowestPriceUsd": 1799,
+        "originalPriceUsd": 5999,
+        "recordedAt": "2026-09-04T05:37:44.626Z"
+      },
+      {
+        "offerId": "a0bfa081c4aa4cacb59e6f512c130dc1",
+        "namespace": "a14a02aa3c8143729605eaf7c93d7501",
+        "fallbackTitle": "Battlefield™ 6",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/a14a02aa3c8143729605eaf7c93d7501/EGS_Battlefield6_BattlefieldStudios_S2_1200x1600-a88625a836120c55650c83d17a010c25",
+        "sellerName": "Electronic Arts",
+        "discountPct": 67,
+        "lowestPriceUsd": 2309,
+        "originalPriceUsd": 6999,
+        "recordedAt": "2026-11-28T10:32:38.320Z"
+      },
+      {
+        "offerId": "b07a3ee03f9549aab3bc7d603ce79724",
+        "namespace": "256a1f914b4441b19df9334030d6b343",
+        "fallbackTitle": "Football Manager 26",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/eea910a7cb414468a2b6eef5a33d0b71/tanglefoot-134vj.jpg",
+        "sellerName": "SEGA of Europe",
+        "discountPct": 60,
+        "lowestPriceUsd": 2399,
+        "originalPriceUsd": 5999,
+        "recordedAt": "2026-08-14T16:16:01.676Z"
+      },
+      {
+        "offerId": "6e1b49b0a42f415b9fa77ca632059209",
+        "namespace": "b4bb52a95d0b43d9af543c6ec3c54e04",
+        "fallbackTitle": "ARC Raiders",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/9e8b37541e614575b4de303d2c2e44cf/arc-raiders-sw50x.jpg",
+        "sellerName": "Embark Studios AB",
+        "discountPct": 50,
+        "lowestPriceUsd": 1999,
+        "originalPriceUsd": 3999,
+        "recordedAt": "2026-10-13T01:35:17.884Z"
+      },
+      {
+        "offerId": "ea7721c6c2694e72813d3661bc68a2cb",
+        "namespace": "b156c3365a5b4cb9a01a5e1108b4e3f4",
+        "fallbackTitle": "STAR WARS™ Battlefront™ II: Celebration Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/b156c3365a5b4cb9a01a5e1108b4e3f4/offer/EGS_STARWARSBattlefrontIICelebrationEdition_DICE_S2-1200x1600-11d040719a8457bbf36cabbe89b200db.jpg",
+        "sellerName": "Electronic Arts",
+        "discountPct": 92,
+        "lowestPriceUsd": 319,
+        "originalPriceUsd": 3999,
+        "recordedAt": "2026-02-09T16:01:37.975Z"
+      },
+      {
+        "offerId": "da112aa047d84d589228db5161e8091a",
+        "namespace": "578f39d17be846e7a6fa335f757012aa",
+        "fallbackTitle": "Split Fiction",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/578f39d17be846e7a6fa335f757012aa/EGS_SplitFiction_HazelightStudiosAB_S2_1200x1600-d626c4ebc51d7b5bacbfd015368b674c",
+        "sellerName": "Electronic Arts",
+        "discountPct": 40,
+        "lowestPriceUsd": 2999,
+        "originalPriceUsd": 4999,
+        "recordedAt": "2026-12-17T01:55:10.203Z"
+      },
+      {
+        "offerId": "a9b2eae5514447f7845f48aeb3e7a299",
+        "namespace": "e5429798296d4f78b8090f243b00cf11",
+        "fallbackTitle": "Kingdom Come: Deliverance II",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/a7641d724f1242db95f8f72fc0fd8d81/kingdom-come-deliverance-2-14rqo.png",
+        "sellerName": "Plaion",
+        "discountPct": 60,
+        "lowestPriceUsd": 2399,
+        "originalPriceUsd": 5999,
+        "recordedAt": "2026-07-30T14:30:52.656Z"
+      },
+      {
+        "offerId": "cc097232e8584021853adf98adec1b8d",
+        "namespace": "columbine",
+        "fallbackTitle": "Detroit: Become Human",
+        "fallbackImage": "https://cdn1.epicgames.com/columbine/offer/DETROIT2-860x1148-a03ac8673f779b286dcccc83dbe75249.jpg",
+        "sellerName": "Quantic Dream",
+        "discountPct": 90,
+        "lowestPriceUsd": 399,
+        "originalPriceUsd": 3999,
+        "recordedAt": "2026-07-26T00:15:33.374Z"
+      },
+      {
+        "offerId": "5143c451be9b4e1ab9f3a0296d0bf5e7",
+        "namespace": "b2818b59c0bb420e9647983dfd254931",
+        "fallbackTitle": "Marvel’s Spider-Man 2",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/b2818b59c0bb420e9647983dfd254931/EGS_Octopus_InsomniacGamesNixxesSoftware_S2_1200x1600-5831c61378872a1fe233b295fbf3140f",
+        "sellerName": "Sony Interactive Entertainment",
+        "discountPct": 33,
+        "lowestPriceUsd": 4019,
+        "originalPriceUsd": 5999,
+        "recordedAt": "2026-03-31T10:10:18.470Z"
+      },
+      {
+        "offerId": "7dd66b1bd08e41b1a6bdc3bf472833fa",
+        "namespace": "b534830f4c524447bfd2266ce70cf8ab",
+        "fallbackTitle": "The Walking Dead : The Definitive Series",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/b534830f4c524447bfd2266ce70cf8ab/CodeRedemptionWalkingDeadDef-340x440-959ca5a338662797f5823a21c394b68e_1200x1600_1200x1600-060967379cd1caa1ad5c03811759d00e",
+        "sellerName": "Skybound Game Studios, Inc.",
+        "discountPct": 80,
+        "lowestPriceUsd": 999,
+        "originalPriceUsd": 4999,
+        "recordedAt": "2026-10-19T22:06:16.180Z"
+      }
+    ]
+  },
+  "charts": {
+    "snapshotCoverage": {
+      "startDate": "2026-10-02",
+      "endDate": "2026-12-18",
+      "snapshotCount": 234
+    },
+    "collections": {
+      "top-sellers": {
+        "mode": "year-snapshots",
+        "items": [
+          {
+            "offerId": "e6a2f923552f4d82b323ea2e03a261e1",
+            "namespace": "e7f4ac33ff3d4ce4b243075f0b5dba84",
+            "fallbackTitle": "EA SPORTS FC™ 27",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8f94281d22b4f40a91d0f19a37d8a8e/fc-27-1nv56.jpg",
+            "sellerName": "Electronic Arts",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 11,
+            "bestRank": 1
+          },
+          {
+            "offerId": "dc3a03c1ce5d467bb5db4693be7dbef8",
+            "namespace": "611482b8586142cda48a0786eb8a127c",
+            "fallbackTitle": "Dead by Daylight",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/2b2299be8ae84d679d4dc57c55af1510/dead-by-daylight-1i35r.jpg",
+            "sellerName": "Behaviour Interactive Inc.",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 3,
+            "bestRank": 1
+          },
+          {
+            "offerId": "331226ba7c944720baa99103cb1fe80c",
+            "namespace": "b0cd075465c44f87be3b505ac04a2e46",
+            "fallbackTitle": "Grand Theft Auto V Enhanced",
+            "fallbackImage": "https://cdn1.epicgames.com/offer/b0cd075465c44f87be3b505ac04a2e46/GTAV_CHARM_Epic_FirstParty_PortraitFOB_1200x1600_R02_1200x1600-a5528b33df876e64f5dee728830c80a3",
+            "sellerName": "Rockstar Games",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 0,
+            "bestRank": 2
+          },
+          {
+            "offerId": "6e1b49b0a42f415b9fa77ca632059209",
+            "namespace": "b4bb52a95d0b43d9af543c6ec3c54e04",
+            "fallbackTitle": "ARC Raiders",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/9e8b37541e614575b4de303d2c2e44cf/arc-raiders-sw50x.jpg",
+            "sellerName": "Embark Studios AB",
+            "weeksInTop10": 11,
+            "weeksAtNumber1": 0,
+            "bestRank": 2
+          },
+          {
+            "offerId": "a7364ebfa54147f1b90f78a81c8093f7",
+            "namespace": "c4763f236d08423eb47b4c3008779c84",
+            "fallbackTitle": "Alan Wake 2",
+            "fallbackImage": "https://cdn1.epicgames.com/offer/c4763f236d08423eb47b4c3008779c84/EGS_AlanWake2_RemedyEntertainment_S2_1200x1600-c7c8091ddac0f9669c8e5905bca88aaa",
+            "sellerName": "Epic Games Publishing",
+            "weeksInTop10": 11,
+            "weeksAtNumber1": 0,
+            "bestRank": 2
+          },
+          {
+            "offerId": "5e0277378de542ce9bf891d2f919d6c8",
+            "namespace": "77f2b98e2cef40c8a7437518bf420e47",
+            "fallbackTitle": "Cyberpunk 2077",
+            "fallbackImage": "https://cdn1.epicgames.com/offer/77f2b98e2cef40c8a7437518bf420e47/EGS_Cyberpunk2077_CDPROJEKTRED_S2_03_1200x1600-b1847981214ac013383111fc457eb9c5",
+            "sellerName": "CD PROJEKT RED",
+            "weeksInTop10": 9,
+            "weeksAtNumber1": 2,
+            "bestRank": 1
+          },
+          {
+            "offerId": "a3c78a5c62824677834c1008e0be9b2d",
+            "namespace": "b30b6d1b4dfd4dcc93b5490be5e094e5",
+            "fallbackTitle": "Red Dead Redemption 2",
+            "fallbackImage": "https://cdn1.epicgames.com/epic/offer/RDR2PC1227_Epic Games_860x1148-860x1148-b4c2210ee0c3c3b843a8de399bfe7f5c.jpg",
+            "sellerName": "Rockstar Games",
+            "weeksInTop10": 8,
+            "weeksAtNumber1": 1,
+            "bestRank": 1
+          },
+          {
+            "offerId": "a0bfa081c4aa4cacb59e6f512c130dc1",
+            "namespace": "a14a02aa3c8143729605eaf7c93d7501",
+            "fallbackTitle": "Battlefield™ 6",
+            "fallbackImage": "https://cdn1.epicgames.com/offer/a14a02aa3c8143729605eaf7c93d7501/EGS_Battlefield6_BattlefieldStudios_S2_1200x1600-a88625a836120c55650c83d17a010c25",
+            "sellerName": "Electronic Arts",
+            "weeksInTop10": 6,
+            "weeksAtNumber1": 0,
+            "bestRank": 5
+          },
+          {
+            "offerId": "d644efb103114da1a6962b48473be95c",
+            "namespace": "d1b28a84b94e437d81a47e443bad3bc4",
+            "fallbackTitle": "Football Manager 27",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/be4bec86be564b77a6ce19e7eb807381/football-manager-27-o9v5l.jpg",
+            "sellerName": "SEGA of Europe",
+            "weeksInTop10": 5,
+            "weeksAtNumber1": 2,
+            "bestRank": 1
+          },
+          {
+            "offerId": "8168b68a8c9a4c63aea6a5b6d39b65a1",
+            "namespace": "8d51845827ea4ad0a117cefd9eb23bd2",
+            "fallbackTitle": "Phantom Blade Zero",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/c424b46a7aea429eba3f457097994ae2/phantom-blade-zero-k6j4s.jpg",
+            "sellerName": "PARAWULIN PRODUCTION LIMITED",
+            "weeksInTop10": 5,
+            "weeksAtNumber1": 1,
+            "bestRank": 1
+          }
+        ]
+      },
+      "most-played": {
+        "mode": "lifetime-and-2026",
+        "items": [
+          {
+            "offerId": "09176f4ff7564bbbb499bbe20bd6348f",
+            "namespace": "fn",
+            "fallbackTitle": "Fortnite",
+            "fallbackImage": "https://cdn1.epicgames.com/offer/fn/FNBR_44-00_C8S1_KeyArt_FN_EGS_Launcher_Blade_1200x1600_1200x1600-07a1968d96ab4b08a1082201b326e7a5",
+            "sellerName": "Epic Games",
+            "weeksInTop10": 99,
+            "weeksAtNumber1": 99,
+            "bestRank": 1
+          },
+          {
+            "offerId": "02d44be4c21c4ce094c6151133c91482",
+            "namespace": "9773aa1aa54f4f7b80e44bef04986cea",
+            "fallbackTitle": "Rocket League®",
+            "fallbackImage": "https://cdn1.epicgames.com/offer/9773aa1aa54f4f7b80e44bef04986cea/EGS_RocketLeague_PsyonixLLC_S2_1200x1600-c9dcb302f50a4fa78eab8169a037d3c2",
+            "sellerName": "Psyonix LLC",
+            "weeksInTop10": 102,
+            "weeksAtNumber1": 0,
+            "bestRank": 2
+          },
+          {
+            "offerId": "acc319019e974ec9a4af28530141d888",
+            "namespace": "879b0d8776ab46a59a129983ba78f0ce",
+            "fallbackTitle": "Genshin Impact",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/99dc46c68ea14324964a856d18dcac5b/genshin-impact-hqdph.jpg",
+            "sellerName": "COGNOSPHERE PTE. LTD.",
+            "weeksInTop10": 102,
+            "weeksAtNumber1": 0,
+            "bestRank": 3
+          },
+          {
+            "offerId": "abcd18dfe32b41cb86332f745c73569c",
+            "namespace": "cbd5b3d310a54b12bf3fe8c41994174f",
+            "fallbackTitle": "VALORANT",
+            "fallbackImage": "https://cdn1.epicgames.com/offer/cbd5b3d310a54b12bf3fe8c41994174f/EGS_VALORANT_RiotGames_S2_1200x1600-819aad663ade4768a4091ae33edae2dc",
+            "sellerName": "Riot Games, Inc.",
+            "weeksInTop10": 102,
+            "weeksAtNumber1": 0,
+            "bestRank": 5
+          },
+          {
+            "offerId": "d57e7490007f453e9ef040bdd45baa19",
+            "namespace": "74ef4349fd684c438077d9e5287c7b2e",
+            "fallbackTitle": "Crosshair X",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/bd49b69c7a9e410b83b7c553c837a00a/crosshair-x-gr1xw.png",
+            "sellerName": "2824908 Ontario Inc",
+            "weeksInTop10": 97,
+            "weeksAtNumber1": 0,
+            "bestRank": 5
+          },
+          {
+            "offerId": "331226ba7c944720baa99103cb1fe80c",
+            "namespace": "b0cd075465c44f87be3b505ac04a2e46",
+            "fallbackTitle": "Grand Theft Auto V Enhanced",
+            "fallbackImage": "https://cdn1.epicgames.com/offer/b0cd075465c44f87be3b505ac04a2e46/GTAV_CHARM_Epic_FirstParty_PortraitFOB_1200x1600_R02_1200x1600-a5528b33df876e64f5dee728830c80a3",
+            "sellerName": "Rockstar Games",
+            "weeksInTop10": 91,
+            "weeksAtNumber1": 0,
+            "bestRank": 3
+          },
+          {
+            "offerId": "1566305f474d4b7bba1cb5a165959179",
+            "namespace": "38e211ced4e448a5a653a8d1e13fef18",
+            "fallbackTitle": "Marvel Rivals",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/eb15454c010f4a748498cd3a62096a52/marvel-rivals-wq3mr.png",
+            "sellerName": "uk netease",
+            "weeksInTop10": 77,
+            "weeksAtNumber1": 0,
+            "bestRank": 9
+          },
+          {
+            "offerId": "0728f2df169d4abca07e83a452b1ef6c",
+            "namespace": "a2dcbb9e34204bda9da8415f97b3f4ea",
+            "fallbackTitle": "Honkai: Star Rail",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/6f3979ff608f42e286c83507a69b27f5/honkai-star-rail-6h6w2.jpg",
+            "sellerName": "COGNOSPHERE PTE. LTD.",
+            "weeksInTop10": 48,
+            "weeksAtNumber1": 0,
+            "bestRank": 7
+          },
+          {
+            "offerId": "d0ec3758eb4b4224a2037cd438d51cc1",
+            "namespace": "610a546d4e204215a0b9a1c8a382bacb",
+            "fallbackTitle": "Football Manager 2024",
+            "fallbackImage": "https://cdn1.epicgames.com/offer/610a546d4e204215a0b9a1c8a382bacb/EGS_FootballManager2024_SportsInteractive_S2_1200x1600-d59e8b3545615cbc8a51d8acd316dd60",
+            "sellerName": "SEGA of Europe",
+            "weeksInTop10": 46,
+            "weeksAtNumber1": 0,
+            "bestRank": 4
+          },
+          {
+            "offerId": "1a19c3c5f2c04145ae884d6e9c0da53c",
+            "namespace": "4de5e06a60314c12ada34d918e65cfda",
+            "fallbackTitle": "Crosshair V2",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/836002e0e7e54201b3d4b68a84c3ee4c/crosshair-v2-jiemu.png",
+            "sellerName": "2824908 Ontario Inc",
+            "weeksInTop10": 40,
+            "weeksAtNumber1": 0,
+            "bestRank": 6
+          }
+        ]
+      },
+      "top-wishlisted": {
+        "mode": "year-snapshots",
+        "items": [
+          {
+            "offerId": "5cf90599bb66423eabdd7704022ba257",
+            "namespace": "a4c381f326ff43ffa664a11e5f1703a0",
+            "fallbackTitle": "Tides of Annihilation",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/2f8a03caff764b6ba175c9ee1784d99b/tides-of-annihilation-2h07l.png",
+            "sellerName": "Proxima Beta Europe B.V.",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 12,
+            "bestRank": 1
+          },
+          {
+            "offerId": "264c95de358243a1b0059839a6f8d988",
+            "namespace": "8a99a8abdf214007952a404426ecfe52",
+            "fallbackTitle": "Out of Words",
+            "fallbackImage": "https://cdn1.epicgames.com/offer/8a99a8abdf214007952a404426ecfe52/EGS_OutofWords_KongOrangeWiredFlyandMortenSndergaard_S2_1200x1600-6cbbc7b4f00e04cca66fd5e1c300d79b",
+            "sellerName": "Epic Games Publishing",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 0,
+            "bestRank": 2
+          },
+          {
+            "offerId": "74c01b608c9f45babec0df90055ab3d7",
+            "namespace": "08a8c94ff67b4737910bd5105e763556",
+            "fallbackTitle": "Jurassic Park: Survival",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b5660349e6c4483e95ff6806bd8a1fa1/jurassic-park-survival-1i865.jpg",
+            "sellerName": "Saber Interactive",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 0,
+            "bestRank": 3
+          },
+          {
+            "offerId": "dae7b1aceaf94d8ba4439ffa6ded1e7c",
+            "namespace": "2ad61c2eb2db4210ab851136b2ed2f5c",
+            "fallbackTitle": "Lords of the Fallen II",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/f9d61b89fad0411fbd7339d1fe26e584/lords-of-the-fallen-ii-3cxwz.jpg",
+            "sellerName": "CI Games",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 0,
+            "bestRank": 4
+          },
+          {
+            "offerId": "83d07226a1c34b90902c3df1fa0c3671",
+            "namespace": "56584c5aaba5428582d56e561d0a81f4",
+            "fallbackTitle": "Lowlife Forms",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/7e9368ac3f2a47b1950c0f9363cf395e/lowlife-forms-qo62f.png",
+            "sellerName": "Right Trigger Entertainment, inc",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 0,
+            "bestRank": 5
+          },
+          {
+            "offerId": "3eae43ef8abc40319603a439326fd2eb",
+            "namespace": "97590ba7ef144232b14093375c468032",
+            "fallbackTitle": "The Wolf Among Us 2",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/48e48be4fbd64a27b955bc238b8935e9/wolf-among-us-2-1qnzm.png",
+            "sellerName": "LCG Entertainment, Inc.",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 0,
+            "bestRank": 6
+          },
+          {
+            "offerId": "1d1e0aa7ac0540a8a81dd03d5cab47c7",
+            "namespace": "373e41c357e942c382015b9cd2cb7390",
+            "fallbackTitle": "Wilder World",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/691bdcb1ffe944b980ec571558933baa/wilder-world-vhmkw.jpg",
+            "sellerName": "Wilder World",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 0,
+            "bestRank": 8
+          },
+          {
+            "offerId": "b0ec9b2cc7ed43df8a42d3c59721053f",
+            "namespace": "58a18be6bbba41a0bf52b014bb81d33b",
+            "fallbackTitle": "Path of Exile 2",
+            "fallbackImage": "https://cdn1.epicgames.com/offer/58a18be6bbba41a0bf52b014bb81d33b/EGS_PathofExile2_GrindingGearGames_S2_1200x1600-51e8f6ec793349b3a45f34c2f50fca1a",
+            "sellerName": "Grinding Gear Games",
+            "weeksInTop10": 11,
+            "weeksAtNumber1": 0,
+            "bestRank": 3
+          },
+          {
+            "offerId": "e9a51a510608471185c4c20f52830396",
+            "namespace": "21d2dee064164fa680da9d4e29db1ae1",
+            "fallbackTitle": "gen ATLAS",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/96c2f20021544452aa4b27e5af09331b/unnamed-1pk00.jpg",
+            "sellerName": "Epic Games Publishing",
+            "weeksInTop10": 10,
+            "weeksAtNumber1": 0,
+            "bestRank": 9
+          },
+          {
+            "offerId": "572c06930abd4c458cc2cee55db57879",
+            "namespace": "8547ba589898434f895843450e97ffae",
+            "fallbackTitle": "METRO 2039",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/bf227e013ac745aa8307985753358de1/gozo-149zc.jpg",
+            "sellerName": "Plaion",
+            "weeksInTop10": 8,
+            "weeksAtNumber1": 0,
+            "bestRank": 7
+          }
+        ]
+      },
+      "top-new-releases": {
+        "mode": "year-snapshots",
+        "items": [
+          {
+            "offerId": "e6a2f923552f4d82b323ea2e03a261e1",
+            "namespace": "e7f4ac33ff3d4ce4b243075f0b5dba84",
+            "fallbackTitle": "EA SPORTS FC™ 27",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8f94281d22b4f40a91d0f19a37d8a8e/fc-27-1nv56.jpg",
+            "sellerName": "Electronic Arts",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 12,
+            "bestRank": 1
+          },
+          {
+            "offerId": "53b4a3953efd4a0cb496148319aec741",
+            "namespace": "2db42190f5704065809661fb9e4216ea",
+            "fallbackTitle": "CONTROL Resonant",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/c24dd5ab6e484bf08eb44c7a98f81fd1/control-resonant-1aedi.png",
+            "sellerName": "Remedy Entertainment",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 0,
+            "bestRank": 2
+          },
+          {
+            "offerId": "b7900d0a11a545adb42ce5d0ea0d9108",
+            "namespace": "e4f9d4000eb44dbe86d98f2d8b923398",
+            "fallbackTitle": "Kernel Hearts",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/62a2cf69f8de41e79b9f2465f9555b67/kernel-hearts-1hbn5.jpg",
+            "sellerName": "White Thorn Digital",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 0,
+            "bestRank": 3
+          },
+          {
+            "offerId": "d069c9f9352c485799e441047d64b95d",
+            "namespace": "ce62eb6ea00c424784281b28ca24a1e8",
+            "fallbackTitle": "EA SPORTS™ Madden NFL 27",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/f58cb819752248ef945433730ad35c95/madden-nfl-27-r8edy.jpg",
+            "sellerName": "Electronic Arts",
+            "weeksInTop10": 12,
+            "weeksAtNumber1": 0,
+            "bestRank": 4
+          },
+          {
+            "offerId": "e8ee7c830b4745a4a23de702f901873c",
+            "namespace": "68eb3279026c4aa2ab6ec1395d7b7b77",
+            "fallbackTitle": "End of Abyss",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/c9406209eb9e47bfb5e83420dbecd92d/end-of-abyss-1q5t7.jpg",
+            "sellerName": "Epic Games Publishing",
+            "weeksInTop10": 11,
+            "weeksAtNumber1": 0,
+            "bestRank": 2
+          },
+          {
+            "offerId": "a620ede04817421698abbde0418fc4ac",
+            "namespace": "d545d872f3504b8d95f0b099be88d012",
+            "fallbackTitle": "Onimusha: Way of the Sword",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/9df6866227c144dfb0605b07e1d1ef31/project-sl-vp92u.png",
+            "sellerName": "CAPCOM CO., LTD.",
+            "weeksInTop10": 9,
+            "weeksAtNumber1": 0,
+            "bestRank": 3
+          },
+          {
+            "offerId": "8168b68a8c9a4c63aea6a5b6d39b65a1",
+            "namespace": "8d51845827ea4ad0a117cefd9eb23bd2",
+            "fallbackTitle": "Phantom Blade Zero",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/c424b46a7aea429eba3f457097994ae2/phantom-blade-zero-k6j4s.jpg",
+            "sellerName": "PARAWULIN PRODUCTION LIMITED",
+            "weeksInTop10": 8,
+            "weeksAtNumber1": 2,
+            "bestRank": 1
+          },
+          {
+            "offerId": "f4019c3a9672410f815b5332c888c6ba",
+            "namespace": "8574da5df2c14da79362c214d92ccb6b",
+            "fallbackTitle": "EA SPORTS™ College Football 27",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/611b9461fbf54556a09daef79703e229/college-football-27-7j67h.jpg",
+            "sellerName": "Electronic Arts",
+            "weeksInTop10": 8,
+            "weeksAtNumber1": 0,
+            "bestRank": 2
+          },
+          {
+            "offerId": "f5aad971b9b04f30b8762a65805a12dd",
+            "namespace": "a336dc3d3c1c4f06bdbb8a0f4eab508f",
+            "fallbackTitle": "Planet Zoo 2",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/3c536ac39aab4722b432455ebdaa3485/wallace-ap5wr.jpg",
+            "sellerName": "Frontier Developments",
+            "weeksInTop10": 7,
+            "weeksAtNumber1": 0,
+            "bestRank": 3
+          },
+          {
+            "offerId": "b322422183d3499299fc0ba170fbb8bc",
+            "namespace": "e152d0d1625548649caf26b58f81c4d4",
+            "fallbackTitle": "Halloween: The Game",
+            "fallbackImage": "https://cdn1.epicgames.com/spt-assets/d6337f10e8e74416ba11bbab8ec53506/halloween-1g82z.jpg",
+            "sellerName": "IllFonic",
+            "weeksInTop10": 7,
+            "weeksAtNumber1": 0,
+            "bestRank": 4
+          }
+        ]
+      }
+    }
+  },
+  "tech": {
+    "totalVerifiedBuilds": 1763,
+    "distinctAppsUpdated": 687,
+    "byMonth": [
+      {
+        "month": 1,
+        "builds": 18
+      },
+      {
+        "month": 2,
+        "builds": 2
+      },
+      {
+        "month": 3,
+        "builds": 69
+      },
+      {
+        "month": 4,
+        "builds": 8
+      },
+      {
+        "month": 5,
+        "builds": 0
+      },
+      {
+        "month": 6,
+        "builds": 165
+      },
+      {
+        "month": 7,
+        "builds": 216
+      },
+      {
+        "month": 8,
+        "builds": 112
+      },
+      {
+        "month": 9,
+        "builds": 188
+      },
+      {
+        "month": 10,
+        "builds": 312
+      },
+      {
+        "month": 11,
+        "builds": 529
+      },
+      {
+        "month": 12,
+        "builds": 144
+      }
+    ],
+    "mostUpdatedOffers": [
+      {
+        "offerId": "18a3ede562fc424a8efc0dbe73021ab7",
+        "namespace": "16ed9f15b1b449ccb59cb610b13df5b8",
+        "fallbackTitle": "SMITE 2 Founder's Edition",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/16ed9f15b1b449ccb59cb610b13df5b8/EGS-SMITE2-FoundersEdition-PortraitOfferImage-1200x1600_1200x1600-e84f86943d4ce5da37e659c855011531",
+        "sellerName": "Hi-Rez Studios",
+        "appName": "4e81750707194c56b4b3719addb936bc",
+        "buildCount": 35
+      },
+      {
+        "offerId": "41d30a1df0474cc698d1c5f8e30feb1d",
+        "namespace": "5f3c898b2a3244af99e9900e015717f8",
+        "fallbackTitle": "Discord",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/5f3c898b2a3244af99e9900e015717f8/EGS_Discord_Discord_S2_1200x1600-fd4538558ce143758f68a99c2fceca57",
+        "sellerName": "Discord Inc",
+        "appName": "6fbbc765b38c4f2ea3d9a9caa620bae7",
+        "buildCount": 29
+      },
+      {
+        "offerId": "0d49857fe4d94103926563c7cdacc9bc",
+        "namespace": "0aab4b93b04d4b23bd8ea803d0a481d7",
+        "fallbackTitle": "Karos Classic",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/94fe45e50ae149528020aee8c795b171/karos-classic-n6f48.png",
+        "sellerName": "Fun Factory LLC",
+        "appName": "598036b547714e9d881db6c8778002cd",
+        "buildCount": 22
+      },
+      {
+        "offerId": "1566305f474d4b7bba1cb5a165959179",
+        "namespace": "38e211ced4e448a5a653a8d1e13fef18",
+        "fallbackTitle": "Marvel Rivals",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/eb15454c010f4a748498cd3a62096a52/marvel-rivals-wq3mr.png",
+        "sellerName": "uk netease",
+        "appName": "575efd0b5dd54429b035ffc8fe2d36d0",
+        "buildCount": 20
+      },
+      {
+        "offerId": "7632efa8d4964dcfae3e8ed860f6174d",
+        "namespace": "37c7383b38294eeaa49c2c2139cb3807",
+        "fallbackTitle": "AneeMate",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/d708d00f2bdc4b46882ef44aa876674a/aneemate-14cw9.jpg",
+        "sellerName": "QORPO s.r.o.",
+        "appName": "594e6dd45b2f4b0cb9a4c311a167580b",
+        "buildCount": 19
+      },
+      {
+        "offerId": "27ceec670f4e4a2581aaa43d33af3ec5",
+        "namespace": "5302127af0b84df1953f5fc4378042eb",
+        "fallbackTitle": "Dominion Synergy",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8a0520ac3b04ffb81dce4a1b556d3a8/dominion-synergy-s3a1x.png",
+        "sellerName": "Cosmic Sagas",
+        "appName": "d4ddd3dcf8ab47cab37a155317581b59",
+        "buildCount": 19
+      },
+      {
+        "offerId": "09176f4ff7564bbbb499bbe20bd6348f",
+        "namespace": "fn",
+        "fallbackTitle": "Fortnite",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/fn/FNBR_44-00_C8S1_KeyArt_FN_EGS_Launcher_Blade_1200x1600_1200x1600-07a1968d96ab4b08a1082201b326e7a5",
+        "sellerName": "Epic Games",
+        "appName": "Fortnite",
+        "buildCount": 18
+      },
+      {
+        "offerId": "9f2abdb36ffe42798f1497031cc4e4a8",
+        "namespace": "61dbcd85808d4125ba873ba90385949b",
+        "fallbackTitle": "Spotify Music and Podcasts",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/61dbcd85808d4125ba873ba90385949b/EGS_SpotifyMusicandPodcasts_SpotifyAB_S2_1200x1600-83d4e1bec1d324f9295dc414df69a19e",
+        "sellerName": "Spotify Technology S.A.",
+        "appName": "2b04bd96d2c34822b37c91ece7fa5f1c",
+        "buildCount": 16
+      },
+      {
+        "offerId": "eeb3314461744b51b53c0c00001a2173",
+        "namespace": "b4bb52a95d0b43d9af543c6ec3c54e04",
+        "fallbackTitle": "ARC Raiders",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/9e8b37541e614575b4de303d2c2e44cf/arc-raiders-hrxqv.jpg",
+        "sellerName": "Embark Studios AB",
+        "appName": "20f01ab5e0fa4e798c6d58eeb8d86989",
+        "buildCount": 13
+      },
+      {
+        "offerId": "b3318500f1b7441fa125333261e49fe9",
+        "namespace": "5d0d760170c845ec988a5041f9b5198d",
+        "fallbackTitle": "Faaast Penguin",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/551d6c6238c548c4b4a153e4a7200a98/faaast-penguin-123z5.png",
+        "sellerName": "historia Inc.",
+        "appName": "6d5d18e8b5154788aceafa956d82ab13",
+        "buildCount": 11
+      }
+    ],
+    "largestBuilds": [
+      {
+        "offerId": "09176f4ff7564bbbb499bbe20bd6348f",
+        "namespace": "fn",
+        "fallbackTitle": "Fortnite",
+        "fallbackImage": "https://cdn1.epicgames.com/offer/fn/FNBR_44-00_C8S1_KeyArt_FN_EGS_Launcher_Blade_1200x1600_1200x1600-07a1968d96ab4b08a1082201b326e7a5",
+        "sellerName": "Epic Games",
+        "appName": "Fortnite",
+        "installedSizeBytes": 168343633920,
+        "downloadSizeBytes": 162307339907
+      },
+      {
+        "offerId": "ee1da77432214fb98c7f560efe0e99ec",
+        "namespace": "e5429798296d4f78b8090f243b00cf11",
+        "fallbackTitle": "Kingdom Come: Deliverance II",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/a7641d724f1242db95f8f72fc0fd8d81/kingdom-come-deliverance-2-14rqo.png",
+        "sellerName": "Plaion",
+        "appName": "278984b84235407d922da634b9d7d247",
+        "installedSizeBytes": 160285327360,
+        "downloadSizeBytes": 151694775626
+      },
+      {
+        "offerId": "1566305f474d4b7bba1cb5a165959179",
+        "namespace": "38e211ced4e448a5a653a8d1e13fef18",
+        "fallbackTitle": "Marvel Rivals",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/eb15454c010f4a748498cd3a62096a52/marvel-rivals-wq3mr.png",
+        "sellerName": "uk netease",
+        "appName": "575efd0b5dd54429b035ffc8fe2d36d0",
+        "installedSizeBytes": 127400935424,
+        "downloadSizeBytes": 125343100990
+      }
+    ],
+    "engines": [
+      {
+        "name": "Unity",
+        "section": "Engine",
+        "appCount": 236,
+        "sharePct": 34.4
+      },
+      {
+        "name": "Unreal",
+        "section": "Engine",
+        "appCount": 219,
+        "sharePct": 31.9
+      },
+      {
+        "name": "GameMaker",
+        "section": "Engine",
+        "appCount": 8,
+        "sharePct": 1.2
+      },
+      {
+        "name": "Adobe_AIR",
+        "section": "Engine",
+        "appCount": 4,
+        "sharePct": 0.6
+      },
+      {
+        "name": "CryEngine",
+        "section": "Engine",
+        "appCount": 4,
+        "sharePct": 0.6
+      },
+      {
+        "name": "CTG_OR_Geo-Mod",
+        "section": "Engine",
+        "appCount": 4,
+        "sharePct": 0.6
+      },
+      {
+        "name": "Warscape",
+        "section": "Engine",
+        "appCount": 4,
+        "sharePct": 0.6
+      },
+      {
+        "name": "REDengine",
+        "section": "Engine",
+        "appCount": 3,
+        "sharePct": 0.4
+      },
+      {
+        "name": "ChromeEngine",
+        "section": "Engine",
+        "appCount": 2,
+        "sharePct": 0.3
+      },
+      {
+        "name": "Cobra",
+        "section": "Engine",
+        "appCount": 2,
+        "sharePct": 0.3
+      },
+      {
+        "name": "Kex",
+        "section": "Engine",
+        "appCount": 2,
+        "sharePct": 0.3
+      },
+      {
+        "name": "TelltaleTool",
+        "section": "Engine",
+        "appCount": 2,
+        "sharePct": 0.3
+      },
+      {
+        "name": "XNA",
+        "section": "Engine",
+        "appCount": 2,
+        "sharePct": 0.3
+      },
+      {
+        "name": "4A_Engine",
+        "section": "Engine",
+        "appCount": 1,
+        "sharePct": 0.1
+      },
+      {
+        "name": "Asura",
+        "section": "Engine",
+        "appCount": 1,
+        "sharePct": 0.1
+      },
+      {
+        "name": "Buddha",
+        "section": "Engine",
+        "appCount": 1,
+        "sharePct": 0.1
+      },
+      {
+        "name": "Clausewitz",
+        "section": "Engine",
+        "appCount": 1,
+        "sharePct": 0.1
+      },
+      {
+        "name": "Construct",
+        "section": "Engine",
+        "appCount": 1,
+        "sharePct": 0.1
+      },
+      {
+        "name": "Diesel",
+        "section": "Engine",
+        "appCount": 1,
+        "sharePct": 0.1
+      },
+      {
+        "name": "GameBox",
+        "section": "Engine",
+        "appCount": 1,
+        "sharePct": 0.1
+      }
+    ],
+    "antiCheat": [
+      {
+        "name": "EasyAntiCheat",
+        "section": "AntiCheat",
+        "appCount": 34
+      },
+      {
+        "name": "BattlEye",
+        "section": "AntiCheat",
+        "appCount": 5
+      },
+      {
+        "name": "NetEase_AntiCheatExperts",
+        "section": "AntiCheat",
+        "appCount": 2
+      },
+      {
+        "name": "NetEase_Yidun",
+        "section": "AntiCheat",
+        "appCount": 2
+      },
+      {
+        "name": "AntiCheatExpert",
+        "section": "AntiCheat",
+        "appCount": 1
+      },
+      {
+        "name": "AnyBrain",
+        "section": "AntiCheat",
+        "appCount": 1
+      }
+    ],
+    "drm": [],
+    "upscalingAndSdks": [
+      {
+        "name": "EpicOnlineServices",
+        "section": "SDK",
+        "appCount": 420
+      },
+      {
+        "name": "XAudio2",
+        "section": "SDK",
+        "appCount": 271
+      },
+      {
+        "name": "Mono",
+        "section": "SDK",
+        "appCount": 153
+      },
+      {
+        "name": "Vorbis",
+        "section": "SDK",
+        "appCount": 150
+      },
+      {
+        "name": "NVIDIA_Nsight_Aftermath",
+        "section": "SDK",
+        "appCount": 143
+      },
+      {
+        "name": "Ogg",
+        "section": "SDK",
+        "appCount": 141
+      },
+      {
+        "name": "UnityBurst",
+        "section": "SDK",
+        "appCount": 109
+      },
+      {
+        "name": "NVIDIA_DLSS",
+        "section": "SDK",
+        "appCount": 96
+      },
+      {
+        "name": "Intel_oneTBB",
+        "section": "SDK",
+        "appCount": 95
+      },
+      {
+        "name": "FMOD",
+        "section": "SDK",
+        "appCount": 93
+      },
+      {
+        "name": "NVIDIA_APEX",
+        "section": "SDK",
+        "appCount": 88
+      },
+      {
+        "name": "UnityIL2CPP",
+        "section": "SDK",
+        "appCount": 86
+      },
+      {
+        "name": "NvCloth",
+        "section": "SDK",
+        "appCount": 76
+      },
+      {
+        "name": "Wwise",
+        "section": "SDK",
+        "appCount": 75
+      },
+      {
+        "name": "CEF",
+        "section": "SDK",
+        "appCount": 64
+      },
+      {
+        "name": "Resonance_Audio",
+        "section": "SDK",
+        "appCount": 56
+      },
+      {
+        "name": "SteamworksNET",
+        "section": "SDK",
+        "appCount": 54
+      },
+      {
+        "name": "Bink_Video",
+        "section": "SDK",
+        "appCount": 50
+      },
+      {
+        "name": "Intel_OID",
+        "section": "SDK",
+        "appCount": 50
+      },
+      {
+        "name": "NVIDIA_GeForce_Now",
+        "section": "SDK",
+        "appCount": 45
+      },
+      {
+        "name": "NVIDIA_Reflex",
+        "section": "SDK",
+        "appCount": 45
+      },
+      {
+        "name": "NVIDIA_Streamline",
+        "section": "SDK",
+        "appCount": 44
+      },
+      {
+        "name": "NVIDIA_DLSS_FrameGen",
+        "section": "SDK",
+        "appCount": 42
+      },
+      {
+        "name": "Intel_XeSS",
+        "section": "SDK",
+        "appCount": 40
+      },
+      {
+        "name": "UnityURP",
+        "section": "SDK",
+        "appCount": 40
+      }
+    ],
+    "notableTransitions": [
+      {
+        "offerId": "daa1fcf793a94c838ae033bb30d9b0ec",
+        "namespace": "1d310592736346c7a93dc20b92a394d2",
+        "fallbackTitle": "United Football",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/e715059f8f5d4313bd37c184004de198/united-football-1twxe.png",
+        "sellerName": "MetaverseME Ltd",
+        "appName": "d0c8c97f071e40b09237d331fd38e14d",
+        "date": "2026-12-17",
+        "section": "SDK",
+        "technology": "EpicOnlineServices",
+        "action": "added"
+      },
+      {
+        "offerId": "daa1fcf793a94c838ae033bb30d9b0ec",
+        "namespace": "1d310592736346c7a93dc20b92a394d2",
+        "fallbackTitle": "United Football",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/e715059f8f5d4313bd37c184004de198/united-football-1twxe.png",
+        "sellerName": "MetaverseME Ltd",
+        "appName": "d0c8c97f071e40b09237d331fd38e14d",
+        "date": "2026-12-17",
+        "section": "SDK",
+        "technology": "Sodium",
+        "action": "added"
+      },
+      {
+        "offerId": "27ceec670f4e4a2581aaa43d33af3ec5",
+        "namespace": "5302127af0b84df1953f5fc4378042eb",
+        "fallbackTitle": "Dominion Synergy",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8a0520ac3b04ffb81dce4a1b556d3a8/dominion-synergy-s3a1x.png",
+        "sellerName": "Cosmic Sagas",
+        "appName": "d4ddd3dcf8ab47cab37a155317581b59",
+        "date": "2026-10-31",
+        "section": "SDK",
+        "technology": "NVIDIA_DLSS",
+        "action": "added"
+      },
+      {
+        "offerId": "27ceec670f4e4a2581aaa43d33af3ec5",
+        "namespace": "5302127af0b84df1953f5fc4378042eb",
+        "fallbackTitle": "Dominion Synergy",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8a0520ac3b04ffb81dce4a1b556d3a8/dominion-synergy-s3a1x.png",
+        "sellerName": "Cosmic Sagas",
+        "appName": "d4ddd3dcf8ab47cab37a155317581b59",
+        "date": "2026-10-31",
+        "section": "SDK",
+        "technology": "AMD_FSR_FrameGen",
+        "action": "added"
+      },
+      {
+        "offerId": "27ceec670f4e4a2581aaa43d33af3ec5",
+        "namespace": "5302127af0b84df1953f5fc4378042eb",
+        "fallbackTitle": "Dominion Synergy",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8a0520ac3b04ffb81dce4a1b556d3a8/dominion-synergy-s3a1x.png",
+        "sellerName": "Cosmic Sagas",
+        "appName": "d4ddd3dcf8ab47cab37a155317581b59",
+        "date": "2026-10-31",
+        "section": "SDK",
+        "technology": "AMD_FSR_SDK",
+        "action": "added"
+      },
+      {
+        "offerId": "27ceec670f4e4a2581aaa43d33af3ec5",
+        "namespace": "5302127af0b84df1953f5fc4378042eb",
+        "fallbackTitle": "Dominion Synergy",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8a0520ac3b04ffb81dce4a1b556d3a8/dominion-synergy-s3a1x.png",
+        "sellerName": "Cosmic Sagas",
+        "appName": "d4ddd3dcf8ab47cab37a155317581b59",
+        "date": "2026-10-31",
+        "section": "SDK",
+        "technology": "AMD_FSR_Upscaling",
+        "action": "added"
+      },
+      {
+        "offerId": "27ceec670f4e4a2581aaa43d33af3ec5",
+        "namespace": "5302127af0b84df1953f5fc4378042eb",
+        "fallbackTitle": "Dominion Synergy",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8a0520ac3b04ffb81dce4a1b556d3a8/dominion-synergy-s3a1x.png",
+        "sellerName": "Cosmic Sagas",
+        "appName": "d4ddd3dcf8ab47cab37a155317581b59",
+        "date": "2026-10-31",
+        "section": "SDK",
+        "technology": "NVIDIA_DLSS_FrameGen",
+        "action": "added"
+      },
+      {
+        "offerId": "27ceec670f4e4a2581aaa43d33af3ec5",
+        "namespace": "5302127af0b84df1953f5fc4378042eb",
+        "fallbackTitle": "Dominion Synergy",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8a0520ac3b04ffb81dce4a1b556d3a8/dominion-synergy-s3a1x.png",
+        "sellerName": "Cosmic Sagas",
+        "appName": "d4ddd3dcf8ab47cab37a155317581b59",
+        "date": "2026-10-31",
+        "section": "SDK",
+        "technology": "NVIDIA_Streamline",
+        "action": "added"
+      },
+      {
+        "offerId": "27ceec670f4e4a2581aaa43d33af3ec5",
+        "namespace": "5302127af0b84df1953f5fc4378042eb",
+        "fallbackTitle": "Dominion Synergy",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8a0520ac3b04ffb81dce4a1b556d3a8/dominion-synergy-s3a1x.png",
+        "sellerName": "Cosmic Sagas",
+        "appName": "d4ddd3dcf8ab47cab37a155317581b59",
+        "date": "2026-10-31",
+        "section": "SDK",
+        "technology": "NVIDIA_Reflex",
+        "action": "added"
+      },
+      {
+        "offerId": "27ceec670f4e4a2581aaa43d33af3ec5",
+        "namespace": "5302127af0b84df1953f5fc4378042eb",
+        "fallbackTitle": "Dominion Synergy",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8a0520ac3b04ffb81dce4a1b556d3a8/dominion-synergy-s3a1x.png",
+        "sellerName": "Cosmic Sagas",
+        "appName": "d4ddd3dcf8ab47cab37a155317581b59",
+        "date": "2026-10-31",
+        "section": "SDK",
+        "technology": "Intel_XeSS",
+        "action": "added"
+      },
+      {
+        "offerId": "27ceec670f4e4a2581aaa43d33af3ec5",
+        "namespace": "5302127af0b84df1953f5fc4378042eb",
+        "fallbackTitle": "Dominion Synergy",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/b8a0520ac3b04ffb81dce4a1b556d3a8/dominion-synergy-s3a1x.png",
+        "sellerName": "Cosmic Sagas",
+        "appName": "d4ddd3dcf8ab47cab37a155317581b59",
+        "date": "2026-10-31",
+        "section": "SDK",
+        "technology": "Intel_OID",
+        "action": "removed"
+      },
+      {
+        "offerId": "d0ae213cddb44791a607056fcc6040f1",
+        "namespace": "a1f2a672b08f45d28bb6b65eef6ffe41",
+        "fallbackTitle": "The Big Con",
+        "fallbackImage": "https://cdn1.epicgames.com/spt-assets/678a066ee1ae4ef4872eccea24833726/the-big-con-1v9hu.png",
+        "sellerName": "Mighty Yell Studios",
+        "appName": "573b2b742fa04eda83ea73cb17d7abc0",
+        "date": "2026-10-31",
+        "section": "SDK",
+        "technology": "UnityBurst",
+        "action": "added"
+      }
+    ]
+  }
+}
