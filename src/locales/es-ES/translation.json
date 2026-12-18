@@ -333,6 +333,40 @@
         "additional": "Notas adicionales"
       }
     },
+    "dependencies": {
+      "title": "Requisitos previos y ofertas vinculadas",
+      "showAll": "Mostrar todas ({{count}})",
+      "showLess": "Mostrar menos",
+      "showInternal": "Mostrar internas ({{count}})",
+      "hideInternal": "Ocultar internas",
+      "internalBadge": "Interna",
+      "prerequisites": {
+        "title": "Requiere el juego base",
+        "description": "Debes tener una de estas ofertas antes de comprar esta oferta."
+      },
+      "dependsOnDlcs": {
+        "title": "Requiere DLC",
+        "description": "Esta oferta depende de tener el siguiente contenido adicional."
+      },
+      "supersededBy": {
+        "title": "Ya incluido en",
+        "description": "Tener una de estas ediciones superiores o paquetes ya incluye esta oferta."
+      },
+      "dependents": {
+        "title": "Requerido por",
+        "description": "Estos DLC y complementos requieren tener esta oferta."
+      },
+      "supersedes": {
+        "title": "Incluye / sustituye a",
+        "description": "Tener esta oferta ya incluye las siguientes ofertas independientes."
+      },
+      "flags": {
+        "partialPrerequisiteCheck": "Comprobación parcial de requisitos previos activada",
+        "partialPrerequisiteCheckTooltip": "Epic valida los requisitos previos por ítem en lugar de exigir todos los ítems de la oferta.",
+        "allowPartialOwned": "Se puede comprar si ya se posee parcialmente",
+        "allowPartialOwnedTooltip": "Esta oferta se puede comprar aunque tu cuenta ya posea algunos de sus ítems."
+      }
+    },
     "compatibility": {
       "title": "Jugabilidad y compatibilidad",
       "geforceNow": {

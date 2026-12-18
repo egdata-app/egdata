@@ -42,6 +42,8 @@ import {
 } from "@/components/app/offer-compatibility";
 import { hasPcGamingWikiData, hasPlayabilityCompatibility } from "@/lib/compatibility";
 import { offerCompatibilityQueryOptions } from "@/queries/compatibility";
+import { offerDependenciesQueryOptions } from "@/queries/offer-dependencies";
+import { hasOfferDependencies, OfferDependenciesCard } from "@/components/app/offer-dependencies";
 import { offerRequirementsQueryOptions } from "@/queries/hardware";
 
 const OVERVIEW_CARD_CLASS =
@@ -67,6 +69,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/")({
         void queryClient.prefetchQuery(getOfferPriceFairness(id, country));
         void queryClient.prefetchQuery(offerTopsQueryOptions(id));
         void queryClient.prefetchQuery(offerCompatibilityQueryOptions(id));
+        void queryClient.prefetchQuery(offerDependenciesQueryOptions(id));
       }
     }
 
@@ -99,6 +102,7 @@ function RouteComponent() {
     igdbQuery,
     requirementsQuery,
     compatibilityQuery,
+    dependenciesQuery,
   ] = useQueries({
     queries: [
       offerGenresQueryOptions(id),
@@ -138,6 +142,7 @@ function RouteComponent() {
       getOfferIgdb(id),
       offerRequirementsQueryOptions(id),
       offerCompatibilityQueryOptions(id),
+      offerDependenciesQueryOptions(id),
     ],
   });
 
@@ -153,6 +158,7 @@ function RouteComponent() {
   const { data: igdb } = igdbQuery;
   const { data: requirements } = requirementsQuery;
   const { data: compatibility } = compatibilityQuery;
+  const { data: dependencies } = dependenciesQuery;
   const timeToBeat = igdb?.timeToBeat;
 
   const hasTops = Boolean(tops && Object.keys(tops).length > 0);
@@ -500,6 +506,17 @@ function RouteComponent() {
           )}
         </OverviewColumn>
       </div>
+      {hasOfferDependencies(dependencies) && dependencies && (
+        <div className="mt-8 w-full">
+          <OverviewSection title={t("offerDetail.dependencies.title")}>
+            <Card className={OVERVIEW_CARD_CLASS}>
+              <CardContent className="p-6">
+                <OfferDependenciesCard dependencies={dependencies} />
+              </CardContent>
+            </Card>
+          </OverviewSection>
+        </div>
+      )}
       {hasPlayabilityCompatibility(compatibility) && (
         <div className="mt-8 w-full">
           <OverviewSection title={t("offerDetail.compatibility.title")}>
