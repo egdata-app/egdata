@@ -12,6 +12,16 @@ export const BLOG_ARTICLE_TYPES = [
 
 export type BlogArticleType = (typeof BLOG_ARTICLE_TYPES)[number];
 
+export const BLOG_ARTICLE_PROMOTION_KINDS = ["affiliate", "sponsored"] as const;
+
+export type BlogArticlePromotionKind = (typeof BLOG_ARTICLE_PROMOTION_KINDS)[number];
+
+export interface BlogArticlePromotion {
+  kind: BlogArticlePromotionKind;
+  partner: string | null;
+  disclosure: string | null;
+}
+
 export type BlogArticleStatus = "draft" | "published" | "archived";
 
 export interface BlogArticleGame {
@@ -37,6 +47,8 @@ export interface BlogArticleSummary {
   sources: BlogArticleSource[];
   readingTimeMinutes: number;
   status: BlogArticleStatus;
+  isPromoted?: boolean;
+  promotion?: BlogArticlePromotion | null;
   date: string | null;
   publishedAt: string | null;
   version: number;
@@ -69,4 +81,10 @@ export interface BlogDetailMeta {
 
 export function isBlogArticleType(value: unknown): value is BlogArticleType {
   return typeof value === "string" && (BLOG_ARTICLE_TYPES as readonly string[]).includes(value);
+}
+
+export function isPromotedBlogArticle(
+  article: Pick<BlogArticleSummary, "isPromoted" | "promotion"> | null | undefined,
+): boolean {
+  return Boolean(article?.isPromoted || article?.promotion);
 }

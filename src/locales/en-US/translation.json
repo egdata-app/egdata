@@ -601,6 +601,13 @@
         "dontShowAgain": "Don't show this reminder again",
         "cancel": "Cancel",
         "continue": "Continue to Eneba ({{platform}})"
+      },
+      "promo": {
+        "label": "Extra {{discount}}% off at checkout",
+        "validUntil": "Valid until {{date}}",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyAriaLabel": "Copy promo code {{code}}"
       }
     }
   },
@@ -2784,6 +2791,17 @@
     "gamesCount_other": "{{count}} games",
     "labels": {
       "featured": "Latest"
+    },
+    "promoted": {
+      "badge": "Promoted",
+      "affiliateBadge": "Affiliate",
+      "sponsoredBadge": "Sponsored",
+      "disclosureAriaLabel": "Sponsored and affiliate disclosure",
+      "sponsoredDisclosureWithPartner": "Sponsored article in partnership with {{partner}}. EGDATA may receive compensation for featuring this content.",
+      "sponsoredDisclosure": "Sponsored article. EGDATA may receive compensation for featuring this content.",
+      "affiliateDisclosureWithPartner": "This article contains affiliate links with {{partner}}. Purchases made through these links help support EGDATA at no extra cost to you.",
+      "affiliateDisclosure": "This article contains affiliate links. Purchases made through these links help support EGDATA at no extra cost to you.",
+      "learnMore": "Learn more"
     },
     "categories": {
       "free-games": "Free Games",

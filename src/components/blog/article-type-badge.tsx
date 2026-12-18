@@ -1,7 +1,9 @@
+import { Megaphone01Icon, Tag01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { ComponentType } from "react";
 import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import type { BlogArticleType } from "@/types/blog";
+import type { BlogArticlePromotion, BlogArticleType } from "@/types/blog";
 import {
   BackendSpotlightGlyph,
   DealsGlyph,
@@ -99,6 +101,48 @@ export function ArticleTypeBadge({
         aria-hidden="true"
       />
       <span>{t(meta.labelKey)}</span>
+    </span>
+  );
+}
+
+export function PromotedArticleBadge({
+  promotion,
+  size = "sm",
+  className,
+}: {
+  promotion?: BlogArticlePromotion | null;
+  size?: "sm" | "md";
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  const kind = promotion?.kind;
+  const isAffiliate = kind === "affiliate";
+  const label =
+    kind === "sponsored"
+      ? t("blog.promoted.sponsoredBadge")
+      : isAffiliate
+        ? t("blog.promoted.affiliateBadge")
+        : t("blog.promoted.badge");
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border font-semibold tracking-tight backdrop-blur-md",
+        size === "sm" ? "px-2.5 py-0.5 text-[0.7rem]" : "px-3 py-1 text-xs",
+        isAffiliate
+          ? "border-violet-400/35 bg-violet-500/20 text-violet-200"
+          : "border-amber-400/35 bg-amber-500/20 text-amber-200",
+        className,
+      )}
+    >
+      <HugeiconsIcon
+        icon={isAffiliate ? Tag01Icon : Megaphone01Icon}
+        size={size === "sm" ? 13 : 15}
+        strokeWidth={1.9}
+        className="shrink-0"
+        aria-hidden="true"
+      />
+      <span>{label}</span>
     </span>
   );
 }

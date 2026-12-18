@@ -4,6 +4,22 @@ import type { EnebaOfferListing, EnebaPlatform, OfferEnebaData } from "../types/
 export const ENEBA_NON_EPIC_NOTICE_STORAGE_KEY = "egdata:eneba-non-epic-notice-dismissed";
 export const EPIC_CREATOR_CODE_ID = "ac7b3a70e3ce4652b49c38e648001d9e";
 
+export interface EnebaPromoCode {
+  code: string;
+  discountPercent: number;
+  expiresAt: string; // ISO UTC
+}
+
+export const ACTIVE_ENEBA_PROMO: EnebaPromoCode = {
+  code: "HOHOHO12",
+  discountPercent: 12,
+  expiresAt: "2026-12-21T14:00:00Z", // Dec 21, 11:00 GMT-3
+};
+
+export function getActiveEnebaPromo(now: Date = new Date()): EnebaPromoCode | null {
+  return now.getTime() < Date.parse(ACTIVE_ENEBA_PROMO.expiresAt) ? ACTIVE_ENEBA_PROMO : null;
+}
+
 export interface EpicOfferLinkInput {
   namespace?: string | null;
   offerType?: string | null;

@@ -8,8 +8,12 @@ import { useLocale } from "@/hooks/use-locale";
 import { getBlogDisplayDate } from "@/lib/blog-content";
 import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import type { BlogArticleSummary } from "@/types/blog";
-import { ArticleTypeBadge, BLOG_ARTICLE_TYPE_META } from "./article-type-badge";
+import { isPromotedBlogArticle, type BlogArticleSummary } from "@/types/blog";
+import {
+  ArticleTypeBadge,
+  BLOG_ARTICLE_TYPE_META,
+  PromotedArticleBadge,
+} from "./article-type-badge";
 
 export function formatBlogDate(
   isoDate: string | null,
@@ -73,11 +77,15 @@ export function BlogFeaturedCard({ article }: { article: BlogArticleSummary }) {
             <CoverFallback articleType={article.articleType} />
           )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/80 via-background/15 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-card/70" />
-          <div className="absolute top-4 left-4 flex items-center gap-2">
+          <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
             <ArticleTypeBadge articleType={article.articleType} size="md" />
-            <span className="rounded-full border border-white/15 bg-background/75 px-2.5 py-1 text-[0.7rem] font-medium text-foreground/90 backdrop-blur-md">
-              {t("blog.labels.featured")}
-            </span>
+            {isPromotedBlogArticle(article) ? (
+              <PromotedArticleBadge promotion={article.promotion} size="md" />
+            ) : (
+              <span className="rounded-full border border-white/15 bg-background/75 px-2.5 py-1 text-[0.7rem] font-medium text-foreground/90 backdrop-blur-md">
+                {t("blog.labels.featured")}
+              </span>
+            )}
           </div>
         </div>
 
@@ -166,8 +174,11 @@ export function BlogCard({ article }: { article: BlogArticleSummary }) {
             <CoverFallback articleType={article.articleType} />
           )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
-          <div className="absolute top-3 left-3">
+          <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
             <ArticleTypeBadge articleType={article.articleType} size="sm" />
+            {isPromotedBlogArticle(article) && (
+              <PromotedArticleBadge promotion={article.promotion} size="sm" />
+            )}
           </div>
         </div>
 

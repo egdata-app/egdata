@@ -6,7 +6,11 @@ import {
   parseBlogContent,
   sanitizeBlogHtml,
 } from "../../src/lib/blog-content.ts";
-import { BLOG_ARTICLE_TYPES, isBlogArticleType } from "../../src/types/blog.ts";
+import {
+  BLOG_ARTICLE_TYPES,
+  isBlogArticleType,
+  isPromotedBlogArticle,
+} from "../../src/types/blog.ts";
 
 test("parseBlogContent splits HTML and all 4 Story Engine embed blocks in order", () => {
   const html = [
@@ -198,4 +202,72 @@ test("groupBlogContentSegments merges consecutive embeds for the same offerId in
   assert.equal(blocks[2]?.type, "offer-card");
   assert.equal(blocks[3]?.type, "html");
   assert.equal(blocks[4]?.type, "ranking-badge");
+});
+
+test("isPromotedBlogArticle detects isPromoted flag and promotion metadata", () => {
+  assert.equal(isPromotedBlogArticle({}), false);
+  assert.equal(isPromotedBlogArticle({ isPromoted: false, promotion: null }), false);
+  assert.equal(isPromotedBlogArticle({ isPromoted: true, promotion: null }), true);
+  assert.equal(
+    isPromotedBlogArticle({
+      isPromoted: false,
+      promotion: { kind: "affiliate", partner: "Eneba", disclosure: null },
+    }),
+    true,
+  );
+  assert.equal(isPromotedBlogArticle(null), false);
+});
+
+test("parseBlogContent always marks eneba.com and ene.ba links with sponsored noopener noreferrer", () => {
+  const html = [
+    '<p><a href="https://www.eneba.com/game-key?af_id=egdata">Eneba deal</a></p>',
+    '<p><a href="https://ene.ba/holiday-sale" rel="nofollow NOOPENER noreferrer">Short link</a></p>',
+    '<p><a href="https://store.epicgames.com/p/alan-wake-2">Epic Store</a></p>',
+  ].join("\n");
+
+  const parsed = parseBlogContent(html);
+  assert.equal(parsed.segments.length, 1);
+  const rendered = parsed.segments[0]?.type === "html" ? parsed.segments[0].html : "";
+
+  assert.equal(
+    rendered.includes(
+      '<a href="https://www.eneba.com/game-key?af_id=egdata" rel="sponsored noopener noreferrer">',
+    ),
+    true,
+  );
+  assert.equal(
+    rendered.includes(
+      '<a href="https://ene.ba/holiday-sale" rel="nofollow noopener noreferrer sponsored">',
+    ),
+    true,
+  );
+  assert.equal(
+    rendered.includes('<a href="https://store.epicgames.com/p/alan-wake-2">Epic Store</a>'),
+    true,
+  );
+});
+
+test("parseBlogContent marks external links as sponsored when isPromoted is true but spares egdata.app", () => {
+  const html = [
+    '<p><a href="https://partner.example.com/promo" rel="noopener">Partner</a></p>',
+    '<p><a href="https://egdata.app/offers/123">Internal absolute</a></p>',
+    '<p><a href="https://cdn.egdata.app/file.json">Subdomain</a></p>',
+    '<p><a href="/offers/456">Relative</a></p>',
+  ].join("\n");
+
+  const parsed = parseBlogContent(html, { isPromoted: true });
+  const rendered = parsed.segments[0]?.type === "html" ? parsed.segments[0].html : "";
+
+  assert.equal(
+    rendered.includes(
+      '<a href="https://partner.example.com/promo" rel="noopener sponsored noreferrer">',
+    ),
+    true,
+  );
+  assert.equal(
+    rendered.includes('<a href="https://egdata.app/offers/123">Internal absolute</a>'),
+    true,
+  );
+  assert.equal(rendered.includes('<a href="https://cdn.egdata.app/file.json">Subdomain</a>'), true);
+  assert.equal(rendered.includes('<a href="/offers/456">Relative</a>'), true);
 });

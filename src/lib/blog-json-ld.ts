@@ -1,5 +1,10 @@
 import { getBlogDisplayDate } from "./blog-content.ts";
-import type { BlogArticle, BlogArticleSummary, BlogArticleType } from "../types/blog.ts";
+import {
+  isPromotedBlogArticle,
+  type BlogArticle,
+  type BlogArticleSummary,
+  type BlogArticleType,
+} from "../types/blog.ts";
 
 const SITE_URL = "https://egdata.app";
 const DEFAULT_IMAGE = "https://cdn.egdata.app/placeholder-1080.webp";
@@ -44,7 +49,11 @@ function isSafeHttpUrl(url: string): boolean {
 
 export function getSchemaTypeForArticle(
   articleType: BlogArticleType,
+  isPromoted = false,
 ): "NewsArticle" | "BlogPosting" {
+  if (isPromoted) {
+    return "BlogPosting";
+  }
   return articleType === "news" ? "NewsArticle" : "BlogPosting";
 }
 
@@ -88,6 +97,8 @@ export type BlogArticleJsonLdInput = Pick<
   | "games"
   | "sources"
   | "readingTimeMinutes"
+  | "isPromoted"
+  | "promotion"
   | "date"
   | "publishedAt"
   | "createdAt"
@@ -98,7 +109,16 @@ export type BlogArticleJsonLdInput = Pick<
 
 export type BlogIndexJsonLdArticle = Pick<
   BlogArticleSummary,
-  "slug" | "title" | "summary" | "coverImage" | "articleType" | "date" | "publishedAt" | "createdAt"
+  | "slug"
+  | "title"
+  | "summary"
+  | "coverImage"
+  | "articleType"
+  | "isPromoted"
+  | "promotion"
+  | "date"
+  | "publishedAt"
+  | "createdAt"
 >;
 
 export function buildBlogArticleJsonLd(
@@ -132,9 +152,11 @@ export function buildBlogArticleJsonLd(
   const citations = Array.from(
     new Set(article.sources.map((source) => source.url).filter((url) => isSafeHttpUrl(url))),
   );
+  const isPromoted = isPromotedBlogArticle(article);
+  const sponsorPartner = article.promotion?.partner?.trim();
 
   const articleNode = {
-    "@type": getSchemaTypeForArticle(article.articleType),
+    "@type": getSchemaTypeForArticle(article.articleType, isPromoted),
     "@id": `${articleUrl}#article`,
     url: articleUrl,
     mainEntityOfPage: {
@@ -159,6 +181,14 @@ export function buildBlogArticleJsonLd(
     ...(wordCount > 0 ? { wordCount } : {}),
     author: AUTHOR_NODE,
     publisher: ORGANIZATION_NODE,
+    ...(sponsorPartner
+      ? {
+          sponsor: {
+            "@type": "Organization",
+            name: sponsorPartner,
+          },
+        }
+      : {}),
     ...(article.tags.length > 0 ? { keywords: article.tags } : {}),
     ...(uniqueGames.length > 0
       ? {
@@ -251,7 +281,7 @@ export function buildBlogIndexJsonLd(
             const section =
               options.categoryLabelResolver?.(article.articleType) ?? article.articleType;
             return {
-              "@type": getSchemaTypeForArticle(article.articleType),
+              "@type": getSchemaTypeForArticle(article.articleType, isPromotedBlogArticle(article)),
               headline: article.title,
               description: article.summary,
               url,

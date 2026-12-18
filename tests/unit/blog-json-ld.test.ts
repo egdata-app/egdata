@@ -40,8 +40,9 @@ function makeArticle(overrides: Partial<BlogArticle> = {}): BlogArticle {
   };
 }
 
-test("getSchemaTypeForArticle maps news to NewsArticle and other categories to BlogPosting", () => {
+test("getSchemaTypeForArticle maps news to NewsArticle and forces BlogPosting for promoted articles", () => {
   assert.equal(getSchemaTypeForArticle("news"), "NewsArticle");
+  assert.equal(getSchemaTypeForArticle("news", true), "BlogPosting");
   assert.equal(getSchemaTypeForArticle("deals"), "BlogPosting");
   assert.equal(getSchemaTypeForArticle("free-games"), "BlogPosting");
   assert.equal(getSchemaTypeForArticle("rankings"), "BlogPosting");
@@ -140,4 +141,33 @@ test("serializeJsonLd escapes HTML-sensitive characters safely", () => {
   assert.equal(raw.includes("<"), false);
   assert.equal(raw.includes(">"), false);
   assert.equal(raw.includes("&"), false);
+});
+
+test("buildBlogArticleJsonLd and buildBlogIndexJsonLd force BlogPosting and attach sponsor for promoted articles", () => {
+  const promotedNews = makeArticle({
+    articleType: "news",
+    isPromoted: true,
+    promotion: {
+      kind: "sponsored",
+      partner: "Eneba",
+      disclosure: null,
+    },
+  });
+
+  const articleGraph = buildBlogArticleJsonLd(promotedNews, { categoryLabel: "News" });
+  const posting = articleGraph["@graph"][0];
+  assert.equal(posting["@type"], "BlogPosting");
+  assert.deepEqual((posting as { sponsor?: unknown }).sponsor, {
+    "@type": "Organization",
+    name: "Eneba",
+  });
+
+  const summary: BlogArticleSummary = { ...promotedNews };
+  delete (summary as Partial<BlogArticle>).content;
+  const indexGraph = buildBlogIndexJsonLd([summary], {
+    title: "Blog",
+    description: "Desc",
+  });
+  const blogNode = indexGraph["@graph"][0] as { blogPost?: Array<{ "@type": string }> };
+  assert.equal(blogNode.blogPost?.[0]?.["@type"], "BlogPosting");
 });

@@ -2,6 +2,7 @@ import {
   ArrowLeft02Icon,
   ArrowRight01Icon,
   FileSearchIcon,
+  InformationCircleIcon,
   SecurityLockIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -12,7 +13,7 @@ import { zodSearchValidator } from "@tanstack/router-zod-adapter";
 import { z } from "zod";
 import { Image } from "@/components/app/image";
 import { Link } from "@/components/app/localized-link";
-import { ArticleTypeBadge } from "@/components/blog/article-type-badge";
+import { ArticleTypeBadge, PromotedArticleBadge } from "@/components/blog/article-type-badge";
 import { BlogArticleContent } from "@/components/blog/blog-article-content";
 import { BlogCard, formatBlogDate } from "@/components/blog/blog-card";
 import { BlogFeaturedGames } from "@/components/blog/blog-featured-games";
@@ -26,12 +27,13 @@ import { getBlogDisplayDate, parseBlogContent } from "@/lib/blog-content";
 import { countBlogWords } from "@/lib/blog-json-ld";
 import { generateBlogArticleMeta, type BlogArticleMetaInput } from "@/lib/generate-blog-meta";
 import i18n, { useTranslation } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import {
   blogArticleQueryOptions,
   blogArticlesListQueryOptions,
   type BlogArticleLookupResult,
 } from "@/queries/blog";
-import type { BlogArticle } from "@/types/blog";
+import { isPromotedBlogArticle, type BlogArticle } from "@/types/blog";
 
 const articleSearchSchema = z.object({
   preview: z
@@ -81,6 +83,8 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
         sources: article.sources,
         readingTimeMinutes: article.readingTimeMinutes,
         status: article.status,
+        isPromoted: article.isPromoted,
+        promotion: article.promotion,
         date: article.date,
         publishedAt: article.publishedAt,
         createdAt: article.createdAt,
@@ -232,8 +236,12 @@ function BlogArticlePage() {
 function BlogArticleView({ article, isPreview }: { article: BlogArticle; isPreview: boolean }) {
   const { t } = useTranslation();
   const { locale, timezone } = useLocale();
+  const isPromoted = isPromotedBlogArticle(article);
 
-  const { segments, toc } = useMemo(() => parseBlogContent(article.content), [article.content]);
+  const { segments, toc } = useMemo(
+    () => parseBlogContent(article.content, { isPromoted }),
+    [article.content, isPromoted],
+  );
 
   const { data: relatedResponse } = useQuery({
     ...blogArticlesListQueryOptions({
@@ -252,6 +260,18 @@ function BlogArticleView({ article, isPreview }: { article: BlogArticle; isPrevi
   const publishedLabel = formatBlogDate(publishedIso, locale, timezone);
   const updatedLabel = formatBlogDate(article.updatedAt, locale, timezone);
   const showUpdated = Boolean(updatedLabel && publishedLabel && updatedLabel !== publishedLabel);
+
+  const customDisclosure = article.promotion?.disclosure?.trim();
+  const promotionPartner = article.promotion?.partner?.trim();
+  const promotionDisclosure = customDisclosure
+    ? customDisclosure
+    : article.promotion?.kind === "sponsored"
+      ? promotionPartner
+        ? t("blog.promoted.sponsoredDisclosureWithPartner", { partner: promotionPartner })
+        : t("blog.promoted.sponsoredDisclosure")
+      : promotionPartner
+        ? t("blog.promoted.affiliateDisclosureWithPartner", { partner: promotionPartner })
+        : t("blog.promoted.affiliateDisclosure");
 
   const hasSidebar = toc.length >= 2 || article.games.length > 0;
 
@@ -304,6 +324,8 @@ function BlogArticleView({ article, isPreview }: { article: BlogArticle; isPrevi
               <ArticleTypeBadge articleType={article.articleType} size="md" />
             </Link>
 
+            {isPromoted && <PromotedArticleBadge promotion={article.promotion} size="md" />}
+
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground tabular-nums">
               {publishedLabel && <time dateTime={publishedIso ?? undefined}>{publishedLabel}</time>}
               {showUpdated && (
@@ -348,6 +370,44 @@ function BlogArticleView({ article, isPreview }: { article: BlogArticle; isPrevi
           className={hasSidebar ? "grid grid-cols-1 gap-10 lg:grid-cols-12" : "mx-auto max-w-3xl"}
         >
           <div className={hasSidebar ? "space-y-8 lg:col-span-8" : "space-y-8"}>
+            {isPromoted && (
+              <aside
+                aria-label={t("blog.promoted.disclosureAriaLabel")}
+                className={cn(
+                  "flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs leading-relaxed",
+                  article.promotion?.kind === "affiliate"
+                    ? "border-violet-400/30 bg-violet-500/10 text-violet-100/90"
+                    : "border-amber-400/30 bg-amber-500/10 text-amber-100/90",
+                )}
+              >
+                <HugeiconsIcon
+                  icon={InformationCircleIcon}
+                  size={16}
+                  strokeWidth={1.8}
+                  className={cn(
+                    "mt-0.5 shrink-0",
+                    article.promotion?.kind === "affiliate" ? "text-violet-300" : "text-amber-300",
+                  )}
+                  aria-hidden="true"
+                />
+                <p className="min-w-0">
+                  <span>{promotionDisclosure}</span>{" "}
+                  <Link
+                    to="/{-$locale}/privacy"
+                    hash="affiliate-links"
+                    className={cn(
+                      "font-semibold underline underline-offset-2 transition-colors",
+                      article.promotion?.kind === "affiliate"
+                        ? "text-violet-200 decoration-violet-300/40 hover:text-violet-100"
+                        : "text-amber-200 decoration-amber-300/40 hover:text-amber-100",
+                    )}
+                  >
+                    {t("blog.promoted.learnMore")}
+                  </Link>
+                </p>
+              </aside>
+            )}
+
             <BlogArticleContent segments={segments} games={article.games} />
 
             {/* Tags */}

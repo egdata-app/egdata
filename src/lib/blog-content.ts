@@ -80,6 +80,10 @@ export type BlogOfferBundleBlock = {
 
 export type BlogRenderBlock = BlogContentSegment | BlogOfferBundleBlock;
 
+export interface ParseBlogContentOptions {
+  isPromoted?: boolean;
+}
+
 export interface ParsedBlogContent {
   segments: BlogContentSegment[];
   toc: BlogTocItem[];
@@ -102,6 +106,14 @@ const UNSAFE_URL_ATTR_REGEX =
   /\s+(href|src|xlink:href)\s*=\s*(?:"\s*(?:javascript|vbscript|data:text\/html)[^"]*"|'\s*(?:javascript|vbscript|data:text\/html)[^']*')/gi;
 
 const HEADING_REGEX = /<h([23])\b([^>]*)>([\s\S]*?)<\/h\1>/gi;
+
+const ANCHOR_OPEN_TAG_REGEX = /<a\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+
+const HREF_ATTR_REGEX = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i;
+
+const REL_ATTR_REGEX = /\brel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i;
+
+const SPONSORED_REL_TOKENS = ["sponsored", "noopener", "noreferrer"] as const;
 
 function decodeBasicHtmlEntities(value: string): string {
   return value
@@ -151,17 +163,106 @@ function parseAttributes(attrString: string): Record<string, string> {
   return attrs;
 }
 
+function isHostOrSubdomain(hostname: string, domain: string): boolean {
+  return hostname === domain || hostname.endsWith(`.${domain}`);
+}
+
+function shouldMarkLinkAsSponsored(rawHref: string, isPromoted: boolean): boolean {
+  const decoded = decodeBasicHtmlEntities(rawHref).trim();
+  if (!decoded) {
+    return false;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(decoded);
+  } catch {
+    return false;
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return false;
+  }
+
+  const hostname = parsed.hostname.replace(/\.+$/, "").toLowerCase();
+  if (!hostname) {
+    return false;
+  }
+
+  if (isHostOrSubdomain(hostname, "eneba.com") || isHostOrSubdomain(hostname, "ene.ba")) {
+    return true;
+  }
+
+  if (isPromoted && !isHostOrSubdomain(hostname, "egdata.app")) {
+    return true;
+  }
+
+  return false;
+}
+
+function mergeRelAttribute(existingRel: string | undefined): string {
+  const tokens: string[] = [];
+  const seen = new Set<string>();
+
+  for (const rawToken of (existingRel ?? "").split(/\s+/)) {
+    const token = rawToken.trim();
+    if (!token) continue;
+    const normalized = token.toLowerCase();
+    if (!seen.has(normalized)) {
+      seen.add(normalized);
+      tokens.push(normalized);
+    }
+  }
+
+  for (const required of SPONSORED_REL_TOKENS) {
+    if (!seen.has(required)) {
+      seen.add(required);
+      tokens.push(required);
+    }
+  }
+
+  return tokens.join(" ");
+}
+
+function annotateSponsoredLinks(html: string, options?: ParseBlogContentOptions): string {
+  const isPromoted = Boolean(options?.isPromoted);
+
+  return html.replace(ANCHOR_OPEN_TAG_REGEX, (fullMatch, rawAttrs: string) => {
+    const hrefMatch = rawAttrs.match(HREF_ATTR_REGEX);
+    const hrefValue = hrefMatch?.[1] ?? hrefMatch?.[2] ?? hrefMatch?.[3] ?? "";
+    if (!shouldMarkLinkAsSponsored(hrefValue, isPromoted)) {
+      return fullMatch;
+    }
+
+    const relMatch = rawAttrs.match(REL_ATTR_REGEX);
+    if (relMatch) {
+      const existingRel = relMatch[1] ?? relMatch[2] ?? relMatch[3] ?? "";
+      const mergedRel = mergeRelAttribute(decodeBasicHtmlEntities(existingRel));
+      const updatedAttrs = rawAttrs.replace(REL_ATTR_REGEX, `rel="${mergedRel}"`);
+      return `<a${updatedAttrs}>`;
+    }
+
+    const trimmedEnd = rawAttrs.trimEnd();
+    const selfClosing = trimmedEnd.endsWith("/");
+    const baseAttrs = (selfClosing ? trimmedEnd.slice(0, -1) : rawAttrs).trimEnd();
+    const suffix = selfClosing ? " /" : "";
+    return `<a${baseAttrs} rel="${SPONSORED_REL_TOKENS.join(" ")}"${suffix}>`;
+  });
+}
+
 /**
  * Defense-in-depth sanitizer for normalized blog HTML.
  * Content is already produced by `normalizeRichTextContent` on the backend,
  * but we still strip dangerous elements, inline handlers, and unsafe protocols.
  */
-export function sanitizeBlogHtml(html: string): string {
-  return html
+export function sanitizeBlogHtml(html: string, options?: ParseBlogContentOptions): string {
+  const cleaned = html
     .replace(DANGEROUS_TAG_BLOCK_REGEX, "")
     .replace(DANGEROUS_SELF_CLOSING_TAG_REGEX, "")
     .replace(INLINE_EVENT_ATTR_REGEX, "")
     .replace(UNSAFE_URL_ATTR_REGEX, "");
+
+  return annotateSponsoredLinks(cleaned, options);
 }
 
 function parseEmbedSegment(attrs: Record<string, string>): BlogContentSegment | null {
@@ -275,7 +376,10 @@ function injectHeadingIds(html: string, toc: BlogTocItem[], seenIds: Map<string,
  * interactive embed blocks (`offer-card`, `claim-button`, `price-callout`, `ranking-badge`),
  * while building a deterministic table of contents from `<h2>` and `<h3>` headings.
  */
-export function parseBlogContent(content: string): ParsedBlogContent {
+export function parseBlogContent(
+  content: string,
+  options?: ParseBlogContentOptions,
+): ParsedBlogContent {
   if (!content || !content.trim()) {
     return { segments: [], toc: [] };
   }
@@ -293,7 +397,7 @@ export function parseBlogContent(content: string): ParsedBlogContent {
     if (matchIndex > lastIndex) {
       const rawChunk = content.slice(lastIndex, matchIndex).trim();
       if (rawChunk) {
-        const cleanChunk = injectHeadingIds(sanitizeBlogHtml(rawChunk), toc, seenIds);
+        const cleanChunk = injectHeadingIds(sanitizeBlogHtml(rawChunk, options), toc, seenIds);
         if (cleanChunk.trim()) {
           segments.push({ type: "html", html: cleanChunk });
         }
@@ -312,7 +416,7 @@ export function parseBlogContent(content: string): ParsedBlogContent {
   if (lastIndex < content.length) {
     const tail = content.slice(lastIndex).trim();
     if (tail) {
-      const cleanTail = injectHeadingIds(sanitizeBlogHtml(tail), toc, seenIds);
+      const cleanTail = injectHeadingIds(sanitizeBlogHtml(tail, options), toc, seenIds);
       if (cleanTail.trim()) {
         segments.push({ type: "html", html: cleanTail });
       }

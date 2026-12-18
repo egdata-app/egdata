@@ -1,5 +1,6 @@
-import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { useId, useState, type MouseEvent } from "react";
+import { ArrowUpRight, Check, ChevronDown, Copy } from "lucide-react";
+import { DateTime } from "luxon";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { EnebaLogo } from "@/components/icons/eneba";
 import { EnebaPlatformIcon } from "@/components/icons/eneba-platform-icon";
@@ -23,6 +24,7 @@ import {
   computeEnebaSavingsPercent,
   formatEnebaPrice,
   formatEnebaRegion,
+  getActiveEnebaPromo,
   getEnebaPlatformDisplayName,
   getLowestEnebaPrice,
   getVisibleEnebaOffers,
@@ -133,13 +135,23 @@ export function OfferEnebaBanner({
   const { t } = useTranslation();
   const enebaBannerEnabled = useFeatureFlag("eneba_banner");
   const { country } = useCountry();
-  const { locale } = useLocale();
+  const { locale, timezone } = useLocale();
   const resolvedLocale = resolveQueryLocale(locale);
   const [selectedPlatform, setSelectedPlatform] = useState<EnebaPlatform | "all">("all");
   const [isExpanded, setIsExpanded] = useState(false);
   const [pendingListing, setPendingListing] = useState<EnebaOfferListing | null>(null);
   const [dontShowAgain, setDontShowAgain] = useState(false);
+  const [copiedPromoCode, setCopiedPromoCode] = useState(false);
+  const promoCopyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checkboxId = useId();
+
+  useEffect(() => {
+    return () => {
+      if (promoCopyTimerRef.current) {
+        clearTimeout(promoCopyTimerRef.current);
+      }
+    };
+  }, []);
 
   const isInternal = Boolean(namespace && internalNamespaces.includes(namespace));
 
@@ -253,6 +265,51 @@ export function OfferEnebaBanner({
   const lowestSecondaryPriceLabel = showLowestSecondaryPrice
     ? formatEnebaPrice(lowestSecondaryPrice.amount, lowestSecondaryPrice.currency, resolvedLocale)
     : null;
+
+  const activePromo = !isEpicCheaperThanPrimary ? getActiveEnebaPromo() : null;
+  const promoExpiryLabel = activePromo
+    ? (() => {
+        const parsed = DateTime.fromISO(activePromo.expiresAt, { zone: "utc" });
+        if (!parsed.isValid) {
+          return null;
+        }
+        return parsed
+          .setZone(timezone || "UTC")
+          .setLocale(resolvedLocale || "en-US")
+          .toLocaleString(DateTime.DATETIME_MED);
+      })()
+    : null;
+
+  const handleCopyPromoCode = async () => {
+    if (!activePromo) {
+      return;
+    }
+
+    try {
+      if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+        return;
+      }
+      await navigator.clipboard.writeText(activePromo.code);
+      setCopiedPromoCode(true);
+      if (promoCopyTimerRef.current) {
+        clearTimeout(promoCopyTimerRef.current);
+      }
+      promoCopyTimerRef.current = setTimeout(() => {
+        setCopiedPromoCode(false);
+      }, 2000);
+      try {
+        window.umami?.track("eneba-promo-copy", {
+          code: activePromo.code,
+          offerId,
+          country,
+        });
+      } catch {
+        // Analytics should never block user feedback
+      }
+    } catch {
+      // Clipboard writes may fail in restricted browser contexts
+    }
+  };
 
   const handleListingClick = (event: MouseEvent<HTMLAnchorElement>, listing: EnebaOfferListing) => {
     const isModifiedClick =
@@ -578,6 +635,48 @@ export function OfferEnebaBanner({
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </a>
               </div>
+            </div>
+          )}
+
+          {activePromo && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#7C4DFF]/35 bg-[#4618AC]/20 px-3 py-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="inline-flex shrink-0 items-center rounded-md border border-[#7C4DFF]/50 bg-[#7C4DFF]/25 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-[#E9D5FF]">
+                  -{activePromo.discountPercent}%
+                </span>
+                <span className="text-xs font-medium text-foreground/95">
+                  {t("offerDetail.eneba.promo.label", { discount: activePromo.discountPercent })}
+                </span>
+                {promoExpiryLabel && (
+                  <span className="text-[11px] text-muted-foreground">
+                    · {t("offerDetail.eneba.promo.validUntil", { date: promoExpiryLabel })}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCopyPromoCode}
+                aria-label={t("offerDetail.eneba.promo.copyAriaLabel", {
+                  code: activePromo.code,
+                })}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#7C4DFF]/45 bg-[#4618AC]/35 px-2.5 py-1 text-xs font-semibold text-foreground transition-colors duration-150 hover:border-[#8B5CF6]/70 hover:bg-[#4618AC]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C4DFF]/50"
+              >
+                <span className="font-mono tracking-wider text-[#E9D5FF]">{activePromo.code}</span>
+                <span className="inline-flex items-center gap-1 border-s border-white/15 ps-1.5 text-[11px] font-medium text-foreground/90">
+                  {copiedPromoCode ? (
+                    <>
+                      <Check className="size-3 text-[#63E3C2]" aria-hidden="true" />
+                      <span className="text-[#63E3C2]">{t("offerDetail.eneba.promo.copied")}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-3 text-muted-foreground" aria-hidden="true" />
+                      <span>{t("offerDetail.eneba.promo.copy")}</span>
+                    </>
+                  )}
+                </span>
+              </button>
             </div>
           )}
 

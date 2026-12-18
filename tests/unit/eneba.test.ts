@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  ACTIVE_ENEBA_PROMO,
   EPIC_CREATOR_CODE_ID,
   buildEpicCreatorReferralUrl,
   formatEnebaPrice,
   formatEnebaRegion,
+  getActiveEnebaPromo,
   getEnebaPlatformDisplayName,
   getLowestEnebaPrice,
   getVisibleEnebaOffers,
@@ -287,4 +289,15 @@ test("isEpicStoreCheaperThanEneba compares matching currencies and treats free E
   assert.equal(isEpicStoreCheaperThanEneba(0, "USD", 0, "EUR"), false);
   assert.equal(isEpicStoreCheaperThanEneba(9.99, "USD", 14.99, "EUR"), false);
   assert.equal(isEpicStoreCheaperThanEneba(null, "EUR", 14.99, "EUR"), false);
+});
+
+test("getActiveEnebaPromo returns HOHOHO12 before expiry and null at/after expiry", () => {
+  assert.equal(ACTIVE_ENEBA_PROMO.code, "HOHOHO12");
+  assert.equal(ACTIVE_ENEBA_PROMO.discountPercent, 12);
+  assert.equal(ACTIVE_ENEBA_PROMO.expiresAt, "2026-12-21T14:00:00Z");
+
+  assert.deepEqual(getActiveEnebaPromo(new Date("2026-12-18T12:00:00Z")), ACTIVE_ENEBA_PROMO);
+  assert.deepEqual(getActiveEnebaPromo(new Date("2026-12-21T13:59:59Z")), ACTIVE_ENEBA_PROMO);
+  assert.equal(getActiveEnebaPromo(new Date("2026-12-21T14:00:00Z")), null);
+  assert.equal(getActiveEnebaPromo(new Date("2026-12-22T00:00:00Z")), null);
 });
