@@ -77,12 +77,13 @@ export function BlogFeaturedCard({ article }: { article: BlogArticleSummary }) {
             <CoverFallback articleType={article.articleType} />
           )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/80 via-background/15 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-card/70" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 via-black/15 to-transparent" />
           <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
-            <ArticleTypeBadge articleType={article.articleType} size="md" />
+            <ArticleTypeBadge articleType={article.articleType} size="md" surface="image" />
             {isPromotedBlogArticle(article) ? (
-              <PromotedArticleBadge promotion={article.promotion} size="md" />
+              <PromotedArticleBadge promotion={article.promotion} size="md" surface="image" />
             ) : (
-              <span className="rounded-full border border-white/15 bg-background/75 px-2.5 py-1 text-[0.7rem] font-medium text-foreground/90 backdrop-blur-md">
+              <span className="rounded-full border border-white/20 bg-zinc-950/80 px-2.5 py-1 text-[0.7rem] font-medium text-white/95 shadow-sm shadow-black/40 backdrop-blur-md">
                 {t("blog.labels.featured")}
               </span>
             )}
@@ -174,10 +175,11 @@ export function BlogCard({ article }: { article: BlogArticleSummary }) {
             <CoverFallback articleType={article.articleType} />
           )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/45 via-black/15 to-transparent" />
           <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-            <ArticleTypeBadge articleType={article.articleType} size="sm" />
+            <ArticleTypeBadge articleType={article.articleType} size="sm" surface="image" />
             {isPromotedBlogArticle(article) && (
-              <PromotedArticleBadge promotion={article.promotion} size="sm" />
+              <PromotedArticleBadge promotion={article.promotion} size="sm" surface="image" />
             )}
           </div>
         </div>
