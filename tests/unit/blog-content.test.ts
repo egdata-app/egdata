@@ -271,3 +271,39 @@ test("parseBlogContent marks external links as sponsored when isPromoted is true
   assert.equal(rendered.includes('<a href="https://cdn.egdata.app/file.json">Subdomain</a>'), true);
   assert.equal(rendered.includes('<a href="/offers/456">Relative</a>'), true);
 });
+
+test("parseBlogContent parses eneba-card embeds and keeps them ungrouped from offer-bundle", () => {
+  const html = [
+    '<div data-type="offer-card" data-offer-id="offer-eneba" data-namespace="ns-eneba"></div>',
+    '<div data-type="eneba-card" data-offer-id="offer-eneba" data-namespace="ns-eneba" data-platform="epic"></div>',
+    '<div data-type="eneba-card" data-offer-id="offer-other" data-platform=" Steam "></div>',
+    '<div data-type="eneba-card"></div>',
+  ].join("\n");
+
+  const parsed = parseBlogContent(html);
+
+  assert.equal(parsed.segments.length, 3);
+  assert.deepEqual(parsed.segments[0], {
+    type: "offer-card",
+    offerId: "offer-eneba",
+    namespace: "ns-eneba",
+  });
+  assert.deepEqual(parsed.segments[1], {
+    type: "eneba-card",
+    offerId: "offer-eneba",
+    namespace: "ns-eneba",
+    platform: "epic",
+  });
+  assert.deepEqual(parsed.segments[2], {
+    type: "eneba-card",
+    offerId: "offer-other",
+    namespace: undefined,
+    platform: "steam",
+  });
+
+  const blocks = groupBlogContentSegments(parsed.segments);
+  assert.equal(blocks.length, 3);
+  assert.equal(blocks[0]?.type, "offer-card");
+  assert.equal(blocks[1]?.type, "eneba-card");
+  assert.equal(blocks[2]?.type, "eneba-card");
+});

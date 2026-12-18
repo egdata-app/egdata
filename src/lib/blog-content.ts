@@ -53,13 +53,20 @@ export type BlogTweetEmbedSegment = {
   quoteIsVideo?: boolean;
 };
 
+export type BlogEnebaCardSegment = {
+  type: "eneba-card";
+  offerId: string;
+  namespace?: string;
+  platform?: string;
+};
+
 export type BlogOfferEmbedSegment =
   | BlogOfferCardSegment
   | BlogClaimButtonSegment
   | BlogPriceCalloutSegment
   | BlogRankingBadgeSegment;
 
-export type BlogEmbedSegment = BlogOfferEmbedSegment | BlogTweetEmbedSegment;
+export type BlogEmbedSegment = BlogOfferEmbedSegment | BlogTweetEmbedSegment | BlogEnebaCardSegment;
 
 export type BlogContentSegment =
   | {
@@ -90,7 +97,7 @@ export interface ParsedBlogContent {
 }
 
 const EMBED_DIV_REGEX =
-  /<div\b([^>]*\bdata-type=(?:"(?:offer-card|claim-button|price-callout|ranking-badge|tweet-embed)"|'(?:offer-card|claim-button|price-callout|ranking-badge|tweet-embed)')[^>]*)>\s*<\/div>/gi;
+  /<div\b([^>]*\bdata-type=(?:"(?:offer-card|claim-button|price-callout|ranking-badge|tweet-embed|eneba-card)"|'(?:offer-card|claim-button|price-callout|ranking-badge|tweet-embed|eneba-card)')[^>]*)>\s*<\/div>/gi;
 
 const ATTR_REGEX = /([a-z0-9-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 
@@ -306,6 +313,15 @@ function parseEmbedSegment(attrs: Record<string, string>): BlogContentSegment | 
         offerId,
         namespace: attrs["data-namespace"]?.trim() || undefined,
       };
+    case "eneba-card": {
+      const platform = attrs["data-platform"]?.trim().toLowerCase() || undefined;
+      return {
+        type: "eneba-card",
+        offerId,
+        namespace: attrs["data-namespace"]?.trim() || undefined,
+        platform,
+      };
+    }
     case "claim-button":
       return {
         type: "claim-button",
@@ -443,7 +459,11 @@ export function groupBlogContentSegments(segments: BlogContentSegment[]): BlogRe
       continue;
     }
 
-    if (current.type === "html" || current.type === "tweet-embed") {
+    if (
+      current.type === "html" ||
+      current.type === "tweet-embed" ||
+      current.type === "eneba-card"
+    ) {
       blocks.push(current);
       index += 1;
       continue;
@@ -458,6 +478,7 @@ export function groupBlogContentSegments(segments: BlogContentSegment[]): BlogRe
         !candidate ||
         candidate.type === "html" ||
         candidate.type === "tweet-embed" ||
+        candidate.type === "eneba-card" ||
         candidate.offerId !== current.offerId
       ) {
         break;

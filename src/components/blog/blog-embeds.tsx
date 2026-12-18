@@ -6,20 +6,41 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { DateTime } from "luxon";
+import { useEffect, useRef, useState } from "react";
 import { Image } from "@/components/app/image";
 import { Link } from "@/components/app/localized-link";
+import { EnebaLogo } from "@/components/icons/eneba";
+import { EnebaPlatformIcon } from "@/components/icons/eneba-platform-icon";
 import { EpicTrophyIcon } from "@/components/icons/epic-trophy";
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCountry } from "@/hooks/use-country";
 import { useLocale } from "@/hooks/use-locale";
 import type { BlogOfferBundleBlock, BlogRankingBadgeSegment } from "@/lib/blog-content";
 import { getBuyLink } from "@/lib/build-buy-link";
 import { calculatePrice } from "@/lib/calculate-price";
+import {
+  formatEnebaPrice,
+  formatEnebaRegion,
+  getActiveEnebaPromo,
+  getEnebaPlatformDisplayName,
+  getVisibleEnebaOffers,
+  isGlobalEnebaListing,
+  resolveActivationCountryLabel,
+  selectPrimaryEnebaOffer,
+} from "@/lib/eneba";
 import { getImage } from "@/lib/get-image";
 import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { offerOnlyQueryOptions, offerPriceStatsQueryOptions } from "@/queries/offer";
+import { offerEnebaQueryOptions } from "@/queries/eneba";
+import {
+  offerOnlyQueryOptions,
+  offerPriceStatsQueryOptions,
+  resolveQueryLocale,
+} from "@/queries/offer";
 import type { BlogArticleGame } from "@/types/blog";
+import type { EnebaOfferListing, EnebaPlatform } from "@/types/eneba";
 import {
   CatalogOfferGlyph,
   DealsGlyph,
@@ -594,6 +615,330 @@ export function BlogOfferCardEmbed({
           </div>
         </div>
       </Link>
+    </div>
+  );
+}
+
+export function BlogEnebaCardEmbed({
+  offerId,
+  namespace,
+  platform,
+  fallbackGame,
+}: {
+  offerId: string;
+  namespace?: string;
+  platform?: string;
+  fallbackGame?: BlogArticleGame;
+}) {
+  const { t } = useTranslation();
+  const { locale } = useLocale();
+  const { country: activeCountry } = useCountry();
+  const country = activeCountry || "US";
+  const resolvedLocale = resolveQueryLocale(locale);
+  const [copiedPromoCode, setCopiedPromoCode] = useState(false);
+  const promoCopyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (promoCopyTimerRef.current) {
+        clearTimeout(promoCopyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const { data: offer } = useQuery(offerOnlyQueryOptions(offerId, resolvedLocale));
+  const { data: enebaData, isError: isEnebaError } = useQuery(
+    offerEnebaQueryOptions(offerId, country, resolvedLocale),
+  );
+
+  const title = offer?.title ?? fallbackGame?.title ?? offerId;
+  const coverUrl = useOfferCover(offer?.keyImages);
+
+  const visibleAllOffers = enebaData ? getVisibleEnebaOffers(enebaData, "all") : [];
+  const normalizedPlatform = platform?.trim().toLowerCase();
+  const hasRequestedPlatform = Boolean(
+    normalizedPlatform && visibleAllOffers.some((item) => item.platform === normalizedPlatform),
+  );
+  const listing = enebaData?.available
+    ? hasRequestedPlatform
+      ? selectPrimaryEnebaOffer(enebaData, normalizedPlatform as EnebaPlatform)
+      : selectPrimaryEnebaOffer(enebaData, "all")
+    : null;
+
+  if (isEnebaError || !enebaData || !enebaData.available || !listing) {
+    return (
+      <BlogOfferCardEmbed offerId={offerId} namespace={namespace} fallbackGame={fallbackGame} />
+    );
+  }
+
+  const platformName = getEnebaPlatformDisplayName(listing.platform, listing.platformLabel);
+  const regionLabel = formatEnebaRegion(listing.region, listing.activatableCountries);
+  const activationCountryName = resolveActivationCountryLabel(
+    enebaData.country || country,
+    resolvedLocale,
+  );
+  const targetUrl =
+    (listing as EnebaOfferListing & { referralUrl?: string | null }).referralUrl || listing.url;
+
+  const activePromo = getActiveEnebaPromo();
+  const basePriceLabel = formatEnebaPrice(
+    listing.priceAmount,
+    listing.priceCurrency,
+    resolvedLocale,
+  );
+  const discountedAmount =
+    activePromo && typeof listing.priceAmount === "number" && Number.isFinite(listing.priceAmount)
+      ? listing.priceAmount * (1 - activePromo.discountPercent / 100)
+      : null;
+  const discountedPriceLabel =
+    discountedAmount !== null
+      ? formatEnebaPrice(discountedAmount, listing.priceCurrency, resolvedLocale)
+      : null;
+
+  const handleCopyPromoCode = async () => {
+    if (!activePromo) {
+      return;
+    }
+
+    try {
+      if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+        return;
+      }
+      await navigator.clipboard.writeText(activePromo.code);
+      setCopiedPromoCode(true);
+      if (promoCopyTimerRef.current) {
+        clearTimeout(promoCopyTimerRef.current);
+      }
+      promoCopyTimerRef.current = setTimeout(() => {
+        setCopiedPromoCode(false);
+      }, 2000);
+      try {
+        window.umami?.track("eneba-promo-copy", {
+          code: activePromo.code,
+          offerId,
+          country,
+          source: "blog",
+        });
+      } catch {
+        // Analytics should never block user feedback
+      }
+    } catch {
+      // Clipboard writes may fail in restricted browser contexts
+    }
+  };
+
+  return (
+    <div className="not-prose my-7">
+      <aside
+        aria-label={t("offerDetail.eneba.ariaLabel")}
+        className="group relative overflow-hidden rounded-2xl border border-[#7C4DFF]/30 bg-card/90 shadow-lg shadow-black/25 transition-[border-color,box-shadow,background-color] duration-200 hover:border-[#8B5CF6]/50 hover:bg-card hover:shadow-xl hover:shadow-black/35"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(70,24,172,0.14)_0%,rgba(43,18,97,0.06)_52%,transparent_100%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#7C4DFF]/60 via-[#5825CC]/25 to-transparent"
+        />
+
+        {/* Top Row: Cover + Title + Offer Page + Affiliate Badge */}
+        <div className="relative z-10 flex flex-col sm:flex-row">
+          <Link
+            to="/{-$locale}/offers/$id"
+            params={{ id: offerId }}
+            aria-label={title}
+            className="relative aspect-video w-full shrink-0 overflow-hidden bg-muted/40 sm:aspect-auto sm:w-52 sm:self-stretch md:w-60"
+          >
+            {coverUrl ? (
+              <Image
+                src={coverUrl}
+                alt={title}
+                width={520}
+                height={292}
+                quality="medium"
+                style={{ height: "100%", aspectRatio: "auto" }}
+                className="h-full w-full object-cover transition-transform duration-300 ease-out will-change-transform group-hover:scale-[1.04]"
+              />
+            ) : (
+              <div className="flex h-full min-h-[132px] w-full items-center justify-center bg-gradient-to-br from-[#7C4DFF]/15 via-card to-card text-muted-foreground/60">
+                <CatalogOfferGlyph className="h-6 w-6" />
+              </div>
+            )}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card/85 via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:via-transparent sm:to-card/90" />
+          </Link>
+
+          <div className="flex flex-1 flex-col justify-between gap-3 p-4 sm:p-5">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <EnebaLogo className="h-3.5 w-auto shrink-0 text-foreground/95" />
+                  {offer?.seller?.name && (
+                    <>
+                      <span className="text-muted-foreground/50" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="truncate text-xs font-medium text-muted-foreground">
+                        {offer.seller.name}
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                <TooltipTrigger delay={50}>
+                  <Link
+                    to="/{-$locale}/privacy"
+                    hash="affiliate-links"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 bg-background/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-[#7C4DFF]/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C4DFF]/50"
+                  >
+                    {t("offerDetail.eneba.partnerBadge")}
+                  </Link>
+                  <Tooltip>
+                    <p className="max-w-xs text-xs leading-relaxed">
+                      {t("offerDetail.eneba.affiliateDisclosure")}
+                    </p>
+                  </Tooltip>
+                </TooltipTrigger>
+              </div>
+
+              <Link
+                to="/{-$locale}/offers/$id"
+                params={{ id: offerId }}
+                className="block focus-visible:outline-none"
+              >
+                <h4 className="font-display text-lg font-bold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-xl">
+                  {title}
+                </h4>
+              </Link>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-muted-foreground">
+                {t("offerDetail.eneba.subtitle")}
+              </span>
+              <Link
+                to="/{-$locale}/offers/$id"
+                params={{ id: offerId }}
+                className={SECONDARY_PILL_CLASS}
+              >
+                <span>{t("blog.embeds.offerPage")}</span>
+                <HugeiconsIcon
+                  icon={ArrowRight02Icon}
+                  size={14}
+                  strokeWidth={1.9}
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Eneba Action Bar */}
+        <div className="relative z-10 flex flex-col gap-3 border-t border-[#7C4DFF]/25 bg-[#4618AC]/18 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[#7C4DFF]/30 bg-background/60 text-foreground/95">
+              <EnebaPlatformIcon platform={listing.platform} className="size-4.5" />
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="truncate text-sm font-semibold text-foreground">
+                  {platformName}
+                </span>
+                {regionLabel && (
+                  <span className="rounded-md border border-white/10 bg-background/55 px-1.5 py-0.5 text-[11px] font-medium text-foreground/85">
+                    {regionLabel}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5 text-xs text-[#63E3C2]/90">
+                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[#63E3C2]" />
+                <span className="truncate">
+                  {isGlobalEnebaListing(listing)
+                    ? t("offerDetail.eneba.globalActivation")
+                    : t("offerDetail.eneba.activatableIn", { country: activationCountryName })}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:justify-end">
+            {basePriceLabel && (
+              <div className="flex items-baseline gap-1.5 tabular-nums">
+                {activePromo && discountedPriceLabel ? (
+                  <>
+                    <span className="text-xs text-muted-foreground line-through">
+                      {basePriceLabel}
+                    </span>
+                    <span className="font-display text-lg font-bold leading-none tracking-tight text-[#E9D5FF]">
+                      {discountedPriceLabel}
+                    </span>
+                  </>
+                ) : (
+                  <span className="font-display text-lg font-bold leading-none tracking-tight text-foreground">
+                    {basePriceLabel}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {activePromo && (
+              <button
+                type="button"
+                onClick={handleCopyPromoCode}
+                aria-label={t("offerDetail.eneba.promo.copyAriaLabel", {
+                  code: activePromo.code,
+                })}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#7C4DFF]/45 bg-[#4618AC]/35 px-2.5 py-1.5 text-xs font-semibold text-foreground transition-colors duration-150 hover:border-[#8B5CF6]/70 hover:bg-[#4618AC]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C4DFF]/50"
+              >
+                <span className="rounded bg-[#7C4DFF]/30 px-1 py-0.5 text-[10px] font-bold leading-none tabular-nums text-[#E9D5FF]">
+                  -{activePromo.discountPercent}%
+                </span>
+                <span className="font-mono tracking-wider text-[#E9D5FF]">{activePromo.code}</span>
+                <span className="inline-flex items-center gap-1 border-s border-white/15 ps-1.5 text-[11px] font-medium text-foreground/90">
+                  {copiedPromoCode ? (
+                    <>
+                      <Check className="size-3 text-[#63E3C2]" aria-hidden="true" />
+                      <span className="text-[#63E3C2]">{t("offerDetail.eneba.promo.copied")}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-3 text-muted-foreground" aria-hidden="true" />
+                      <span>{t("offerDetail.eneba.promo.copy")}</span>
+                    </>
+                  )}
+                </span>
+              </button>
+            )}
+
+            <a
+              href={targetUrl}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              onClick={() => {
+                try {
+                  window.umami?.track("eneba-referral-click", {
+                    offerId,
+                    country,
+                    platform: listing.platform,
+                    region: listing.region,
+                    price: listing.priceAmount,
+                    currency: listing.priceCurrency,
+                    source: "blog",
+                  });
+                } catch {
+                  // Analytics should never block navigation
+                }
+              }}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#7C4DFF] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#4618AC]/30 transition-colors duration-150 hover:bg-[#6D3DF5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/60"
+            >
+              <span>{t("offerDetail.eneba.viewDeal")}</span>
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }

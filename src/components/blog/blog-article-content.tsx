@@ -3,6 +3,7 @@ import { groupBlogContentSegments, type BlogContentSegment } from "@/lib/blog-co
 import type { BlogArticleGame } from "@/types/blog";
 import {
   BlogClaimButtonEmbed,
+  BlogEnebaCardEmbed,
   BlogOfferCardEmbed,
   BlogOfferSpotlightBundle,
   BlogPriceCalloutEmbed,
@@ -55,6 +56,16 @@ export function BlogArticleContent({
                 key={`offer-${block.offerId}-${index}`}
                 offerId={block.offerId}
                 namespace={block.namespace}
+                fallbackGame={gamesByOfferId.get(block.offerId)}
+              />
+            );
+          case "eneba-card":
+            return (
+              <BlogEnebaCardEmbed
+                key={`eneba-${block.offerId}-${index}`}
+                offerId={block.offerId}
+                namespace={block.namespace}
+                platform={block.platform}
                 fallbackGame={gamesByOfferId.get(block.offerId)}
               />
             );
