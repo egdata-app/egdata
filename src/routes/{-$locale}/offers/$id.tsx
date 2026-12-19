@@ -3,6 +3,11 @@ import defaultAudioPlayer from "@vidstack/react/player/styles/default/layouts/au
 import defaultVideoPlayer from "@vidstack/react/player/styles/default/layouts/video.css?url";
 import { BaseGame } from "@/components/app/base-game";
 import { OfferInBundle } from "@/components/app/bundle-game";
+import {
+  CairnClimbotEasterEgg,
+  isCairnOfferTitle,
+  useCairnClimbotEasterEgg,
+} from "@/components/app/cairn-climbot-easter-egg";
 import { FranchiseBanner } from "@/components/app/franchise-banner";
 import { InternalBanner } from "@/components/app/internal-banner";
 import {
@@ -187,6 +192,7 @@ function OfferPage() {
   const asciiEasterEgg = useOfferAsciiEasterEgg();
 
   const { data: offer } = useSuspenseQuery(offerOnlyQueryOptions(id, locale));
+  const climbotEasterEgg = useCairnClimbotEasterEgg(isCairnOfferTitle(offer?.title));
   const { data: technologies = [] } = useQuery({
     ...offerTechnologiesQueryOptions(id),
     enabled: Boolean(offer),
@@ -263,6 +269,11 @@ function OfferPage() {
             onCyclePalette={asciiEasterEgg.cyclePalette}
             onClose={asciiEasterEgg.disable}
           />
+        </ClientOnly>
+      )}
+      {climbotEasterEgg.visible && (
+        <ClientOnly>
+          <CairnClimbotEasterEgg onClose={climbotEasterEgg.hide} />
         </ClientOnly>
       )}
       {backdropUrl && !asciiEasterEgg.enabled && (

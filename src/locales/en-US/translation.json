@@ -257,6 +257,24 @@
     "actions": {
       "compare": "Compare"
     },
+    "climbotEasterEgg": {
+      "deployedTitle": "Climbot deployed",
+      "deployedDescription": "It's got you on belay. Click anywhere to hammer in piton checkpoints; click a piton to recover it.",
+      "dismissedTitle": "Climbot returned to base camp",
+      "badge": "CLIMBOT · ON BELAY",
+      "dismiss": "Dismiss Climbot",
+      "radioCheck": "Climbot — click for a radio check",
+      "recoverPiton": "Recover piton checkpoint",
+      "messages": {
+        "belay": "Climbot here. Belay is secure.",
+        "piton": "Piton recovered. Nice placement.",
+        "pitonPlaced": "Piton hammered in. Checkpoint set.",
+        "outOfRope": "Out of rope. Recover a piton or move closer.",
+        "chalk": "Chalk levels nominal. Keep moving.",
+        "bivouac": "Bivouac is still a long way up.",
+        "junk": "Hunk of junk? Rude. Belay remains secure."
+      }
+    },
     "releaseDate": {
       "releasedOnPc": "Released on PC",
       "theEgs": " the EGS",

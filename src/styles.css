@@ -549,6 +549,204 @@ body::before {
   }
 }
 
+@keyframes climbot-climb-in {
+  0% {
+    opacity: 0;
+    transform: translateY(110vh) rotate(-2deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  28% {
+    transform: translateY(58vh) rotate(1.6deg);
+  }
+  50% {
+    transform: translateY(28vh) rotate(-1.2deg);
+  }
+  72% {
+    transform: translateY(9vh) rotate(1deg);
+  }
+  88% {
+    transform: translateY(-2vh) rotate(-0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes climbot-piton-strike {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes climbot-piton-spark {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+
+@keyframes climbot-taut-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes climbot-beacon {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes climbot-ping {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  50% {
+    transform: scale(0.96) rotate(3deg);
+  }
+  75% {
+    transform: scale(1.06) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes climbot-bubble-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.climbot-enter {
+  animation: climbot-climb-in 2.3s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+.climbot-perspective {
+  perspective: 900px;
+}
+
+.climbot-3d {
+  transform: rotateX(3deg) rotateY(-10deg);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.climbot-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.climbot-layer-back {
+  transform: translateZ(-18px);
+}
+
+.climbot-layer-body {
+  transform: translateZ(0);
+}
+
+.climbot-layer-front {
+  transform: translateZ(14px);
+}
+
+.climbot-layer-radio {
+  transform: translateZ(24px);
+}
+
+.climbot-piton {
+  transform: translate(-24px, -16px);
+}
+
+.climbot-piton-body {
+  animation: climbot-piton-strike 320ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  transition: transform 150ms ease;
+}
+
+.climbot-piton:hover .climbot-piton-body {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+.climbot-piton:active .climbot-piton-body {
+  transform: scale(0.92) rotate(2deg);
+}
+
+.climbot-piton-spark {
+  position: absolute;
+  left: 24px;
+  top: 16px;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 2px solid #f47b2a;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  animation: climbot-piton-spark 420ms ease-out forwards;
+}
+
+.climbot-taut-ring {
+  visibility: hidden;
+  animation: climbot-taut-pulse 1s ease-in-out infinite;
+}
+
+.climbot-beacon {
+  animation: climbot-beacon 2.2s ease-in-out infinite;
+}
+
+.climbot-ping {
+  animation: climbot-ping 480ms ease-out;
+}
+
+.climbot-bubble {
+  animation: climbot-bubble-pop 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .climbot-enter,
+  .climbot-beacon,
+  .climbot-ping,
+  .climbot-bubble,
+  .climbot-piton-body,
+  .climbot-piton-spark,
+  .climbot-taut-ring {
+    animation: none !important;
+  }
+}
+
 .egd-image-skeleton {
   position: absolute;
   inset: 0;
