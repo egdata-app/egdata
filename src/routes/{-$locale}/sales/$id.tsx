@@ -4,6 +4,7 @@ import buildImageUrl from "@/lib/build-image-url";
 import { getImage } from "@/lib/get-image";
 import { httpClient } from "@/lib/http-client";
 import { pickKeyImages } from "@/lib/offer-projections";
+import type { V1CursorPaginationMeta } from "@/lib/v1-adapters";
 import type { KeyImage, SingleOffer } from "@/types/single-offer";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { zodSearchValidator } from "@tanstack/router-zod-adapter";
@@ -53,22 +54,21 @@ export const Route = createFileRoute("/{-$locale}/sales/$id")({
         queryKey: ["promotion-meta", { id, country }],
         queryFn: () =>
           httpClient
-            .get<{
-              elements: SingleOffer[];
-              title: string;
-              start: number;
-              page: number;
-              count: number;
-            }>(`/promotions/${id}`, {
-              params: {
-                country,
-                page: 1,
-                limit: 1,
+            .v1GetEnvelope<SingleOffer[], V1CursorPaginationMeta & { title?: string }>(
+              `/promotions/${id}`,
+              {
+                params: {
+                  country,
+                  limit: 1,
+                },
               },
-            })
-            .then((promotion): SalePromotion => ({
-              title: promotion.title,
-              count: promotion.count,
+            )
+            .then((envelope): SalePromotion => ({
+              title: envelope?.meta?.title ?? id,
+              count:
+                typeof envelope?.meta?.pagination?.total === "number"
+                  ? envelope.meta.pagination.total
+                  : 0,
             }))
             .catch(() => null),
       }),

@@ -8,37 +8,18 @@ type TopSection = {
   total: number;
 };
 
-const V1_TOP_SECTION_SLUGS = new Set(["top-sellers", "top-wishlisted"]);
-
-export const getTopSection = async (slug: string) => {
-  if (V1_TOP_SECTION_SLUGS.has(slug)) {
-    const data = await httpClient.v1Get<SingleOffer[] | null>(`/offers/${slug}`, {
-      params: {
-        limit: 2,
-      },
-    });
-    const elements = Array.isArray(data) ? data : [];
-
-    return {
-      elements,
-      page: 1,
-      limit: 2,
-      total: elements.length,
-    };
-  }
-
-  // API off-by-one: `limit=N` returns N-1 elements, so `limit=1` returns 0.
-  const data = await httpClient.get<TopSection | null>(`/offers/${slug}`, {
+export const getTopSection = async (slug: string): Promise<TopSection> => {
+  const data = await httpClient.v1Get<SingleOffer[] | TopSection | null>(`/offers/${slug}`, {
     params: {
       limit: 2,
     },
   });
+  const elements = Array.isArray(data) ? data : Array.isArray(data?.elements) ? data.elements : [];
 
   return {
-    ...data,
-    elements: Array.isArray(data?.elements) ? data.elements : [],
-    page: data?.page ?? 1,
-    limit: data?.limit ?? 2,
-    total: data?.total ?? 0,
+    elements,
+    page: !Array.isArray(data) && typeof data?.page === "number" ? data.page : 1,
+    limit: !Array.isArray(data) && typeof data?.limit === "number" ? data.limit : 2,
+    total: !Array.isArray(data) && typeof data?.total === "number" ? data.total : elements.length,
   };
 };
