@@ -11,6 +11,12 @@ import { zodSearchValidator } from "@tanstack/router-zod-adapter";
 import { SearchContainer } from "@/components/search/SearchContainer";
 import { formSchema } from "@/stores/searchStore";
 import { useTranslation } from "@/lib/paraglide-react";
+import {
+  buildOgImageMetaTags,
+  DEFAULT_OG_IMAGE_URL,
+  resolveOgImage,
+  type OgImageMeta,
+} from "@/lib/og";
 
 type SaleCover = { keyImages: KeyImage[] };
 type SalePromotion = { title: string; count: number };
@@ -39,48 +45,69 @@ export const Route = createFileRoute("/{-$locale}/sales/$id")({
       });
     }
 
-    const [coverData, promotionData] = await Promise.allSettled([
-      queryClient.fetchQuery({
-        queryKey: ["promotion-cover", { id }],
-        queryFn: () =>
-          httpClient
-            .v1Get<SingleOffer>(`/promotions/${id}/cover`)
-            .then((offer): SaleCover => ({
-              keyImages: pickKeyImages(offer.keyImages, [SALE_COVER_IMAGES, ["featuredMedia"]]),
-            }))
-            .catch(() => null),
-      }),
-      queryClient.fetchQuery({
-        queryKey: ["promotion-meta", { id, country }],
-        queryFn: () =>
-          httpClient
-            .v1GetEnvelope<SingleOffer[], V1CursorPaginationMeta & { title?: string }>(
-              `/promotions/${id}`,
-              {
-                params: {
-                  country,
-                  limit: 1,
-                },
-              },
-            )
-            .then((envelope): SalePromotion => ({
-              title: envelope?.meta?.title ?? id,
-              count:
-                typeof envelope?.meta?.pagination?.total === "number"
-                  ? envelope.meta.pagination.total
-                  : 0,
-            }))
-            .catch(() => null),
-      }),
-    ]);
+    const coverQuery = queryClient.fetchQuery({
+      queryKey: ["promotion-cover", { id }],
+      queryFn: () =>
+        httpClient
+          .v1Get<SingleOffer>(`/promotions/${id}/cover`)
+          .then((offer): SaleCover => ({
+            keyImages: pickKeyImages(offer.keyImages, [SALE_COVER_IMAGES, ["featuredMedia"]]),
+          }))
+          .catch(() => null),
+    });
 
-    const cover = coverData.status === "fulfilled" ? coverData.value : null;
-    const promotion = promotionData.status === "fulfilled" ? promotionData.value : null;
+    const promotionQuery = queryClient.fetchQuery({
+      queryKey: ["promotion-meta", { id, country }],
+      queryFn: () =>
+        httpClient
+          .v1GetEnvelope<SingleOffer[], V1CursorPaginationMeta & { title?: string }>(
+            `/promotions/${id}`,
+            {
+              params: {
+                country,
+                limit: 1,
+              },
+            },
+          )
+          .then((envelope): SalePromotion => ({
+            title: envelope?.meta?.title ?? id,
+            count:
+              typeof envelope?.meta?.pagination?.total === "number"
+                ? envelope.meta.pagination.total
+                : 0,
+          }))
+          .catch(() => null),
+    });
+
+    let cover: SaleCover | null = null;
+    let promotion: SalePromotion | null = null;
+    let ogImage: OgImageMeta | null = null;
+
+    if (import.meta.env.SSR) {
+      const [coverResult, promotionResult, ogResult] = await Promise.allSettled([
+        coverQuery,
+        promotionQuery,
+        resolveOgImage({
+          kind: "sale",
+          id,
+          country: country ?? "US",
+          locale: context.locale,
+        }),
+      ]);
+      cover = coverResult.status === "fulfilled" ? coverResult.value : null;
+      promotion = promotionResult.status === "fulfilled" ? promotionResult.value : null;
+      ogImage = ogResult.status === "fulfilled" ? ogResult.value : null;
+    } else {
+      const [coverResult, promotionResult] = await Promise.allSettled([coverQuery, promotionQuery]);
+      cover = coverResult.status === "fulfilled" ? coverResult.value : null;
+      promotion = promotionResult.status === "fulfilled" ? promotionResult.value : null;
+    }
 
     return {
       cover,
       id,
       promotion,
+      ogImage,
     };
   },
 
@@ -110,53 +137,49 @@ export const Route = createFileRoute("/{-$locale}/sales/$id")({
         ],
       };
 
+    const title = i18n.t("sales.meta.title", { title: promotion.title });
+    const description = i18n.t("sales.meta.description", { title: promotion.title });
+    const fallbackCoverUrl =
+      getImage(ctx.loaderData.cover?.keyImages ?? [], [
+        "OfferImageWide",
+        "DieselGameBoxWide",
+        "DieselStoreFrontWide",
+      ])?.url ?? DEFAULT_OG_IMAGE_URL;
+
     return {
       meta: [
         {
-          title: i18n.t("sales.meta.title", { title: promotion.title }),
+          title,
         },
         {
           name: "description",
-          content: i18n.t("sales.meta.description", { title: promotion.title }),
+          content: description,
         },
         {
-          name: "og:title",
-          content: i18n.t("sales.meta.title", { title: promotion.title }),
+          property: "og:title",
+          content: title,
         },
         {
-          name: "og:description",
-          content: i18n.t("sales.meta.description", { title: promotion.title }),
+          property: "og:description",
+          content: description,
         },
         {
-          property: "twitter:title",
-          content: i18n.t("sales.meta.title", { title: promotion.title }),
-        },
-        {
-          property: "twitter:description",
-          content: i18n.t("sales.meta.description", { title: promotion.title }),
-        },
-        {
-          name: "og:image",
-          content:
-            getImage(ctx.loaderData.cover?.keyImages ?? [], [
-              "OfferImageWide",
-              "DieselGameBoxWide",
-              "DieselStoreFrontWide",
-            ])?.url ?? "/placeholder.webp",
-        },
-        {
-          name: "og:type",
+          property: "og:type",
           content: "website",
         },
         {
-          name: "twitter:image",
-          content:
-            getImage(ctx.loaderData.cover?.keyImages ?? [], [
-              "OfferImageWide",
-              "DieselGameBoxWide",
-              "DieselStoreFrontWide",
-            ])?.url ?? "/placeholder.webp",
+          name: "twitter:card",
+          content: "summary_large_image",
         },
+        {
+          name: "twitter:title",
+          content: title,
+        },
+        {
+          name: "twitter:description",
+          content: description,
+        },
+        ...buildOgImageMetaTags(ctx.loaderData?.ogImage, fallbackCoverUrl, title),
       ],
     };
   },

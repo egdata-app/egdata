@@ -28,6 +28,7 @@ import StarsRating from "@/components/app/stars-rating";
 import { CircularRating } from "@/components/app/circular-rating";
 import Markdown from "react-markdown";
 import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
+import { resolveOgImage } from "@/lib/og";
 import { useLocale } from "@/hooks/use-locale";
 import { offerOnlyQueryOptions, offerPollsQueryOptions, resolveQueryLocale } from "@/queries/offer";
 import { Viewer } from "@/components/app/viewer";
@@ -86,7 +87,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/reviews")({
 
   loader: async ({ params, context }) => {
     const { id } = params;
-    const { queryClient, epicToken, locale, cookies, session } = context;
+    const { queryClient, epicToken, country, locale, cookies, session } = context;
     const resolvedLocale = resolveQueryLocale(
       import.meta.env.SSR ? locale : (locale ?? cookies?.user_locale),
     );
@@ -129,12 +130,23 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/reviews")({
     ];
 
     if (import.meta.env.SSR) {
-      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
+      const [offer, ogImage] = await Promise.all([
+        queryClient.ensureQueryData(offerQuery).catch(() => null),
+        resolveOgImage({
+          kind: "offer",
+          id,
+          country: country ?? "US",
+          locale: resolvedLocale,
+          section: "Reviews",
+        }).catch(() => null),
+      ]);
 
       return {
         userId,
+        country,
         offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
+        ogImage,
       };
     }
 
@@ -144,8 +156,10 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/reviews")({
 
     return {
       userId,
+      country,
       offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
+      ogImage: null,
     };
   },
 
@@ -156,7 +170,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/reviews")({
       };
     }
 
-    const { offerMeta, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded, country, ogImage } = ctx.loaderData;
 
     if (!offerMeta) {
       if (!isOfferLoaded) {
@@ -176,7 +190,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/reviews")({
     }
 
     return {
-      meta: generateOfferMeta(offerMeta, "Reviews"),
+      meta: generateOfferMeta(offerMeta, "Reviews", country || "US", ogImage),
     };
   },
 });

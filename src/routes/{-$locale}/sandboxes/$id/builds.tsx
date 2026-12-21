@@ -7,6 +7,7 @@ import { formatSandboxCount, SandboxPageHeader } from "@/components/app/sandbox-
 import { DataTable } from "@/components/tables/builds/table";
 import { columns } from "@/components/tables/builds/columns";
 import { generateSandboxMeta, pickSandboxMeta } from "@/lib/generate-sandbox-meta";
+import { resolveOgImage } from "@/lib/og";
 import { cn } from "@/lib/utils";
 import { sandboxBaseGameQueryOptions, sandboxQueryOptions } from "@/queries/sandbox";
 import { useEffect, useState } from "react";
@@ -20,14 +21,21 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/builds")({
 
   loader: async ({ context, params }) => {
     const { id } = params;
-    const { country, queryClient } = context;
+    const { country, locale, queryClient } = context;
     const sandboxQuery = sandboxQueryOptions(id);
     const baseGameQuery = sandboxBaseGameQueryOptions(id, country);
 
     if (import.meta.env.SSR) {
-      const [sandbox, offer] = await Promise.all([
+      const [sandbox, offer, ogImage] = await Promise.all([
         queryClient.ensureQueryData(sandboxQuery).catch(() => null),
         queryClient.ensureQueryData(baseGameQuery).catch(() => null),
+        resolveOgImage({
+          kind: "sandbox",
+          id,
+          country: country ?? "US",
+          locale,
+          section: "Builds",
+        }),
       ]);
 
       return {
@@ -36,6 +44,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/builds")({
           offer,
           id === "ue" && offer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
         ),
+        ogImage,
       };
     }
 
@@ -56,6 +65,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/builds")({
               cachedOffer,
               id === "ue" && cachedOffer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
             ),
+      ogImage: null,
     };
   },
 
@@ -82,6 +92,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/builds")({
         ctx.loaderData.sandboxMeta,
         undefined,
         i18n.t("sandboxes.metaBuildsTitle"),
+        ctx.loaderData?.ogImage,
       ),
     };
   },

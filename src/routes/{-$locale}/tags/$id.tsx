@@ -27,6 +27,12 @@ import { OfferCard } from "@/components/app/offer-card";
 import { OfferListItem } from "@/components/app/game-card";
 import { useTranslation } from "@/lib/paraglide-react";
 import i18n from "@/lib/i18n";
+import {
+  buildOgImageMetaTags,
+  DEFAULT_OG_IMAGE_URL,
+  resolveOgImage,
+  type OgImageMeta,
+} from "@/lib/og";
 
 type SortBy =
   | "releaseDate"
@@ -178,13 +184,21 @@ export const Route = createFileRoute("/{-$locale}/tags/$id")({
     };
 
     let cover: TagCover | null = null;
+    let ogImage: OgImageMeta | null = null;
 
     if (import.meta.env.SSR) {
-      const [coverResult] = await Promise.allSettled([
+      const [coverResult, , ogResult] = await Promise.allSettled([
         queryClient.ensureQueryData(coverOptions),
         queryClient.prefetchInfiniteQuery(promotionOptions),
+        resolveOgImage({
+          kind: "tag",
+          id,
+          country: country ?? "US",
+          locale: context.locale,
+        }),
       ]);
       cover = coverResult.status === "fulfilled" ? coverResult.value : null;
+      ogImage = ogResult.status === "fulfilled" ? ogResult.value : null;
     } else {
       cover = queryClient.getQueryData<TagCover | null>(coverOptions.queryKey) ?? null;
       void queryClient.prefetchQuery(coverOptions);
@@ -208,6 +222,7 @@ export const Route = createFileRoute("/{-$locale}/tags/$id")({
       id,
       cover,
       promotionMeta,
+      ogImage,
     };
   },
 
@@ -242,57 +257,54 @@ export const Route = createFileRoute("/{-$locale}/tags/$id")({
         "featuredMedia",
         "DieselGameBoxWide",
         "DieselStoreFrontWide",
-      ])?.url ?? "https://egdata.app/placeholder.webp";
+      ])?.url ?? DEFAULT_OG_IMAGE_URL;
+
+    const pageTitle = i18n.t("tags.meta.title", { title });
+    const socialTitle = i18n.t("tags.meta.socialTitle", { title });
+    const description = i18n.t("tags.meta.description", { count, title });
 
     return {
       meta: [
         {
-          title: i18n.t("tags.meta.title", { title }),
+          title: pageTitle,
         },
         {
           name: "description",
-          content: i18n.t("tags.meta.description", { count, title }),
+          content: description,
         },
         {
-          name: "og:title",
-          content: i18n.t("tags.meta.socialTitle", { title }),
+          property: "og:title",
+          content: socialTitle,
         },
         {
-          name: "og:description",
-          content: i18n.t("tags.meta.description", { count, title }),
+          property: "og:description",
+          content: description,
         },
         {
-          name: "twitter:title",
-          content: i18n.t("tags.meta.socialTitle", { title }),
+          property: "og:type",
+          content: "website",
         },
         {
-          name: "twitter:description",
-          content: i18n.t("tags.meta.description", { count, title }),
+          property: "og:site_name",
+          content: "egdata.app",
         },
         {
-          name: "og:image",
-          content: coverImage,
-        },
-        {
-          name: "twitter:image",
-          content: coverImage,
+          property: "og:url",
+          content: `https://egdata.app/promotions/${params.id}`,
         },
         {
           name: "twitter:card",
           content: "summary_large_image",
         },
         {
-          name: "og:type",
-          content: "website",
+          name: "twitter:title",
+          content: socialTitle,
         },
         {
-          name: "og:site_name",
-          content: "egdata.app",
+          name: "twitter:description",
+          content: description,
         },
-        {
-          name: "og:url",
-          content: `https://egdata.app/promotions/${params.id}`,
-        },
+        ...buildOgImageMetaTags(loaderData?.ogImage, coverImage, socialTitle),
         //   {
         //     'script:ld+json': {
         //       '@context': 'https://schema.org',

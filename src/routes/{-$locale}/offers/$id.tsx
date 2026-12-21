@@ -45,6 +45,7 @@ import { useLocale } from "@/hooks/use-locale";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { ClientOnly } from "@/lib/cllient-only";
 import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
+import { resolveOgImage } from "@/lib/og";
 import buildImageUrl from "@/lib/build-image-url";
 import { getImage } from "@/lib/get-image";
 import { Seller } from "@/lib/get-seller";
@@ -125,13 +126,23 @@ export const Route = createFileRoute("/{-$locale}/offers/$id")({
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
 
     if (import.meta.env.SSR) {
-      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
+      const [offer, ogImage] = await Promise.all([
+        queryClient.ensureQueryData(offerQuery).catch(() => null),
+        resolveOgImage({
+          kind: "offer",
+          id,
+          country: country ?? "US",
+          locale: resolvedLocale,
+          section: undefined,
+        }).catch(() => null),
+      ]);
       return {
         id,
         country,
         locale: resolvedLocale,
         offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
+        ogImage,
       };
     }
 
@@ -144,6 +155,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id")({
       locale: resolvedLocale,
       offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
+      ogImage: null,
     };
   },
 
@@ -156,7 +168,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id")({
       };
     }
 
-    const { offerMeta, country, isOfferLoaded } = loaderData;
+    const { offerMeta, country, isOfferLoaded, ogImage } = loaderData;
 
     if (!offerMeta) {
       if (!isOfferLoaded) {
@@ -177,7 +189,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id")({
     }
 
     return {
-      meta: generateOfferMeta(offerMeta, undefined, country || "US"),
+      meta: generateOfferMeta(offerMeta, undefined, country || "US", ogImage),
       links: offerHeadLinks,
     };
   },

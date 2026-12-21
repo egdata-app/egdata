@@ -2,6 +2,7 @@ import { columns } from "@/components/tables/builds/columns";
 import { DataTable } from "@/components/tables/builds/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
+import { resolveOgImage } from "@/lib/og";
 import { httpClient } from "@/lib/http-client";
 import { offerOnlyQueryOptions, resolveQueryLocale } from "@/queries/offer";
 import { queryOptions, useQuery } from "@tanstack/react-query";
@@ -21,7 +22,7 @@ const getOfferBuilds = (id: string) =>
 export const Route = createFileRoute("/{-$locale}/offers/$id/builds")({
   component: BuildsPage,
   loader: async ({ params, context }) => {
-    const { queryClient, locale, cookies } = context;
+    const { queryClient, country, locale, cookies } = context;
     const { id } = params;
     const resolvedLocale = resolveQueryLocale(
       import.meta.env.SSR ? locale : (locale ?? cookies?.user_locale),
@@ -29,11 +30,22 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/builds")({
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
 
     if (import.meta.env.SSR) {
-      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
+      const [offer, ogImage] = await Promise.all([
+        queryClient.ensureQueryData(offerQuery).catch(() => null),
+        resolveOgImage({
+          kind: "offer",
+          id,
+          country: country ?? "US",
+          locale: resolvedLocale,
+          section: "Builds",
+        }).catch(() => null),
+      ]);
 
       return {
+        country,
         offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
+        ogImage,
       };
     }
 
@@ -42,8 +54,10 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/builds")({
     void queryClient.prefetchQuery(getOfferBuilds(id));
 
     return {
+      country,
       offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
+      ogImage: null,
     };
   },
 
@@ -54,7 +68,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/builds")({
       };
     }
 
-    const { offerMeta, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded, country, ogImage } = ctx.loaderData;
 
     if (!offerMeta) {
       if (!isOfferLoaded) {
@@ -74,7 +88,12 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/builds")({
     }
 
     return {
-      meta: generateOfferMeta(offerMeta, i18n.t("offerDetail.builds.title")),
+      meta: generateOfferMeta(
+        offerMeta,
+        i18n.t("offerDetail.builds.title"),
+        country || "US",
+        ogImage,
+      ),
     };
   },
 });

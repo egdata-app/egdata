@@ -1,6 +1,12 @@
 import i18n from "@/lib/i18n";
 import { type Collections, getCollection } from "@/queries/collection";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+import {
+  buildOgImageMetaTags,
+  DEFAULT_OG_IMAGE_URL,
+  resolveOgImage,
+  type OgImageMeta,
+} from "@/lib/og";
 
 export const Route = createFileRoute("/{-$locale}/collections/$id/$week")({
   component: RouteComponent,
@@ -34,8 +40,20 @@ export const Route = createFileRoute("/{-$locale}/collections/$id/$week")({
         lastPage?.hasMore && lastPage.nextCursor ? lastPage.nextCursor : undefined,
     };
 
+    let ogImage: OgImageMeta | null = null;
+
     if (import.meta.env.SSR) {
-      await queryClient.prefetchInfiniteQuery(prefetchOptions);
+      const [, ogResult] = await Promise.allSettled([
+        queryClient.prefetchInfiniteQuery(prefetchOptions),
+        resolveOgImage({
+          kind: "collection",
+          id,
+          week,
+          country: country ?? "US",
+          locale: context.locale,
+        }),
+      ]);
+      ogImage = ogResult.status === "fulfilled" ? ogResult.value : null;
     } else {
       void queryClient.prefetchInfiniteQuery(prefetchOptions);
     }
@@ -48,10 +66,11 @@ export const Route = createFileRoute("/{-$locale}/collections/$id/$week")({
     return {
       collectionMeta: collectionPages ? (firstPage ? { title: firstPage.title } : null) : undefined,
       country,
+      ogImage,
     };
   },
 
-  head: ({ params, loaderData }) => {
+  head: ({ loaderData }) => {
     if (!loaderData || loaderData.collectionMeta === undefined) {
       return {};
     }
@@ -72,55 +91,51 @@ export const Route = createFileRoute("/{-$locale}/collections/$id/$week")({
       };
     }
 
+    const title = i18n.t("collections.meta.title", { title: collection.title });
+    const description = i18n.t("collections.meta.description", { title: collection.title });
+
     return {
       meta: [
         {
-          title: i18n.t("collections.meta.title", { title: collection.title }),
+          title,
         },
         {
           name: "description",
-          content: i18n.t("collections.meta.description", { title: collection.title }),
+          content: description,
         },
         {
-          name: "og:title",
-          content: i18n.t("collections.meta.title", { title: collection.title }),
+          property: "og:title",
+          content: title,
         },
         {
-          name: "og:description",
-          content: i18n.t("collections.meta.description", { title: collection.title }),
+          property: "og:description",
+          content: description,
         },
         {
-          property: "twitter:title",
-          content: i18n.t("collections.meta.title", { title: collection.title }),
-        },
-        {
-          property: "twitter:description",
-          content: i18n.t("collections.meta.description", { title: collection.title }),
-        },
-        {
-          name: "og:image",
-          content: `https://api.egdata.app/collections/${params.id}/${params.week}/og?direct=true&country=${loaderData.country}`,
-        },
-        {
-          name: "og:type",
+          property: "og:type",
           content: "website",
         },
         {
-          property: "twitter:card",
+          name: "twitter:card",
           content: "summary_large_image",
         },
         {
-          property: "twitter:image",
-          content: `https://api.egdata.app/collections/${params.id}/${params.week}/og?direct=true&country=${loaderData.country}`,
+          name: "twitter:title",
+          content: title,
         },
         {
-          property: "twitter:site",
+          name: "twitter:description",
+          content: description,
+        },
+        {
+          name: "twitter:site",
           content: "@EpicGamesData",
         },
         {
-          property: "twitter:creator",
+          name: "twitter:creator",
           content: "@EpicGamesData",
         },
+        ...buildOgImageMetaTags(loaderData.ogImage, DEFAULT_OG_IMAGE_URL, title),
       ],
     };
   },

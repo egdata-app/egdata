@@ -1,4 +1,5 @@
 import { generateItemMeta, pickItemMeta } from "@/lib/generate-item-meta";
+import { resolveOgImage } from "@/lib/og";
 import { httpClient } from "@/lib/http-client";
 import type { SingleItem } from "@/types/single-item";
 import { useQuery } from "@tanstack/react-query";
@@ -45,22 +46,33 @@ export const Route = createFileRoute("/{-$locale}/items/$id/images")({
 
   loader: async ({ context, params }) => {
     const { id } = params;
-    const { queryClient } = context;
+    const { country, locale, queryClient } = context;
     const itemQuery = {
       queryKey: ["item", { id }] as const,
       queryFn: () => httpClient.v1Get<SingleItem>(`/items/${id}`).catch(() => null),
     };
 
     if (import.meta.env.SSR) {
-      const item = await queryClient.ensureQueryData(itemQuery).catch(() => null);
+      const [item, ogImage] = await Promise.all([
+        queryClient.ensureQueryData(itemQuery).catch(() => null),
+        resolveOgImage({
+          kind: "item",
+          id,
+          country: country ?? "US",
+          locale,
+          section: "Images",
+        }),
+      ]);
       return {
         itemMeta: pickItemMeta(item),
+        ogImage,
       };
     }
 
     const cachedItem = queryClient.getQueryData<SingleItem | null>(itemQuery.queryKey);
     return {
       itemMeta: cachedItem === undefined ? undefined : pickItemMeta(cachedItem),
+      ogImage: null,
     };
   },
 
@@ -83,7 +95,11 @@ export const Route = createFileRoute("/{-$locale}/items/$id/images")({
     }
 
     return {
-      meta: generateItemMeta(ctx.loaderData.itemMeta, i18n.t("items.images.title")),
+      meta: generateItemMeta(
+        ctx.loaderData.itemMeta,
+        i18n.t("items.images.title"),
+        ctx.loaderData?.ogImage,
+      ),
     };
   },
 });

@@ -42,6 +42,7 @@ import { captureError } from "@/lib/pulse-telemetry";
 import { httpClient } from "@/lib/http-client";
 import plusJakartaSansLatinUrl from "@/assets/fonts/plus-jakarta-sans/plus-jakarta-sans-latin.woff2?url";
 import soraLatinUrl from "@/assets/fonts/sora/sora-latin.woff2?url";
+import { DEFAULT_OG_IMAGE_URL } from "@/lib/og";
 
 const staticAssetOrigin = /^https?:\/\//.test(plusJakartaSansLatinUrl)
   ? new URL(plusJakartaSansLatinUrl).origin
@@ -354,19 +355,19 @@ export const Route = createRootRouteWithContext<Context>()({
       },
       {
         name: "twitter:image",
-        content: "https://cdn.egdata.app/placeholder-1080.webp",
+        content: DEFAULT_OG_IMAGE_URL,
       },
       { name: "twitter:image:alt", content: i18n.t("meta.twitterImageAlt") },
-      { name: "og:title", content: i18n.t("meta.ogTitle") },
-      { name: "og:type", content: "website" },
-      { name: "og:url", content: "https://egdata.app" },
+      { property: "og:title", content: i18n.t("meta.ogTitle") },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://egdata.app" },
       {
-        name: "og:image",
-        content: "https://cdn.egdata.app/placeholder-1080.webp",
+        property: "og:image",
+        content: DEFAULT_OG_IMAGE_URL,
       },
-      { name: "og:image:alt", content: i18n.t("meta.ogImageAlt") },
+      { property: "og:image:alt", content: i18n.t("meta.ogImageAlt") },
       {
-        name: "og:description",
+        property: "og:description",
         content: i18n.t("meta.ogDescription"),
       },
     ],

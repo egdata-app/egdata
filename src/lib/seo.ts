@@ -1,5 +1,7 @@
+import { buildOgImageMetaTags, DEFAULT_OG_IMAGE_URL, type OgImageMeta } from "./og";
+
 const SITE_URL = "https://egdata.app";
-const DEFAULT_IMAGE = "https://cdn.egdata.app/placeholder-1080.webp";
+const DEFAULT_IMAGE = DEFAULT_OG_IMAGE_URL;
 const SITE_NAME = "egdata.app";
 
 type SeoMeta = React.JSX.IntrinsicElements["meta"] | { title: string };
@@ -10,6 +12,7 @@ type SeoOptions = {
   description: string;
   path?: string;
   image?: string | null;
+  ogImage?: OgImageMeta | null;
   imageAlt?: string;
   type?: string;
 };
@@ -34,11 +37,12 @@ export const createSeoMeta = ({
   description,
   path = "/",
   image = DEFAULT_IMAGE,
+  ogImage,
   imageAlt,
   type = "website",
 }: SeoOptions): SeoMeta[] => {
   const url = canonicalUrl(path);
-  const resolvedImage = image || DEFAULT_IMAGE;
+  const resolvedFallback = image || DEFAULT_IMAGE;
   const resolvedImageAlt = imageAlt || title;
 
   return [
@@ -49,13 +53,10 @@ export const createSeoMeta = ({
     { property: "og:type", content: type },
     { property: "og:url", content: url },
     { property: "og:site_name", content: SITE_NAME },
-    { property: "og:image", content: resolvedImage },
-    { property: "og:image:alt", content: resolvedImageAlt },
+    ...buildOgImageMetaTags(ogImage, resolvedFallback, resolvedImageAlt),
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:site", content: "@egdataapp" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { name: "twitter:image", content: resolvedImage },
-    { name: "twitter:image:alt", content: resolvedImageAlt },
   ];
 };

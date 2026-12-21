@@ -6,7 +6,12 @@ import { SearchContainer } from "@/components/search/SearchContainer";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { httpClient } from "@/lib/http-client";
+import {
+  buildOgImageMetaTags,
+  DEFAULT_OG_IMAGE_URL,
+  resolveOgImage,
+  type OgImageMeta,
+} from "@/lib/og";
 import {
   giveawaysQueryOptions,
   mobileGiveawaysQueryOptions,
@@ -36,19 +41,17 @@ export const Route = createFileRoute("/{-$locale}/freebies/")({
   validateSearch: (search) => formSchema.parse(search),
 
   loader: async ({ context }) => {
-    const { country, queryClient } = context;
+    const { country, locale, queryClient } = context;
     const pricingCountry = country ?? "US";
 
     if (import.meta.env.SSR) {
       const [, ogResult] = await Promise.allSettled([
         queryClient.prefetchQuery(giveawaysQueryOptions(pricingCountry)),
-        httpClient.get<{ id: string }>("/free-games/og"),
+        resolveOgImage({ kind: "freebies", country: pricingCountry, locale }),
       ]);
 
-      const ogId = ogResult.status === "fulfilled" ? ogResult.value : { id: "" };
-
       return {
-        og: ogId?.id ?? "",
+        ogImage: ogResult.status === "fulfilled" ? ogResult.value : null,
       };
     }
 
@@ -59,67 +62,49 @@ export const Route = createFileRoute("/{-$locale}/freebies/")({
     void queryClient.prefetchQuery(giveawaysQueryOptions(pricingCountry));
     void queryClient.prefetchQuery(mobileGiveawaysQueryOptions());
 
-    const ogId = await httpClient.get<{ id: string }>("/free-games/og").catch(() => ({ id: "" }));
-
     return {
-      og: ogId.id,
+      ogImage: null as OgImageMeta | null,
     };
   },
 
-  head: (ctx) => {
-    const { loaderData } = ctx;
-
-    const ogImage =
-      "https://cdn.egdata.app/cdn-cgi/imagedelivery/<ACCOUNT_HASH>/<IMAGE_ID>/<VARIANT_NAME>"
-        .replace("<ACCOUNT_HASH>", "RlN2EBAhhGSZh5aeUaPz3Q")
-        .replace("<IMAGE_ID>", String(loaderData?.og ?? ""))
-        .replace("<VARIANT_NAME>", "og");
+  head: ({ loaderData }) => {
+    const title = i18n.t("freebies.meta.title");
+    const description = i18n.t("freebies.meta.description");
 
     return {
       meta: [
         {
-          title: i18n.t("freebies.meta.title"),
+          title,
         },
         {
           name: "description",
-          content: i18n.t("freebies.meta.description"),
+          content: description,
         },
         {
-          name: "og:title",
-          content: i18n.t("freebies.meta.title"),
+          property: "og:title",
+          content: title,
         },
         {
-          name: "og:description",
-          content: i18n.t("freebies.meta.description"),
-        },
-        {
-          property: "twitter:title",
-          content: i18n.t("freebies.meta.title"),
-        },
-        {
-          property: "twitter:description",
-          content: i18n.t("freebies.meta.description"),
-        },
-        {
-          property: "og:image",
-          content: ogImage,
-        },
-        {
-          property: "og:image:alt",
-          content: i18n.t("freebies.meta.title"),
+          property: "og:description",
+          content: description,
         },
         {
           property: "og:type",
           content: "website",
         },
         {
-          property: "twitter:card",
+          name: "twitter:card",
           content: "summary_large_image",
         },
         {
-          property: "twitter:image",
-          content: ogImage,
+          name: "twitter:title",
+          content: title,
         },
+        {
+          name: "twitter:description",
+          content: description,
+        },
+        ...buildOgImageMetaTags(loaderData?.ogImage, DEFAULT_OG_IMAGE_URL, title),
       ],
     };
   },

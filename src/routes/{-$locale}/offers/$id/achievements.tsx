@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLocale } from "@/hooks/use-locale";
 import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
+import { resolveOgImage } from "@/lib/og";
 import { getRarity } from "@/lib/get-rarity";
 import { cn } from "@/lib/utils";
 import {
@@ -47,7 +48,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/achievements")({
   component: AchievementsPage,
 
   loader: async ({ params, context }) => {
-    const { queryClient, locale, cookies } = context;
+    const { queryClient, country, locale, cookies } = context;
     const { id } = params;
     const resolvedLocale = resolveQueryLocale(
       import.meta.env.SSR ? locale : (locale ?? cookies?.user_locale),
@@ -55,11 +56,22 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/achievements")({
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
 
     if (import.meta.env.SSR) {
-      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
+      const [offer, ogImage] = await Promise.all([
+        queryClient.ensureQueryData(offerQuery).catch(() => null),
+        resolveOgImage({
+          kind: "offer",
+          id,
+          country: country ?? "US",
+          locale: resolvedLocale,
+          section: "Achievements",
+        }).catch(() => null),
+      ]);
 
       return {
+        country,
         offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
+        ogImage,
       };
     }
 
@@ -68,8 +80,10 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/achievements")({
     void queryClient.prefetchQuery(offerAchievementsQueryOptions(id));
 
     return {
+      country,
       offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
+      ogImage: null,
     };
   },
 
@@ -80,7 +94,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/achievements")({
       };
     }
 
-    const { offerMeta, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded, country, ogImage } = ctx.loaderData;
 
     if (!offerMeta) {
       if (!isOfferLoaded) {
@@ -100,7 +114,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/achievements")({
     }
 
     return {
-      meta: generateOfferMeta(offerMeta, "Achievements"),
+      meta: generateOfferMeta(offerMeta, "Achievements", country || "US", ogImage),
     };
   },
 });

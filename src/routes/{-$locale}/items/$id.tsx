@@ -19,6 +19,7 @@ import { internalNamespaces } from "@/lib/internal-namespaces";
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { SectionsNav } from "@/components/app/offer-sections";
 import { generateItemMeta, pickItemMeta } from "@/lib/generate-item-meta";
+import { resolveOgImage } from "@/lib/og";
 import { useLocale } from "@/hooks/use-locale";
 import { DateTime } from "luxon";
 import { useTranslation } from "@/lib/paraglide-react";
@@ -34,13 +35,22 @@ export const Route = createFileRoute("/{-$locale}/items/$id")({
 
   loader: async ({ context, params }) => {
     const { id } = params;
-    const { queryClient } = context;
+    const { country, locale, queryClient } = context;
     const itemQuery = itemQueryOptions(id);
 
     if (import.meta.env.SSR) {
-      const item = await queryClient.ensureQueryData(itemQuery).catch(() => null);
+      const [item, ogImage] = await Promise.all([
+        queryClient.ensureQueryData(itemQuery).catch(() => null),
+        resolveOgImage({
+          kind: "item",
+          id,
+          country: country ?? "US",
+          locale,
+        }),
+      ]);
       return {
         itemMeta: pickItemMeta(item),
+        ogImage,
       };
     }
 
@@ -49,6 +59,7 @@ export const Route = createFileRoute("/{-$locale}/items/$id")({
 
     return {
       itemMeta: cachedItem === undefined ? undefined : pickItemMeta(cachedItem),
+      ogImage: null,
     };
   },
 
@@ -71,7 +82,7 @@ export const Route = createFileRoute("/{-$locale}/items/$id")({
     }
 
     return {
-      meta: generateItemMeta(ctx.loaderData.itemMeta),
+      meta: generateItemMeta(ctx.loaderData.itemMeta, undefined, ctx.loaderData?.ogImage),
     };
   },
 });

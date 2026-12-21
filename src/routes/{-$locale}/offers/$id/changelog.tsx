@@ -31,6 +31,7 @@ import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLocale } from "@/hooks/use-locale";
 import { ClientOnly } from "@/lib/cllient-only";
 import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
+import { resolveOgImage } from "@/lib/og";
 import { httpClient } from "@/lib/http-client";
 import i18n, { useTranslation } from "@/lib/i18n";
 import { offerChangeFields } from "@/lib/offer-change-fields";
@@ -146,7 +147,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/changelog")({
   }),
 
   loader: async ({ params, context, deps }) => {
-    const { queryClient, locale, cookies } = context;
+    const { queryClient, country, locale, cookies } = context;
     const { id } = params;
     const resolvedLocale = resolveQueryLocale(
       import.meta.env.SSR ? locale : (locale ?? cookies?.user_locale),
@@ -154,11 +155,22 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/changelog")({
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
 
     if (import.meta.env.SSR) {
-      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
+      const [offer, ogImage] = await Promise.all([
+        queryClient.ensureQueryData(offerQuery).catch(() => null),
+        resolveOgImage({
+          kind: "offer",
+          id,
+          country: country ?? "US",
+          locale: resolvedLocale,
+          section: "Changelog",
+        }).catch(() => null),
+      ]);
 
       return {
+        country,
         offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
+        ogImage,
       };
     }
 
@@ -172,8 +184,10 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/changelog")({
     void queryClient.prefetchQuery(getChangelog(id, page, query, field, type));
 
     return {
+      country,
       offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
+      ogImage: null,
     };
   },
 
@@ -184,7 +198,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/changelog")({
       };
     }
 
-    const { offerMeta, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded, country, ogImage } = ctx.loaderData;
 
     if (!offerMeta) {
       if (!isOfferLoaded) {
@@ -204,7 +218,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/changelog")({
     }
 
     return {
-      meta: generateOfferMeta(offerMeta, "Changelog"),
+      meta: generateOfferMeta(offerMeta, "Changelog", country || "US", ogImage),
     };
   },
 });

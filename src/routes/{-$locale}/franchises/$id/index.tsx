@@ -44,6 +44,12 @@ import type { SingleOffer } from "@/types/single-offer";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock, Gift, Layers, RotateCcw, Search, Sparkles, Tag, Trophy } from "lucide-react";
+import {
+  buildOgImageMetaTags,
+  DEFAULT_OG_IMAGE_URL,
+  resolveOgImage,
+  type OgImageMeta,
+} from "@/lib/og";
 
 const SORT_OPTIONS: readonly FranchiseSortOption[] = [
   "default",
@@ -83,8 +89,19 @@ export const Route = createFileRoute("/{-$locale}/franchises/$id/")({
         lastPage?.hasMore && lastPage.nextCursor ? lastPage.nextCursor : undefined,
     };
 
+    let ogImage: OgImageMeta | null = null;
+
     if (import.meta.env.SSR) {
-      await queryClient.prefetchInfiniteQuery(prefetchOptions);
+      const [, ogResult] = await Promise.allSettled([
+        queryClient.prefetchInfiniteQuery(prefetchOptions),
+        resolveOgImage({
+          kind: "franchise",
+          id,
+          country: country ?? "US",
+          locale: context.locale,
+        }),
+      ]);
+      ogImage = ogResult.status === "fulfilled" ? ogResult.value : null;
     } else {
       void queryClient.prefetchInfiniteQuery(prefetchOptions);
     }
@@ -99,11 +116,12 @@ export const Route = createFileRoute("/{-$locale}/franchises/$id/")({
         ? franchise
           ? {
               name: franchise.name,
-              heroImage: pickFranchiseHeroImage(franchise.elements)?.url ?? "/placeholder.webp",
+              heroImage: pickFranchiseHeroImage(franchise.elements)?.url ?? DEFAULT_OG_IMAGE_URL,
             }
           : null
         : undefined,
       country,
+      ogImage,
     };
   },
 
@@ -129,44 +147,43 @@ export const Route = createFileRoute("/{-$locale}/franchises/$id/")({
     }
 
     const { name, heroImage: heroImageUrl } = franchiseMeta;
+    const title = i18n.t("franchises.meta.title", { name });
+    const description = i18n.t("franchises.meta.description", { name });
 
     return {
       meta: [
         {
-          title: i18n.t("franchises.meta.title", { name }),
+          title,
         },
         {
           name: "description",
-          content: i18n.t("franchises.meta.description", { name }),
+          content: description,
         },
         {
-          name: "og:title",
-          content: i18n.t("franchises.meta.title", { name }),
+          property: "og:title",
+          content: title,
         },
         {
-          name: "og:description",
-          content: i18n.t("franchises.meta.description", { name }),
+          property: "og:description",
+          content: description,
         },
         {
-          name: "og:type",
+          property: "og:type",
           content: "website",
         },
         {
-          name: "og:image",
-          content: heroImageUrl,
+          name: "twitter:card",
+          content: "summary_large_image",
         },
         {
-          property: "twitter:title",
-          content: i18n.t("franchises.meta.title", { name }),
+          name: "twitter:title",
+          content: title,
         },
         {
-          property: "twitter:description",
-          content: i18n.t("franchises.meta.description", { name }),
+          name: "twitter:description",
+          content: description,
         },
-        {
-          name: "twitter:image",
-          content: heroImageUrl,
-        },
+        ...buildOgImageMetaTags(loaderData?.ogImage, heroImageUrl, title),
       ],
     };
   },

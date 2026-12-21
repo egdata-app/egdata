@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLocale } from "@/hooks/use-locale";
 import { generateSandboxMeta, pickSandboxMeta } from "@/lib/generate-sandbox-meta";
+import { resolveOgImage } from "@/lib/og";
 import { sandboxBaseGameQueryOptions, sandboxQueryOptions } from "@/queries/sandbox";
 import { getRarity } from "@/lib/get-rarity";
 import { httpClient } from "@/lib/http-client";
@@ -31,14 +32,21 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/achievements")({
 
   loader: async ({ context, params }) => {
     const { id } = params;
-    const { country, queryClient } = context;
+    const { country, locale, queryClient } = context;
     const sandboxQuery = sandboxQueryOptions(id);
     const baseGameQuery = sandboxBaseGameQueryOptions(id, country);
 
     if (import.meta.env.SSR) {
-      const [sandbox, offer] = await Promise.all([
+      const [sandbox, offer, ogImage] = await Promise.all([
         queryClient.ensureQueryData(sandboxQuery).catch(() => null),
         queryClient.ensureQueryData(baseGameQuery).catch(() => null),
+        resolveOgImage({
+          kind: "sandbox",
+          id,
+          country: country ?? "US",
+          locale,
+          section: "Achievements",
+        }),
       ]);
 
       return {
@@ -47,6 +55,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/achievements")({
           offer,
           id === "ue" && offer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
         ),
+        ogImage,
       };
     }
 
@@ -67,6 +76,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/achievements")({
               cachedOffer,
               id === "ue" && cachedOffer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
             ),
+      ogImage: null,
     };
   },
 
@@ -93,6 +103,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/achievements")({
         ctx.loaderData.sandboxMeta,
         undefined,
         i18n.t("sandboxes.metaAchievementsTitle"),
+        ctx.loaderData?.ogImage,
       ),
     };
   },

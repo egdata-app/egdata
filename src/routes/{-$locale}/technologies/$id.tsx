@@ -11,6 +11,12 @@ import { useTranslation } from "@/lib/paraglide-react";
 import { technologyProfileQueryOptions } from "@/queries/technology-profile";
 import { formSchema } from "@/stores/searchStore";
 import type { TechnologyResponse } from "@/types/technology-profile";
+import {
+  buildOgImageMetaTags,
+  DEFAULT_OG_IMAGE_URL,
+  resolveOgImage,
+  type OgImageMeta,
+} from "@/lib/og";
 
 export const Route = createFileRoute("/{-$locale}/technologies/$id")({
   component: TechnologyPage,
@@ -38,9 +44,23 @@ export const Route = createFileRoute("/{-$locale}/technologies/$id")({
           }
         : null;
 
+    let ogImage: OgImageMeta | null = null;
+    if (import.meta.env.SSR && techMeta) {
+      ogImage = await resolveOgImage({
+        kind: "generic",
+        title: techMeta.displayName,
+        subtitle: techMeta.summary ?? undefined,
+        badge: "TECHNOLOGY",
+        footerLabel: "Platform",
+        footerValue: "egdata.app",
+        logoUrl: techMeta.logoUrl ?? undefined,
+      });
+    }
+
     return {
       id: params.id,
       techMeta,
+      ogImage,
     };
   },
   head: ({ params, loaderData }) => {
@@ -51,8 +71,13 @@ export const Route = createFileRoute("/{-$locale}/technologies/$id")({
       ? techMeta.summary
       : i18n.t("technologies.meta.description", { name });
     const title = i18n.t("technologies.meta.title", { name });
-    const logoUrl = techMeta ? techMeta.logoUrl : null;
     const logoAlt = i18n.t("technologies.logoAlt", { name });
+    const ogImage = loaderData?.ogImage ?? null;
+    const twitterCard = ogImage
+      ? "summary_large_image"
+      : techMeta?.logoUrl
+        ? "summary"
+        : "summary_large_image";
 
     return {
       meta: [
@@ -60,17 +85,11 @@ export const Route = createFileRoute("/{-$locale}/technologies/$id")({
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: twitterCard },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        ...(logoUrl
-          ? [
-              { property: "og:image", content: logoUrl },
-              { property: "og:image:alt", content: logoAlt },
-              { name: "twitter:card", content: "summary" },
-              { name: "twitter:image", content: logoUrl },
-              { name: "twitter:image:alt", content: logoAlt },
-            ]
-          : []),
+        ...buildOgImageMetaTags(ogImage, techMeta?.logoUrl || DEFAULT_OG_IMAGE_URL, logoAlt),
       ],
     };
   },

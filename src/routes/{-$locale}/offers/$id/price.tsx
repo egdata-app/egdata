@@ -2,6 +2,7 @@ import { OfferEnebaBanner } from "@/components/app/offer-eneba-banner";
 import { RegionalPricing } from "@/components/app/regional-pricing";
 import { useLocale } from "@/hooks/use-locale";
 import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
+import { resolveOgImage } from "@/lib/og";
 import { httpClient } from "@/lib/http-client";
 import { offerOnlyQueryOptions, resolveQueryLocale } from "@/queries/offer";
 import type { RegionalPrice } from "@/types/regional-pricing";
@@ -39,18 +40,29 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
 
   loader: async ({ params, context }) => {
     const { id } = params;
-    const { queryClient, locale, cookies } = context;
+    const { queryClient, country, locale, cookies } = context;
     const resolvedLocale = resolveQueryLocale(
       import.meta.env.SSR ? locale : (locale ?? cookies?.user_locale),
     );
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
 
     if (import.meta.env.SSR) {
-      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
+      const [offer, ogImage] = await Promise.all([
+        queryClient.ensureQueryData(offerQuery).catch(() => null),
+        resolveOgImage({
+          kind: "offer",
+          id,
+          country: country ?? "US",
+          locale: resolvedLocale,
+          section: "Prices",
+        }).catch(() => null),
+      ]);
 
       return {
+        country,
         offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
+        ogImage,
       };
     }
 
@@ -64,8 +76,10 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
     void queryClient.prefetchQuery(regionalPricingQuery);
 
     return {
+      country,
       offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
+      ogImage: null,
     };
   },
 
@@ -76,7 +90,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
       };
     }
 
-    const { offerMeta, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded, country, ogImage } = ctx.loaderData;
 
     if (!offerMeta) {
       if (!isOfferLoaded) {
@@ -96,7 +110,12 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/price")({
     }
 
     return {
-      meta: generateOfferMeta(offerMeta, i18n.t("offerDetail.price.title")),
+      meta: generateOfferMeta(
+        offerMeta,
+        i18n.t("offerDetail.price.title"),
+        country || "US",
+        ogImage,
+      ),
     };
   },
 });

@@ -11,6 +11,7 @@ import {
   ChangelogTimeline,
 } from "@/components/app/changelog/timeline";
 import { generateSandboxMeta, pickSandboxMeta } from "@/lib/generate-sandbox-meta";
+import { resolveOgImage } from "@/lib/og";
 import { httpClient } from "@/lib/http-client";
 import i18n, { useTranslation } from "@/lib/i18n";
 import {
@@ -60,14 +61,21 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
 
   loader: async ({ params, context }) => {
     const { id } = params;
-    const { country, queryClient } = context;
+    const { country, locale, queryClient } = context;
     const sandboxQuery = sandboxQueryOptions(id);
     const baseGameQuery = sandboxBaseGameQueryOptions(id, country);
 
     if (import.meta.env.SSR) {
-      const [sandbox, offer] = await Promise.all([
+      const [sandbox, offer, ogImage] = await Promise.all([
         queryClient.ensureQueryData(sandboxQuery).catch(() => null),
         queryClient.ensureQueryData(baseGameQuery).catch(() => null),
+        resolveOgImage({
+          kind: "sandbox",
+          id,
+          country: country ?? "US",
+          locale,
+          section: "Changelog",
+        }),
       ]);
 
       return {
@@ -76,6 +84,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
           offer,
           id === "ue" && offer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
         ),
+        ogImage,
       };
     }
 
@@ -96,6 +105,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
               cachedOffer,
               id === "ue" && cachedOffer ? i18n.t("sandboxes.unrealEngineTitle") : undefined,
             ),
+      ogImage: null,
     };
   },
 
@@ -122,6 +132,7 @@ export const Route = createFileRoute("/{-$locale}/sandboxes/$id/changelog")({
         ctx.loaderData.sandboxMeta,
         undefined,
         i18n.t("sandboxes.metaChangelogTitle"),
+        ctx.loaderData?.ogImage,
       ),
     };
   },

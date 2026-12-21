@@ -15,23 +15,40 @@ import { ChevronDown, X, Maximize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/paraglide-react";
 import i18n from "@/lib/i18n";
+import {
+  buildOgImageMetaTags,
+  DEFAULT_OG_IMAGE_URL,
+  resolveOgImage,
+  type OgImageMeta,
+} from "@/lib/og";
 
 export const Route = createFileRoute("/{-$locale}/the-game-awards")({
   component: GameAwardsPage,
 
-  loader: ({ context }) => {
-    if (import.meta.env.SSR) return;
+  loader: async ({ context }) => {
+    if (import.meta.env.SSR) {
+      return {
+        ogImage: await resolveOgImage({
+          kind: "game-awards",
+          country: context.country ?? "US",
+          locale: context.locale,
+        }),
+      };
+    }
 
     void context.queryClient.prefetchQuery({
       queryKey: ["game-awards"],
       queryFn: () => getGameAwardsData().catch(() => []),
     });
+
+    return {
+      ogImage: null as OgImageMeta | null,
+    };
   },
 
-  head: () => {
+  head: (ctx) => {
     const title = i18n.t("misc.gameAwards.meta.title");
     const description = i18n.t("misc.gameAwards.meta.description");
-    const image = "https://api.egdata.app/game-awards/og";
 
     return {
       meta: [
@@ -51,25 +68,22 @@ export const Route = createFileRoute("/{-$locale}/the-game-awards")({
           content: description,
         },
         {
-          property: "og:image",
-          content: image,
-        },
-        {
-          property: "twitter:title",
-          content: title,
-        },
-        {
-          property: "twitter:description",
-          content: description,
-        },
-        {
-          property: "twitter:image",
-          content: image,
+          property: "og:type",
+          content: "website",
         },
         {
           name: "twitter:card",
           content: "summary_large_image",
         },
+        {
+          name: "twitter:title",
+          content: title,
+        },
+        {
+          name: "twitter:description",
+          content: description,
+        },
+        ...buildOgImageMetaTags(ctx.loaderData?.ogImage, DEFAULT_OG_IMAGE_URL, title),
       ],
     };
   },

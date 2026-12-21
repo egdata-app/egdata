@@ -2,6 +2,7 @@ import { columns } from "@/components/tables/builds/columns";
 import { DataTable } from "@/components/tables/builds/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { generateItemMeta, pickItemMeta } from "@/lib/generate-item-meta";
+import { resolveOgImage } from "@/lib/og";
 import { httpClient } from "@/lib/http-client";
 import type { Build } from "@/types/builds";
 import type { SingleItem } from "@/types/single-item";
@@ -17,26 +18,37 @@ export const Route = createFileRoute("/{-$locale}/items/$id/builds")({
 
   loader: async ({ context, params }) => {
     const { id } = params;
-    const { queryClient } = context;
+    const { country, locale, queryClient } = context;
     const itemQuery = {
       queryKey: ["item", { id }] as const,
       queryFn: () => httpClient.v1Get<SingleItem>(`/items/${id}`).catch(() => null),
     };
 
-    if (!import.meta.env.SSR) {
-      void queryClient.prefetchQuery({
-        queryKey: ["item", "builds", { id }],
-        queryFn: () => httpClient.v1Get<Build[]>(`/items/${id}/builds`).catch(() => []),
-      });
-      const cachedItem = queryClient.getQueryData<SingleItem | null>(itemQuery.queryKey);
+    if (import.meta.env.SSR) {
+      const [item, ogImage] = await Promise.all([
+        queryClient.ensureQueryData(itemQuery).catch(() => null),
+        resolveOgImage({
+          kind: "item",
+          id,
+          country: country ?? "US",
+          locale,
+          section: "Builds",
+        }),
+      ]);
       return {
-        itemMeta: cachedItem === undefined ? undefined : pickItemMeta(cachedItem),
+        itemMeta: pickItemMeta(item),
+        ogImage,
       };
     }
 
-    const item = await queryClient.ensureQueryData(itemQuery).catch(() => null);
+    void queryClient.prefetchQuery({
+      queryKey: ["item", "builds", { id }],
+      queryFn: () => httpClient.v1Get<Build[]>(`/items/${id}/builds`).catch(() => []),
+    });
+    const cachedItem = queryClient.getQueryData<SingleItem | null>(itemQuery.queryKey);
     return {
-      itemMeta: pickItemMeta(item),
+      itemMeta: cachedItem === undefined ? undefined : pickItemMeta(cachedItem),
+      ogImage: null,
     };
   },
 
@@ -59,7 +71,11 @@ export const Route = createFileRoute("/{-$locale}/items/$id/builds")({
     }
 
     return {
-      meta: generateItemMeta(ctx.loaderData.itemMeta, i18n.t("items.builds.title")),
+      meta: generateItemMeta(
+        ctx.loaderData.itemMeta,
+        i18n.t("items.builds.title"),
+        ctx.loaderData?.ogImage,
+      ),
     };
   },
 });

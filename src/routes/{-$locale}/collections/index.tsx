@@ -9,6 +9,12 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@/components/app/localized-link";
 import { useTranslation } from "@/lib/paraglide-react";
+import {
+  buildOgImageMetaTags,
+  DEFAULT_OG_IMAGE_URL,
+  resolveOgImage,
+  type OgImageMeta,
+} from "@/lib/og";
 
 const collections: {
   slug: string;
@@ -65,67 +71,84 @@ const collections: {
 export const Route = createFileRoute("/{-$locale}/collections/")({
   component: CollectionsOverview,
 
-  loader: ({ context }) => {
-    if (!import.meta.env.SSR) {
-      const { queryClient, country } = context;
-      const resolvedCountry = country ?? "US";
+  loader: async ({ context }) => {
+    if (import.meta.env.SSR) {
+      const ogImage = await resolveOgImage({
+        kind: "collection",
+        id: "top-sellers",
+        country: context.country ?? "US",
+        locale: context.locale,
+      });
 
-      for (const collection of collections) {
-        void queryClient.prefetchQuery({
-          queryKey: [
-            "collection",
-            { slug: collection.slug, country: resolvedCountry, limit: 5, page: 1 },
-          ],
-          queryFn: () =>
-            getCollection({
-              slug: collection.slug,
-              limit: 5,
-              page: 1,
-              country: resolvedCountry,
-            }).catch(() => null),
-        });
-      }
+      return { ogImage };
     }
+
+    const { queryClient, country } = context;
+    const resolvedCountry = country ?? "US";
+
+    for (const collection of collections) {
+      void queryClient.prefetchQuery({
+        queryKey: [
+          "collection",
+          { slug: collection.slug, country: resolvedCountry, limit: 5, page: 1 },
+        ],
+        queryFn: () =>
+          getCollection({
+            slug: collection.slug,
+            limit: 5,
+            page: 1,
+            country: resolvedCountry,
+          }).catch(() => null),
+      });
+    }
+
+    return {
+      ogImage: null as OgImageMeta | null,
+    };
   },
 
-  head: () => {
+  head: ({ loaderData }) => {
+    const title = i18n.t("collections.metaIndex.title");
+    const description = i18n.t("collections.metaIndex.description");
+
     return {
       meta: [
         {
-          title: i18n.t("collections.metaIndex.title"),
+          title,
         },
         {
           name: "description",
-          content: i18n.t("collections.metaIndex.description"),
+          content: description,
         },
         {
-          name: "og:title",
-          content: i18n.t("collections.metaIndex.title"),
+          property: "og:title",
+          content: title,
         },
         {
-          name: "og:description",
-          content: i18n.t("collections.metaIndex.description"),
+          property: "og:description",
+          content: description,
         },
         {
-          name: "og:image",
-          content: "https://cdn.egdata.app/placeholder-1080.webp",
-        },
-        {
-          name: "og:type",
+          property: "og:type",
           content: "website",
         },
         {
+          name: "twitter:card",
+          content: "summary_large_image",
+        },
+        {
           name: "twitter:title",
-          content: i18n.t("collections.metaIndex.title"),
+          content: title,
         },
         {
           name: "twitter:description",
-          content: i18n.t("collections.metaIndex.description"),
+          content: description,
         },
-        {
-          name: "twitter:image",
-          content: "https://cdn.egdata.app/placeholder-1080.webp",
-        },
+        ...buildOgImageMetaTags(
+          loaderData?.ogImage,
+          DEFAULT_OG_IMAGE_URL,
+          title || "Collections | egdata.app",
+        ),
       ],
     };
   },

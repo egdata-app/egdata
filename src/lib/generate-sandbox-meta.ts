@@ -1,3 +1,5 @@
+import { buildOgImageMetaTags, DEFAULT_OG_IMAGE_URL, type OgImageMeta } from "./og";
+
 export type SandboxMetaInput = {
   _id: string;
   displayName?: string | null;
@@ -32,51 +34,35 @@ export const generateSandboxMeta = (
   sandbox: SandboxMetaInput | SandboxMetaSummary,
   offer?: SandboxMetaOfferInput | null,
   section?: string,
+  ogImage?: OgImageMeta | null,
 ): Array<React.JSX.IntrinsicElements["meta"]> => {
-  const updatedAt = sandbox.updated ? new Date(sandbox.updated).getTime() : 0;
-  const ogImageUrl = `https://api.egdata.app/sandboxes/${sandbox._id}/og.webp?v=${Number.isFinite(updatedAt) ? updatedAt : 0}`;
   const summaryOfferTitle = "offerTitle" in sandbox ? sandbox.offerTitle : undefined;
   const name =
     offer?.title ?? summaryOfferTitle ?? sandbox?.displayName ?? (sandbox?.name as string);
+  const title = `${name}${section ? ` - ${section}` : ""} | Sandbox`;
+  const description = section
+    ? `Explore ${name} Sandbox ${section.toLowerCase()}`
+    : `Explore ${name} in this sandbox.`;
 
   return [
     {
-      title: `${name}${section ? ` - ${section}` : ""} | Sandbox`,
+      title,
     },
     {
       name: "description",
-      content: section
-        ? `Explore ${name} Sandbox ${section.toLowerCase()}`
-        : `Explore ${name} in this sandbox.`,
+      content: description,
     },
     {
-      name: "og:title",
-      content: `${name}${section ? ` - ${section}` : ""} | Sandbox`,
+      property: "og:title",
+      content: title,
     },
     {
-      name: "og:description",
-      content: section
-        ? `Explore ${name} Sandbox ${section.toLowerCase()}`
-        : `Explore ${name} in this sandbox.`,
+      property: "og:description",
+      content: description,
     },
+    ...buildOgImageMetaTags(ogImage, DEFAULT_OG_IMAGE_URL, title),
     {
-      name: "og:image",
-      content: ogImageUrl,
-    },
-    {
-      name: "og:image:type",
-      content: "image/webp",
-    },
-    {
-      name: "og:image:width",
-      content: "1200",
-    },
-    {
-      name: "og:image:height",
-      content: "630",
-    },
-    {
-      name: "og:type",
+      property: "og:type",
       content: "website",
     },
     {
@@ -85,17 +71,11 @@ export const generateSandboxMeta = (
     },
     {
       name: "twitter:title",
-      content: `${name}${section ? ` - ${section}` : ""} | Sandbox`,
+      content: title,
     },
     {
       name: "twitter:description",
-      content: section
-        ? `Explore ${name} Sandbox ${section.toLowerCase()}`
-        : `Explore ${name} in this sandbox.`,
-    },
-    {
-      name: "twitter:image",
-      content: ogImageUrl,
+      content: description,
     },
   ];
 };

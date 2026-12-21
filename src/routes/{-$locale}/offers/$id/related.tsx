@@ -2,6 +2,7 @@ import { GameCardSkeleton, OfferCard } from "@/components/app/offer-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCountry } from "@/hooks/use-country";
 import { generateOfferMeta, pickOfferMeta } from "@/lib/generate-offer-meta";
+import { resolveOgImage } from "@/lib/og";
 import { httpClient } from "@/lib/http-client";
 import { offersDictionary } from "@/lib/offers-dictionary";
 import { offerOnlyQueryOptions, resolveQueryLocale } from "@/queries/offer";
@@ -24,11 +25,22 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/related")({
     const offerQuery = offerOnlyQueryOptions(id, resolvedLocale);
 
     if (import.meta.env.SSR) {
-      const offer = await queryClient.ensureQueryData(offerQuery).catch(() => null);
+      const [offer, ogImage] = await Promise.all([
+        queryClient.ensureQueryData(offerQuery).catch(() => null),
+        resolveOgImage({
+          kind: "offer",
+          id,
+          country: country ?? "US",
+          locale: resolvedLocale,
+          section: "Related",
+        }).catch(() => null),
+      ]);
 
       return {
+        country,
         offerMeta: pickOfferMeta(offer),
         isOfferLoaded: true,
+        ogImage,
       };
     }
 
@@ -49,8 +61,10 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/related")({
     void queryClient.prefetchQuery(relatedQuery);
 
     return {
+      country,
       offerMeta: pickOfferMeta(cachedOffer),
       isOfferLoaded: cachedOffer !== undefined,
+      ogImage: null,
     };
   },
 
@@ -61,7 +75,7 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/related")({
       };
     }
 
-    const { offerMeta, isOfferLoaded } = ctx.loaderData;
+    const { offerMeta, isOfferLoaded, country, ogImage } = ctx.loaderData;
 
     if (!offerMeta) {
       if (!isOfferLoaded) {
@@ -81,7 +95,12 @@ export const Route = createFileRoute("/{-$locale}/offers/$id/related")({
     }
 
     return {
-      meta: generateOfferMeta(offerMeta, i18n.t("offerDetail.related.title")),
+      meta: generateOfferMeta(
+        offerMeta,
+        i18n.t("offerDetail.related.title"),
+        country || "US",
+        ogImage,
+      ),
     };
   },
 });
