@@ -2,7 +2,7 @@ import type { OgImageMeta, OgResolveInput } from "./og";
 import { getRequestHeaders } from "./start-server";
 
 const SOCIAL_BOT_UA_RE =
-  /Twitterbot|Discordbot|Slackbot|TelegramBot|WhatsApp|facebookexternalhit|Facebot|LinkedInBot|Bluesky|Applebot|Embedly|SkypeUriPreview|Pinterest|vkShare|redditbot|MetaInspector|curl/i;
+  /Twitterbot|Discordbot|Slackbot|Slack-ImgProxy|TelegramBot|WhatsApp|facebookexternalhit|Facebot|LinkedInBot|Bluesky|Cardyb|Mastodon|Applebot|CFNetwork|MicrosoftPreview|SkypeUriPreview|Pinterest|Embedly|vkShare|redditbot|OAI-SearchBot|ChatGPT-User|MetaInspector/i;
 
 type OgResolveApiResponse = {
   url?: unknown;
