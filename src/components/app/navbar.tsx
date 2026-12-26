@@ -55,6 +55,7 @@ import {
   LogInIcon,
   NewspaperIcon,
   CpuIcon,
+  Gamepad2Icon,
 } from "lucide-react";
 import { httpClient } from "@/lib/http-client";
 import { useTranslation } from "@/lib/paraglide-react";
@@ -173,6 +174,7 @@ type NavRouteKey =
   | "nav.explore"
   | "nav.browse"
   | "nav.sales"
+  | "nav.play"
   | "nav.blog"
   | "nav.changelog"
   | "nav.about";
@@ -367,6 +369,10 @@ const routes: Route[] = [
     href: "/sales",
   },
   {
+    nameKey: "nav.play",
+    href: "/play",
+  },
+  {
     nameKey: "nav.blog",
     href: "/blog",
   },
@@ -483,6 +489,7 @@ export default function Navbar() {
                 label={t("nav.freeGamesItemTitle")}
               />
               <MobileNavLink to="/{-$locale}/sales" icon={TagIcon} label={t("nav.sales")} />
+              <MobileNavLink to="/{-$locale}/play" icon={Gamepad2Icon} label={t("nav.play")} />
               {blogEnabled && (
                 <MobileNavLink to="/{-$locale}/blog" icon={NewspaperIcon} label={t("nav.blog")} />
               )}

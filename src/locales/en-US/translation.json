@@ -16,6 +16,7 @@
     "explore": "Explore",
     "browse": "Browse",
     "sales": "Sales",
+    "play": "Play",
     "blog": "Blog",
     "changelog": "Changelog",
     "about": "About",
@@ -3215,6 +3216,111 @@
         "searchTitle": "Catalog Search",
         "searchDesc": "Filter every offer, tag, seller, and price tier"
       }
+    }
+  },
+  "play": {
+    "meta": {
+      "title": "EGDATA Play — Daily Epic Games Store Trivia",
+      "description": "Guess today's Epic Games Store games across Classic attributes, Zoomed Artwork, and Emoji clues."
+    },
+    "title": "EGDATA Play",
+    "subtitle": "Daily Epic Games Store guessing challenges",
+    "nextReset": "Next puzzle in {{countdown}}",
+    "modes": {
+      "classic": "Classic",
+      "screenshot": "Artwork",
+      "emoji": "Emoji"
+    },
+    "actions": {
+      "howToPlay": "How to Play",
+      "stats": "Stats",
+      "retry": "Retry"
+    },
+    "search": {
+      "placeholder": "Type a game title to guess...",
+      "noResults": "No matching games in today's pool"
+    },
+    "common": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "columns": {
+      "game": "Game",
+      "genres": "Genres",
+      "publisher": "Publisher",
+      "year": "Year",
+      "price": "Price",
+      "everFree": "Freebie",
+      "sizeOrLauncher": "Size / Launcher"
+    },
+    "hints": {
+      "developer": "Developer",
+      "tech": "Engine & Tech",
+      "emojiClue": "Emoji Clue",
+      "engineUnknown": "Undetected",
+      "unlocksIn": "in {{count}} miss(es)"
+    },
+    "legend": {
+      "exact": "Exact",
+      "partial": "Partial / Close",
+      "miss": "Miss",
+      "higher": "Higher / Newer",
+      "lower": "Lower / Older"
+    },
+    "screenshot": {
+      "alt": "Zoomed mystery artwork (stage {{index}})",
+      "loading": "Loading artwork...",
+      "badge": "Zoom {{current}} / {{total}} · {{percent}}%",
+      "fullBadge": "Full Artwork",
+      "fullSlot": "Full"
+    },
+    "emoji": {
+      "lockedSlot": "Locked emoji clue #{{index}}"
+    },
+    "community": {
+      "attempts": "Guesses: {{attempts}} / {{max}}",
+      "solvedToday": "{{solves}} solved today (avg {{avg}})"
+    },
+    "result": {
+      "wonBadge": "Solved in {{attempts}} / {{max}}",
+      "lostBadge": "Better luck tomorrow!",
+      "freebieTag": "Former Freebie",
+      "share": "Share Result",
+      "shareAll": "Share All 3",
+      "viewOffer": "View on EGDATA",
+      "nextMode": "Play {{mode}}",
+      "copied": "Copied result to clipboard!",
+      "copyFailed": "Could not copy to clipboard"
+    },
+    "stats": {
+      "title": "Your Statistics",
+      "subtitle": "Next daily puzzle in {{countdown}} UTC",
+      "played": "Played",
+      "winRate": "Win %",
+      "streak": "Streak",
+      "maxStreak": "Max",
+      "distribution": "Guess Distribution",
+      "guestNote": "Playing as a guest — streaks are saved in this browser.",
+      "signIn": "Sign in"
+    },
+    "help": {
+      "title": "How to Play",
+      "subtitle": "3 daily Epic Games Store puzzles, resetting every day at 00:00 UTC.",
+      "classicDesc": "Guess the mystery game in 8 tries using Genres, Publisher, Release Year (±2 close), Price (±$10 close), Freebie history, and Install Size or External Launcher. Engine & Tech unlocks after 3 misses; a 2-emoji clue after 5.",
+      "screenshotDesc": "Identify the game from zoomed-in store key art in 6 tries. Each wrong guess zooms further out (up to 85% while playing, 100% on finish), with Genres after 4 misses and Release Year after 5.",
+      "emojiDesc": "Decode 5 custom thematic emojis in 6 tries. Start with 2 emojis; each wrong guess reveals another emoji, Genres after 3 misses, and Release Year after 5.",
+      "colorsTitle": "Classic Tile Colors",
+      "greenDesc": "Exact match (or within ±1 GB for install size).",
+      "yellowDesc": "Partial genre overlap, different external launcher, or close number (±2 yrs / ±$10 / ±20% or ±5 GB).",
+      "redDesc": "No match. Arrows point higher/newer (↑) or lower/older (↓)."
+    },
+    "sync": {
+      "success": "Synced {{count}} guest round(s) to your account!"
+    },
+    "errors": {
+      "unavailableTitle": "EGDATA Play is warming up",
+      "unavailableDesc": "Could not load today's puzzle right now. If the API is still deploying, please try again in a moment.",
+      "guessFailed": "Could not submit your guess. Please try again."
     }
   }
 }
