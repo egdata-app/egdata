@@ -964,3 +964,182 @@ html:active-view-transition-type(sandbox-tabs)::view-transition-new(root) {
   max-width: 100%;
   height: auto;
 }
+
+/* EGDATA Play — Midnight Arcade */
+.play-stage-grid {
+  background-image:
+    linear-gradient(to right, hsl(220 20% 95% / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(220 20% 95% / 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 12%, black 15%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 12%, black 15%, transparent 78%);
+}
+
+@keyframes play-tile-flip {
+  0% {
+    opacity: 0;
+    transform: perspective(700px) rotateX(-82deg) scale(0.95);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(700px) rotateX(10deg) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(700px) rotateX(0deg) scale(1);
+  }
+}
+
+.play-tile-reveal {
+  transform-origin: center;
+  animation: play-tile-flip 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-ms, 0ms) both;
+}
+
+@keyframes play-card-pop {
+  0% {
+    opacity: 0;
+    transform: perspective(700px) rotateY(-65deg) scale(0.84);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(700px) rotateY(8deg) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(700px) rotateY(0deg) scale(1);
+  }
+}
+
+.play-card-pop {
+  transform-origin: center;
+  animation: play-card-pop 460ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-ms, 0ms) both;
+}
+
+@keyframes play-row-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.play-row-enter {
+  animation: play-row-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes play-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-7px);
+  }
+  36% {
+    transform: translateX(6px);
+  }
+  54% {
+    transform: translateX(-4px);
+  }
+  72% {
+    transform: translateX(3px);
+  }
+  88% {
+    transform: translateX(-1px);
+  }
+}
+
+.play-shake {
+  animation: play-shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes play-shimmer {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.play-vault-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.play-vault-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: -10% auto -10% 0;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, hsl(45 96% 72% / 0.12), transparent);
+  pointer-events: none;
+  animation: play-shimmer 3.8s ease-in-out infinite;
+}
+
+@keyframes play-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6);
+  }
+  14% {
+    opacity: 1;
+    transform: translate3d(calc(var(--tx, 0px) * 0.45), calc(var(--ty, -60px) * 0.55), 0)
+      rotate(calc(var(--rot, 180deg) * 0.35)) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx, 0px), var(--ty, 120px), 0) rotate(var(--rot, 360deg))
+      scale(0.85);
+  }
+}
+
+.play-confetti-piece {
+  position: absolute;
+  animation: play-confetti-fall 1.35s cubic-bezier(0.16, 0.84, 0.44, 1) var(--delay, 0ms) forwards;
+}
+
+@keyframes play-stage-fade {
+  0% {
+    opacity: 0.25;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.play-stage-fade {
+  animation: play-stage-fade 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes play-pulse-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 hsl(38 92% 58% / 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 4px hsl(38 92% 58% / 0);
+  }
+}
+
+.play-last-try-pip {
+  animation: play-pulse-ring 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-tile-reveal,
+  .play-card-pop,
+  .play-row-enter,
+  .play-shake,
+  .play-vault-shimmer::after,
+  .play-confetti-piece,
+  .play-stage-fade,
+  .play-last-try-pip {
+    animation: none !important;
+  }
+}

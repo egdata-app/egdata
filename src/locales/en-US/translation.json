@@ -3234,11 +3234,30 @@
     "actions": {
       "howToPlay": "How to Play",
       "stats": "Stats",
-      "retry": "Retry"
+      "retry": "Retry",
+      "soundOn": "Sound on",
+      "soundOff": "Sound muted"
+    },
+    "sweep": {
+      "progress": "{{solved}} / 3 solved",
+      "complete": "Daily Sweep 3/3"
+    },
+    "streak": {
+      "badge": "{{count}}d streak"
+    },
+    "attempts": {
+      "lastTry": "Last try",
+      "remaining": "{{count}} left"
     },
     "search": {
       "placeholder": "Type a game title to guess...",
-      "noResults": "No matching games in today's pool"
+      "noResults": "No matching games in today's pool",
+      "shortcut": "/",
+      "hintNav": "↑↓ navigate · Enter guess · Esc close"
+    },
+    "classic": {
+      "mysteryTarget": "Mystery Game",
+      "startPrompt": "Pick any Epic Games Store title above to start narrowing down today's mystery game."
     },
     "common": {
       "yes": "Yes",
@@ -3258,7 +3277,8 @@
       "tech": "Engine & Tech",
       "emojiClue": "Emoji Clue",
       "engineUnknown": "Undetected",
-      "unlocksIn": "in {{count}} miss(es)"
+      "unlocksIn": "in {{count}} miss(es)",
+      "unlocked": "Unlocked"
     },
     "legend": {
       "exact": "Exact",
@@ -3272,10 +3292,13 @@
       "loading": "Loading artwork...",
       "badge": "Zoom {{current}} / {{total}} · {{percent}}%",
       "fullBadge": "Full Artwork",
-      "fullSlot": "Full"
+      "fullSlot": "Full",
+      "zoomLabel": "Zoom",
+      "viewfinderHint": "Each miss zooms out further"
     },
     "emoji": {
-      "lockedSlot": "Locked emoji clue #{{index}}"
+      "lockedSlot": "Locked emoji clue #{{index}}",
+      "clueCount": "{{unlocked}} / {{total}} emojis unlocked"
     },
     "community": {
       "attempts": "Guesses: {{attempts}} / {{max}}",
@@ -3290,7 +3313,9 @@
       "viewOffer": "View on EGDATA",
       "nextMode": "Play {{mode}}",
       "copied": "Copied result to clipboard!",
-      "copyFailed": "Could not copy to clipboard"
+      "copyFailed": "Could not copy to clipboard",
+      "sharePreview": "Share Preview",
+      "sweepBanner": "Daily Sweep! All 3 modes solved"
     },
     "stats": {
       "title": "Your Statistics",

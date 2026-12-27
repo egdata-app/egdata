@@ -224,6 +224,28 @@ function modeLabel(mode: PlayMode): string {
   return "Emoji";
 }
 
+export function buildSharePreviewRows(
+  mode: PlayMode,
+  progress: Pick<PlayModeProgress, "status" | "attempts" | "maxGuesses" | "guesses">,
+): string[] {
+  if (mode === "classic") {
+    return (progress.guesses as PlayClassicGuessRow[]).map((g) =>
+      formatClassicShareRow(g.comparison),
+    );
+  }
+
+  const cells: string[] = [];
+  for (let i = 0; i < progress.maxGuesses; i++) {
+    const guess = progress.guesses[i];
+    if (!guess) {
+      cells.push("⬛");
+    } else {
+      cells.push(guess.correct ? "🟩" : "🟥");
+    }
+  }
+  return [cells.join("")];
+}
+
 export function buildShareText(
   mode: PlayMode,
   puzzleNumber: number,
@@ -236,24 +258,9 @@ export function buildShareText(
       ? `${progress.attempts}/${progress.maxGuesses}`
       : `X/${progress.maxGuesses}`;
   const header = `EGDATA Play #${puzzleNumber} (${date}) — ${modeLabel(mode)} ${score}`;
+  const rows = buildSharePreviewRows(mode, progress);
 
-  if (mode === "classic") {
-    const rows = (progress.guesses as PlayClassicGuessRow[]).map((g) =>
-      formatClassicShareRow(g.comparison),
-    );
-    return [header, "", ...rows, "", shareUrl].join("\n");
-  }
-
-  const cells: string[] = [];
-  for (let i = 0; i < progress.maxGuesses; i++) {
-    const guess = progress.guesses[i];
-    if (!guess) {
-      cells.push("⬛");
-    } else {
-      cells.push(guess.correct ? "🟩" : "🟥");
-    }
-  }
-  return [header, "", cells.join(""), "", shareUrl].join("\n");
+  return [header, "", ...rows, "", shareUrl].join("\n");
 }
 
 export function buildShareAllText(

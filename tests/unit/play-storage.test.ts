@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   buildShareAllText,
+  buildSharePreviewRows,
   buildShareText,
   computeGuestStats,
   formatInstallSize,
@@ -174,6 +175,29 @@ describe("play-storage helpers", () => {
         "",
         "https://egdata.app/play",
       ].join("\n"),
+    );
+
+    assert.deepEqual(
+      buildSharePreviewRows("classic", {
+        status: "lost",
+        attempts: 1,
+        maxGuesses: 8,
+        guesses: [classicGuess],
+      }),
+      ["🟨🟥🟨🟩🟥🟥"],
+    );
+    assert.deepEqual(
+      buildSharePreviewRows("emoji", {
+        status: "won",
+        attempts: 3,
+        maxGuesses: 6,
+        guesses: [
+          { offerId: "a", title: "A", thumbnail: null, correct: false },
+          { offerId: "b", title: "B", thumbnail: null, correct: false },
+          { offerId: "c", title: "C", thumbnail: null, correct: true },
+        ],
+      }),
+      ["🟥🟥🟩⬛⬛⬛"],
     );
   });
 });
