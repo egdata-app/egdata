@@ -17,8 +17,7 @@ interface StatsDialogProps {
   countdown: string;
 }
 
-const STREAK_TILE_GLOW =
-  "border-amber-500/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_18px_-8px_rgba(251,191,36,0.45)]";
+const STREAK_TILE_GLOW = "border-amber-500/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]";
 
 const MODE_ACCENTS: Record<
   PlayMode,
@@ -142,9 +141,7 @@ export function StatsDialog({
                     <FlameIcon
                       className={cn(
                         "h-4 w-4 transition-colors",
-                        hasStreak
-                          ? "text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.65)]"
-                          : "text-muted-foreground/50",
+                        hasStreak ? "text-amber-400" : "text-muted-foreground/50",
                       )}
                       aria-hidden="true"
                     />

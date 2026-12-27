@@ -311,12 +311,8 @@ export function ResultCard({
   return (
     <Card
       className={cn(
-        "relative mx-auto max-w-2xl overflow-hidden border shadow-2xl",
-        isSweep
-          ? "border-amber-400/55 shadow-amber-500/15"
-          : won
-            ? "border-emerald-500/45 shadow-emerald-500/10"
-            : "border-rose-500/40 shadow-rose-500/10",
+        "relative mx-auto max-w-2xl overflow-hidden border shadow-xl",
+        isSweep ? "border-amber-400/50" : won ? "border-emerald-500/45" : "border-rose-500/40",
       )}
     >
       {/* Ambient blurred cover-art backdrop */}
@@ -325,7 +321,7 @@ export function ResultCard({
           src={backdropUrl}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-22 blur-2xl"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-15 blur-2xl"
         />
       ) : null}
 
@@ -391,7 +387,7 @@ export function ResultCard({
               {isSweep ? (
                 <Badge
                   variant="outline"
-                  className="border-amber-400/50 bg-gradient-to-r from-amber-500/20 via-yellow-400/15 to-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-200 shadow-sm shadow-amber-500/10"
+                  className="border-amber-400/50 bg-gradient-to-r from-amber-500/20 via-yellow-400/15 to-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-200"
                 >
                   <SparklesIcon className="me-1 h-3 w-3 text-yellow-300" />
                   {t("play.result.sweepBanner")}

@@ -83,7 +83,7 @@ export function ClassicMode({ guesses, clues, latestOfferId = null }: ClassicMod
           className={cn(
             "flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-all",
             hasTechHint
-              ? "border-primary/45 bg-primary/12 text-foreground shadow-[0_0_20px_-8px_hsl(204_100%_52%/0.55)]"
+              ? "border-primary/45 bg-primary/12 text-foreground"
               : "border-border/60 bg-card/50 text-muted-foreground",
           )}
         >
@@ -119,7 +119,7 @@ export function ClassicMode({ guesses, clues, latestOfferId = null }: ClassicMod
           className={cn(
             "flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-all",
             hasEmojiHint
-              ? "border-primary/45 bg-primary/12 text-foreground shadow-[0_0_20px_-8px_hsl(204_100%_52%/0.55)]"
+              ? "border-primary/45 bg-primary/12 text-foreground"
               : "border-border/60 bg-card/50 text-muted-foreground",
           )}
         >
@@ -193,8 +193,7 @@ export function ClassicMode({ guesses, clues, latestOfferId = null }: ClassicMod
                   className={cn(
                     "grid gap-2 rounded-xl transition-shadow",
                     GRID_COLUMNS,
-                    row.correct &&
-                      "bg-emerald-500/5 p-1 ring-1 ring-emerald-400/50 shadow-[0_0_24px_-8px_rgba(16,185,129,0.45)]",
+                    row.correct && "bg-emerald-500/5 p-1 ring-1 ring-emerald-500/40",
                   )}
                 >
                   {/* Game cell */}

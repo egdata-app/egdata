@@ -7,12 +7,9 @@ import type { PlayPoolItem } from "@/types/play";
 type PlayComboboxAccent = "classic" | "screenshot" | "emoji";
 
 const ACCENT_FOCUS_CLASSES: Record<PlayComboboxAccent, string> = {
-  classic:
-    "focus:border-primary focus:ring-primary/25 focus:shadow-[0_0_24px_-6px_hsl(204_100%_52%/0.45)]",
-  screenshot:
-    "focus:border-violet-400 focus:ring-violet-400/25 focus:shadow-[0_0_24px_-6px_rgb(167_139_250/0.45)]",
-  emoji:
-    "focus:border-amber-400 focus:ring-amber-400/25 focus:shadow-[0_0_24px_-6px_rgb(251_191_36/0.45)]",
+  classic: "focus:border-primary focus:ring-primary/20",
+  screenshot: "focus:border-violet-400 focus:ring-violet-400/20",
+  emoji: "focus:border-amber-400 focus:ring-amber-400/20",
 };
 
 interface PlayComboboxProps {

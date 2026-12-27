@@ -63,9 +63,7 @@ export function ScreenshotMode({
         <div
           className={cn(
             "relative overflow-hidden rounded-2xl border bg-muted/40 aspect-video select-none transition-[border-color,box-shadow] duration-300",
-            viewingFullReveal
-              ? "border-emerald-400/50 shadow-[0_20px_60px_-24px_rgba(16,185,129,0.4)]"
-              : "border-violet-500/35 shadow-[0_20px_60px_-24px_rgba(139,92,246,0.38)]",
+            viewingFullReveal ? "border-emerald-500/45 shadow-lg" : "border-border/80 shadow-lg",
           )}
         >
           {activeUrl ? (
@@ -148,9 +146,7 @@ export function ScreenshotMode({
                 <div
                   className={cn(
                     "h-full rounded-full transition-[width,background-color] duration-500 ease-out",
-                    viewingFullReveal
-                      ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]"
-                      : "bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.75)]",
+                    viewingFullReveal ? "bg-emerald-400" : "bg-violet-400",
                   )}
                   style={{ width: `${Math.min(100, Math.max(0, zoomFillPercent))}%` }}
                 />
@@ -182,7 +178,7 @@ export function ScreenshotMode({
                 "flex h-9 min-w-12 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-all tabular-nums",
                 unlocked
                   ? active
-                    ? "border-violet-400/80 bg-violet-500/20 text-violet-100 shadow-[0_0_16px_-4px_rgba(139,92,246,0.6)] cursor-pointer"
+                    ? "border-violet-400/80 bg-violet-500/20 text-violet-100 shadow-sm cursor-pointer"
                     : "border-border/80 bg-card text-foreground hover:border-violet-400/45 hover:bg-violet-500/10 cursor-pointer"
                   : "border-dashed border-border/60 bg-muted/35 text-muted-foreground/65 cursor-not-allowed",
               )}
@@ -209,7 +205,7 @@ export function ScreenshotMode({
             className={cn(
               "flex h-9 min-w-14 items-center justify-center rounded-lg border px-3.5 text-xs font-semibold transition-all cursor-pointer",
               viewingFullReveal
-                ? "border-emerald-400/80 bg-emerald-500/20 text-emerald-100 shadow-[0_0_16px_-4px_rgba(16,185,129,0.55)]"
+                ? "border-emerald-400/80 bg-emerald-500/20 text-emerald-100 shadow-sm"
                 : "border-emerald-500/35 bg-card text-emerald-200/90 hover:border-emerald-400/60 hover:bg-emerald-500/10",
             )}
           >
@@ -224,7 +220,7 @@ export function ScreenshotMode({
           className={cn(
             "flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition-all",
             clues.genreHint
-              ? "border-violet-400/45 bg-violet-500/12 text-foreground shadow-[0_0_20px_-8px_rgba(139,92,246,0.55)]"
+              ? "border-violet-400/45 bg-violet-500/12 text-foreground"
               : "border-border/60 bg-card/50 text-muted-foreground",
           )}
         >
@@ -260,7 +256,7 @@ export function ScreenshotMode({
           className={cn(
             "flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition-all",
             clues.releaseYearHint
-              ? "border-violet-400/45 bg-violet-500/12 text-foreground shadow-[0_0_20px_-8px_rgba(139,92,246,0.55)]"
+              ? "border-violet-400/45 bg-violet-500/12 text-foreground"
               : "border-border/60 bg-card/50 text-muted-foreground",
           )}
         >
@@ -306,7 +302,7 @@ export function ScreenshotMode({
                   "flex items-center gap-3 rounded-xl border px-3 py-2 backdrop-blur-sm",
                   isLatest && "play-row-enter",
                   guess.correct
-                    ? "border-emerald-400/50 bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-card/70 shadow-[0_8px_24px_-12px_rgba(16,185,129,0.45)]"
+                    ? "border-emerald-400/50 bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-card/70"
                     : "border-rose-400/35 bg-gradient-to-r from-rose-500/14 via-rose-500/6 to-card/70",
                 )}
               >

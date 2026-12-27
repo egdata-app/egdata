@@ -85,34 +85,31 @@ export const Route = createFileRoute("/{-$locale}/play")({
 });
 
 const MODE_SPOTLIGHT_CLASSES: Record<PlayMode, string> = {
-  classic: "bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,hsl(204_100%_52%/0.18),transparent_72%)]",
+  classic: "bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,hsl(204_100%_52%/0.06),transparent_72%)]",
   screenshot:
-    "bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(139,92,246,0.20),transparent_72%)]",
-  emoji: "bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(245,158,11,0.18),transparent_72%)]",
+    "bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(139,92,246,0.07),transparent_72%)]",
+  emoji: "bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(245,158,11,0.06),transparent_72%)]",
 };
 
 const MODE_EMBLEM_CLASSES: Record<PlayMode, string> = {
-  classic:
-    "border-primary/40 bg-primary/15 text-primary shadow-[0_0_24px_-6px_hsl(204_100%_52%/0.55)]",
-  screenshot:
-    "border-violet-400/40 bg-violet-500/15 text-violet-300 shadow-[0_0_24px_-6px_rgba(139,92,246,0.55)]",
-  emoji:
-    "border-amber-400/40 bg-amber-500/15 text-amber-300 shadow-[0_0_24px_-6px_rgba(245,158,11,0.5)]",
+  classic: "border-primary/40 bg-primary/15 text-primary",
+  screenshot: "border-violet-400/40 bg-violet-500/15 text-violet-300",
+  emoji: "border-amber-400/40 bg-amber-500/15 text-amber-300",
 };
 
 const MODE_ACTIVE_TAB_CLASSES: Record<PlayMode, string> = {
   classic:
-    "data-selected:border-primary/45 data-selected:bg-primary/12 data-selected:text-sky-100 data-selected:shadow-[0_0_18px_-6px_hsl(204_100%_52%/0.55)] dark:data-selected:border-primary/45 dark:data-selected:bg-primary/12",
+    "data-selected:border-primary/45 data-selected:bg-primary/12 data-selected:text-sky-100 data-selected:shadow-sm dark:data-selected:border-primary/45 dark:data-selected:bg-primary/12",
   screenshot:
-    "data-selected:border-violet-400/45 data-selected:bg-violet-500/15 data-selected:text-violet-100 data-selected:shadow-[0_0_18px_-6px_rgba(139,92,246,0.55)] dark:data-selected:border-violet-400/45 dark:data-selected:bg-violet-500/15",
+    "data-selected:border-violet-400/45 data-selected:bg-violet-500/15 data-selected:text-violet-100 data-selected:shadow-sm dark:data-selected:border-violet-400/45 dark:data-selected:bg-violet-500/15",
   emoji:
-    "data-selected:border-amber-400/45 data-selected:bg-amber-500/15 data-selected:text-amber-100 data-selected:shadow-[0_0_18px_-6px_rgba(245,158,11,0.5)] dark:data-selected:border-amber-400/45 dark:data-selected:bg-amber-500/15",
+    "data-selected:border-amber-400/45 data-selected:bg-amber-500/15 data-selected:text-amber-100 data-selected:shadow-sm dark:data-selected:border-amber-400/45 dark:data-selected:bg-amber-500/15",
 };
 
 const MODE_DOT_ACTIVE_CLASSES: Record<PlayMode, string> = {
-  classic: "bg-primary shadow-[0_0_6px_hsl(204_100%_52%/0.75)]",
-  screenshot: "bg-violet-400 shadow-[0_0_6px_rgba(167,139,250,0.75)]",
-  emoji: "bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.75)]",
+  classic: "bg-primary",
+  screenshot: "bg-violet-400",
+  emoji: "bg-amber-400",
 };
 
 function didUnlockHint(mode: PlayMode, wrongCount: number): boolean {
@@ -438,7 +435,7 @@ function PlayPage() {
                   className={cn(
                     "inline-flex items-center gap-2 rounded-full border px-2.5 py-1 font-medium tabular-nums backdrop-blur-sm transition-colors",
                     allThreeSolved
-                      ? "border-amber-400/55 bg-gradient-to-r from-amber-500/20 via-yellow-400/15 to-amber-500/20 text-amber-200 shadow-[0_0_18px_-6px_rgba(245,158,11,0.6)]"
+                      ? "border-amber-400/55 bg-gradient-to-r from-amber-500/20 via-yellow-400/15 to-amber-500/20 text-amber-200"
                       : "border-border/70 bg-card/65 text-foreground/90",
                   )}
                 >
@@ -474,10 +471,7 @@ function PlayPage() {
 
               {bestActiveStreak > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-200 tabular-nums backdrop-blur-sm">
-                  <FlameIcon
-                    className="h-3.5 w-3.5 text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.7)]"
-                    aria-hidden="true"
-                  />
+                  <FlameIcon className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
                   {t("play.streak.badge", { count: bestActiveStreak })}
                 </span>
               )}
@@ -612,7 +606,7 @@ function PlayPage() {
                                 "h-2 w-7 sm:w-8 rounded-full border transition-all duration-300",
                                 guess
                                   ? guess.correct
-                                    ? "border-emerald-400/70 bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.55)]"
+                                    ? "border-emerald-400/70 bg-emerald-500"
                                     : "border-rose-400/60 bg-rose-500/80"
                                   : isCurrentLast
                                     ? "play-last-try-pip border-amber-400/80 bg-amber-400/25"

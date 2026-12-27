@@ -33,7 +33,7 @@ export function EmojiMode({ guesses, clues, latestOfferId = null }: EmojiModePro
     <div className="mx-auto max-w-2xl space-y-6">
       {/* Clue Progress Pill */}
       <div className="flex justify-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/10 px-3.5 py-1 text-xs font-medium text-amber-200 shadow-[0_0_20px_-8px_rgba(245,158,11,0.5)] tabular-nums">
+        <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/10 px-3.5 py-1 text-xs font-medium text-amber-200 tabular-nums">
           <SparklesIcon className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
           <span>
             {t("play.emoji.clueCount", {
@@ -56,14 +56,9 @@ export function EmojiMode({ guesses, clues, latestOfferId = null }: EmojiModePro
               <div
                 key={`${i}-${emoji}`}
                 style={{ "--stagger-ms": staggerMs } as CSSProperties}
-                className="play-card-pop relative flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center overflow-hidden rounded-2xl border border-amber-400/45 bg-gradient-to-b from-amber-500/12 via-card to-card/90 text-4xl sm:text-5xl shadow-[0_10px_28px_-12px_rgba(245,158,11,0.45),inset_0_1px_0_rgba(255,255,255,0.1)]"
+                className="play-card-pop relative flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center overflow-hidden rounded-2xl border border-amber-400/35 bg-gradient-to-b from-amber-500/10 via-card to-card/90 text-4xl sm:text-5xl shadow-md shadow-black/25"
                 aria-label={emoji}
               >
-                {/* Warm radial spotlight behind emoji */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgba(251,191,36,0.2)_0%,transparent_70%)]"
-                />
                 <span
                   aria-hidden="true"
                   className="absolute top-1.5 start-2 text-[10px] font-semibold tracking-wider text-amber-200/55 tabular-nums"
@@ -107,7 +102,7 @@ export function EmojiMode({ guesses, clues, latestOfferId = null }: EmojiModePro
           className={cn(
             "flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition-all",
             clues.genreHint
-              ? "border-amber-400/45 bg-amber-500/12 text-foreground shadow-[0_0_20px_-8px_rgba(245,158,11,0.5)]"
+              ? "border-amber-400/45 bg-amber-500/12 text-foreground"
               : "border-border/60 bg-card/50 text-muted-foreground",
           )}
         >
@@ -143,7 +138,7 @@ export function EmojiMode({ guesses, clues, latestOfferId = null }: EmojiModePro
           className={cn(
             "flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition-all",
             clues.releaseYearHint
-              ? "border-amber-400/45 bg-amber-500/12 text-foreground shadow-[0_0_20px_-8px_rgba(245,158,11,0.5)]"
+              ? "border-amber-400/45 bg-amber-500/12 text-foreground"
               : "border-border/60 bg-card/50 text-muted-foreground",
           )}
         >
@@ -189,7 +184,7 @@ export function EmojiMode({ guesses, clues, latestOfferId = null }: EmojiModePro
                   "flex items-center gap-3 rounded-xl border px-3 py-2 backdrop-blur-sm",
                   isLatest && "play-row-enter",
                   guess.correct
-                    ? "border-emerald-400/50 bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-card/70 shadow-[0_8px_24px_-12px_rgba(16,185,129,0.45)]"
+                    ? "border-emerald-400/50 bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-card/70"
                     : "border-rose-400/35 bg-gradient-to-r from-rose-500/14 via-rose-500/6 to-card/70",
                 )}
               >
