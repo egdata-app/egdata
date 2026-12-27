@@ -111,8 +111,16 @@ describe("play-storage helpers", () => {
       maxGuesses: 8,
       guesses: [classicGuess],
     });
-    assert.match(classicText, /EGDATA Play #2 \(2026-12-27\) — Classic X\/8/);
-    assert.match(classicText, /🟨🟥🟨⬆️🟩🟥🟥⬇️/);
+    assert.equal(
+      classicText,
+      [
+        "EGDATA Play #2 (2026-12-27) — Classic X/8",
+        "",
+        "🟨🟥🟨🟩🟥🟥",
+        "",
+        "https://egdata.app/play",
+      ].join("\n"),
+    );
 
     const emojiText = buildShareText("emoji", 2, "2026-12-27", {
       status: "won",
@@ -124,8 +132,16 @@ describe("play-storage helpers", () => {
         { offerId: "c", title: "C", thumbnail: null, correct: true },
       ],
     });
-    assert.match(emojiText, /Emoji 3\/6/);
-    assert.match(emojiText, /🟥🟥🟩⬜⬜⬜/);
+    assert.equal(
+      emojiText,
+      [
+        "EGDATA Play #2 (2026-12-27) — Emoji 3/6",
+        "",
+        "🟥🟥🟩⬛⬛⬛",
+        "",
+        "https://egdata.app/play",
+      ].join("\n"),
+    );
 
     const allText = buildShareAllText(2, "2026-12-27", {
       classic: { status: "lost", attempts: 1, maxGuesses: 8, guesses: [classicGuess] },
@@ -145,8 +161,19 @@ describe("play-storage helpers", () => {
         guesses: [{ offerId: "c", title: "C", thumbnail: null, correct: true }],
       },
     });
-    assert.match(allText, /Classic: X\/8/);
-    assert.match(allText, /Artwork: 2\/6/);
-    assert.match(allText, /Emoji: 1\/6/);
+    assert.equal(
+      allText,
+      [
+        "EGDATA Play #2 (2026-12-27)",
+        "",
+        "Classic X/8",
+        "🟨🟥🟨🟩🟥🟥",
+        "",
+        "Artwork 2/6 — 🟥🟩⬛⬛⬛⬛",
+        "Emoji 1/6 — 🟩⬛⬛⬛⬛⬛",
+        "",
+        "https://egdata.app/play",
+      ].join("\n"),
+    );
   });
 });

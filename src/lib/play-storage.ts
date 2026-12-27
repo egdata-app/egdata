@@ -1,6 +1,5 @@
 import type {
   ClassicComparison,
-  CompareDirection,
   PlayAllStats,
   PlayClassicGuessRow,
   PlayMode,
@@ -202,10 +201,8 @@ export function formatUsdCents(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
-function tileEmoji(status: TileStatus, direction?: CompareDirection): string {
+function tileEmoji(status: TileStatus): string {
   if (status === "exact") return "🟩";
-  if (direction === "higher") return status === "close" ? "🟨⬆️" : "🟥⬆️";
-  if (direction === "lower") return status === "close" ? "🟨⬇️" : "🟥⬇️";
   if (status === "partial" || status === "close") return "🟨";
   return "🟥";
 }
@@ -214,10 +211,10 @@ function formatClassicShareRow(comparison: ClassicComparison): string {
   return [
     tileEmoji(comparison.genres),
     tileEmoji(comparison.publisher),
-    tileEmoji(comparison.releaseYear.status, comparison.releaseYear.direction),
-    tileEmoji(comparison.basePriceUsdCents.status, comparison.basePriceUsdCents.direction),
+    tileEmoji(comparison.releaseYear.status),
+    tileEmoji(comparison.basePriceUsdCents.status),
     tileEmoji(comparison.everFree),
-    tileEmoji(comparison.sizeOrLauncher.status, comparison.sizeOrLauncher.direction),
+    tileEmoji(comparison.sizeOrLauncher.status),
   ].join("");
 }
 
@@ -238,25 +235,25 @@ export function buildShareText(
     progress.status === "won"
       ? `${progress.attempts}/${progress.maxGuesses}`
       : `X/${progress.maxGuesses}`;
-  const header = `🎁 EGDATA Play #${puzzleNumber} (${date}) — ${modeLabel(mode)} ${score}`;
+  const header = `EGDATA Play #${puzzleNumber} (${date}) — ${modeLabel(mode)} ${score}`;
 
   if (mode === "classic") {
     const rows = (progress.guesses as PlayClassicGuessRow[]).map((g) =>
       formatClassicShareRow(g.comparison),
     );
-    return [header, ...rows, shareUrl].join("\n");
+    return [header, "", ...rows, "", shareUrl].join("\n");
   }
 
   const cells: string[] = [];
   for (let i = 0; i < progress.maxGuesses; i++) {
     const guess = progress.guesses[i];
     if (!guess) {
-      cells.push("⬜");
+      cells.push("⬛");
     } else {
       cells.push(guess.correct ? "🟩" : "🟥");
     }
   }
-  return [header, cells.join(""), shareUrl].join("\n");
+  return [header, "", cells.join(""), "", shareUrl].join("\n");
 }
 
 export function buildShareAllText(
@@ -270,25 +267,35 @@ export function buildShareAllText(
   >,
   shareUrl = "https://egdata.app/play",
 ): string {
-  const lines = [`🎁 EGDATA Play #${puzzleNumber} (${date})`];
-  for (const mode of ["classic", "screenshot", "emoji"] as PlayMode[]) {
+  const lines = [`EGDATA Play #${puzzleNumber} (${date})`];
+  const classicRound = rounds.classic;
+  if (classicRound && classicRound.status !== "playing") {
+    const score =
+      classicRound.status === "won"
+        ? `${classicRound.attempts}/${classicRound.maxGuesses}`
+        : `X/${classicRound.maxGuesses}`;
+    lines.push("", `${modeLabel("classic")} ${score}`);
+    for (const g of classicRound.guesses as PlayClassicGuessRow[]) {
+      lines.push(formatClassicShareRow(g.comparison));
+    }
+  }
+
+  const compactLines: string[] = [];
+  for (const mode of ["screenshot", "emoji"] as PlayMode[]) {
     const round = rounds[mode];
     if (!round || round.status === "playing") continue;
     const score =
       round.status === "won" ? `${round.attempts}/${round.maxGuesses}` : `X/${round.maxGuesses}`;
-    lines.push(`${modeLabel(mode)}: ${score}`);
-    if (mode === "classic") {
-      for (const g of round.guesses as PlayClassicGuessRow[]) {
-        lines.push(formatClassicShareRow(g.comparison));
-      }
-    } else {
-      const cells = Array.from({ length: round.maxGuesses }, (_, i) => {
-        const g = round.guesses[i];
-        return !g ? "⬜" : g.correct ? "🟩" : "🟥";
-      });
-      lines.push(cells.join(""));
-    }
+    const cells = Array.from({ length: round.maxGuesses }, (_, i) => {
+      const g = round.guesses[i];
+      return !g ? "⬛" : g.correct ? "🟩" : "🟥";
+    });
+    compactLines.push(`${modeLabel(mode)} ${score} — ${cells.join("")}`);
   }
-  lines.push(shareUrl);
+  if (compactLines.length > 0) {
+    lines.push("", ...compactLines);
+  }
+
+  lines.push("", shareUrl);
   return lines.join("\n");
 }
