@@ -29,6 +29,7 @@ import { DateTime } from "luxon";
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { getEffectivePrice, getEffectivePriceHistory } from "@/lib/effective-price";
+import { calculateSinceDate, type PriceHistoryTimeRange } from "@/lib/price-history-since";
 import { useTranslation } from "@/lib/paraglide-react";
 
 const chartConfig = {
@@ -120,26 +121,18 @@ function findApproximateUSDPrice(regionPrice: Price, usdPrices: Price[]): Price 
   return closestPrice;
 }
 
-const calculateSinceDate = (timeRange: "all" | "3y" | "1y") => {
-  const now = new Date();
-  let daysToSubtract = 365;
-  if (timeRange === "all") return now;
-  if (timeRange === "3y") {
-    daysToSubtract = 1095; // 3 years
-  } else if (timeRange === "1y") {
-    daysToSubtract = 365; // 1 year
-  }
-  now.setDate(now.getDate() - daysToSubtract);
-  return now;
-};
-
 export function PriceChart({ selectedRegion, id, regionStats }: PriceChartProps) {
   const { regions } = useRegions();
   const { locale } = useLocale();
   const { t } = useTranslation();
-  const [timeRange, setTimeRange] = React.useState("1y");
+  const [timeRange, setTimeRange] = React.useState<PriceHistoryTimeRange>("1y");
   const [compareUSD, setCompareUSD] = React.useState(false);
   const isUSDRegion = selectedRegion === "US";
+  const sinceDate = React.useMemo(
+    () => (timeRange === "all" ? undefined : calculateSinceDate(timeRange)),
+    [timeRange],
+  );
+  const sinceIso = sinceDate?.toISOString();
 
   const [regionQuery, usdQuery] = useQueries({
     queries: [
@@ -149,10 +142,7 @@ export function PriceChart({ selectedRegion, id, regionStats }: PriceChartProps)
           getOfferPriceHistoryByRegion({
             id,
             region: selectedRegion,
-            since:
-              timeRange === "all"
-                ? undefined
-                : calculateSinceDate(timeRange as "all" | "3y" | "1y").toISOString(),
+            since: sinceIso,
           }),
         placeholderData: keepPreviousData,
       },
@@ -162,10 +152,7 @@ export function PriceChart({ selectedRegion, id, regionStats }: PriceChartProps)
           getOfferPriceHistoryByRegion({
             id,
             region: "US",
-            since:
-              timeRange === "all"
-                ? undefined
-                : calculateSinceDate(timeRange as "all" | "3y" | "1y").toISOString(),
+            since: sinceIso,
           }),
         placeholderData: keepPreviousData,
       },
@@ -218,18 +205,8 @@ export function PriceChart({ selectedRegion, id, regionStats }: PriceChartProps)
     })
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .filter((item) => {
-      const date = new Date(item.date);
-
-      const now = new Date();
-      let daysToSubtract = 365;
-      if (timeRange === "all") return true;
-      if (timeRange === "3y") {
-        daysToSubtract = 1095; // 3 years
-      } else if (timeRange === "1y") {
-        daysToSubtract = 365; // 1 year
-      }
-      now.setDate(now.getDate() - daysToSubtract);
-      return date >= now;
+      if (!sinceDate) return true;
+      return new Date(item.date) >= sinceDate;
     });
 
   // If the price has never been updated within the selected time frame
@@ -302,7 +279,9 @@ export function PriceChart({ selectedRegion, id, regionStats }: PriceChartProps)
           aria-label="Select a value"
           value={timeRange}
           onChange={(val) => {
-            if (val !== null) setTimeRange(String(val));
+            if (val === "all" || val === "3y" || val === "1y") {
+              setTimeRange(val);
+            }
           }}
           placeholder="Last 3 months"
         >
