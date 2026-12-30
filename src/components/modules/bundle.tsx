@@ -20,17 +20,6 @@ import { getBuyLink } from "@/lib/get-build-link";
 import { useTranslation } from "@/lib/paraglide-react";
 import { getBundlePricingSummary } from "@/lib/bundle-pricing";
 
-const trackEvent = (offers: { id: string; namespace: string }[], type: "bundle" | "single") => {
-  window.umami?.track(`bundle-${type}`, {
-    offers: offers.map((offer) => {
-      return {
-        id: offer.id,
-        namespace: offer.namespace,
-      };
-    }),
-  });
-};
-
 export function Bundle({ id, offer }: { id: string; offer: SingleOffer }) {
   const { t } = useTranslation();
   const { country } = useCountry();
@@ -238,12 +227,6 @@ export function Bundle({ id, offer }: { id: string; offer: SingleOffer }) {
                   })}
                   target="_blank"
                   rel="noreferrer noopener"
-                  onClick={() => {
-                    trackEvent(
-                      buyIndividually ? (collection?.offers ?? []) : [offer],
-                      buyIndividually ? "single" : "bundle",
-                    );
-                  }}
                 >
                   <EGSIcon className="w-5 h-5" />
                   <span>

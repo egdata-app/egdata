@@ -712,16 +712,6 @@ export function BlogEnebaCardEmbed({
       promoCopyTimerRef.current = setTimeout(() => {
         setCopiedPromoCode(false);
       }, 2000);
-      try {
-        window.umami?.track("eneba-promo-copy", {
-          code: activePromo.code,
-          offerId,
-          country,
-          source: "blog",
-        });
-      } catch {
-        // Analytics should never block user feedback
-      }
     } catch {
       // Clipboard writes may fail in restricted browser contexts
     }
@@ -916,21 +906,6 @@ export function BlogEnebaCardEmbed({
               href={targetUrl}
               target="_blank"
               rel="sponsored noopener noreferrer"
-              onClick={() => {
-                try {
-                  window.umami?.track("eneba-referral-click", {
-                    offerId,
-                    country,
-                    platform: listing.platform,
-                    region: listing.region,
-                    price: listing.priceAmount,
-                    currency: listing.priceCurrency,
-                    source: "blog",
-                  });
-                } catch {
-                  // Analytics should never block navigation
-                }
-              }}
               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#7C4DFF] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#4618AC]/30 transition-colors duration-150 hover:bg-[#6D3DF5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/60"
             >
               <span>{t("offerDetail.eneba.viewDeal")}</span>

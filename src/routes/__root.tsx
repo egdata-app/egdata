@@ -375,11 +375,6 @@ export const Route = createRootRouteWithContext<Context>()({
       ? []
       : [
           {
-            src: "https://analytics.egdata.app/script.js",
-            async: true,
-            "data-website-id": "931f85f9-f8b6-422c-882d-04864194435b",
-          } as any,
-          {
             src: "https://insights.egdata.app/egdata.js",
             defer: true,
             "data-site": "default",

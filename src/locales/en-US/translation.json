@@ -1704,7 +1704,7 @@
     "analyticsTitle": "Analytics & Telemetry",
     "analyticsIntro": "We use the following analytics tools depending on your consent preferences:",
     "analyticsList": {
-      "selfHosted": "Self-hosted analytics: First-party telemetry on analytics.egdata.app (Umami) and insights.egdata.app measures aggregate page views and interactions, including aggregate counts of outbound clicks such as Eneba referral links.",
+      "selfHosted": "Self-hosted analytics: First-party telemetry on insights.egdata.app measures aggregate page views and interactions, including aggregate counts of outbound clicks such as Eneba referral links.",
       "optionalThirdParty": "Consent-gated third-party analytics: Google Analytics (with Consent Mode) and Ahrefs Analytics are loaded only if you opt in through the Cookie Preferences banner."
     },
     "affiliateTitle": "Affiliate & Third-Party Links",

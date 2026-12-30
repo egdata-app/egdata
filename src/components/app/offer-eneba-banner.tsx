@@ -74,57 +74,6 @@ function dismissNonEpicNotice(): void {
   }
 }
 
-function trackEnebaClick({
-  offerId,
-  namespace,
-  listing,
-  variant,
-}: {
-  offerId: string;
-  namespace?: string;
-  listing: EnebaOfferListing;
-  variant: "header" | "price";
-}) {
-  try {
-    window.umami?.track("eneba-referral-click", {
-      offerId,
-      namespace,
-      platform: listing.platform,
-      region: listing.region,
-      priceEur: listing.priceAmount,
-      placement: variant,
-    });
-  } catch {
-    // Analytics should never block navigation
-  }
-}
-
-function trackEpicReferralClick({
-  offerId,
-  namespace,
-  price,
-  currency,
-  variant,
-}: {
-  offerId: string;
-  namespace?: string;
-  price: number | null;
-  currency: string;
-  variant: "header" | "price";
-}) {
-  try {
-    window.umami?.track("epic-referral-click", {
-      offerId,
-      namespace,
-      price,
-      currency,
-      placement: variant,
-    });
-  } catch {
-    // Analytics should never block navigation
-  }
-}
-
 export function OfferEnebaBanner({
   offerId,
   namespace,
@@ -297,15 +246,6 @@ export function OfferEnebaBanner({
       promoCopyTimerRef.current = setTimeout(() => {
         setCopiedPromoCode(false);
       }, 2000);
-      try {
-        window.umami?.track("eneba-promo-copy", {
-          code: activePromo.code,
-          offerId,
-          country,
-        });
-      } catch {
-        // Analytics should never block user feedback
-      }
     } catch {
       // Clipboard writes may fail in restricted browser contexts
     }
@@ -322,15 +262,7 @@ export function OfferEnebaBanner({
       event.preventDefault();
       setDontShowAgain(false);
       setPendingListing(listing);
-      return;
     }
-
-    trackEnebaClick({
-      offerId,
-      namespace,
-      listing,
-      variant,
-    });
   };
 
   const pendingPlatformName = pendingListing
@@ -552,15 +484,6 @@ export function OfferEnebaBanner({
                   href={epicReferralUrl}
                   target="_blank"
                   rel="noopener noreferrer sponsored"
-                  onClick={() =>
-                    trackEpicReferralClick({
-                      offerId,
-                      namespace,
-                      price: epicMajorAmount,
-                      currency: epicCurrency,
-                      variant,
-                    })
-                  }
                   className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-primary/45 bg-primary/18 px-3.5 py-2 text-xs font-semibold text-sky-200 transition-[background-color,border-color,color] duration-150 hover:border-primary/70 hover:bg-primary/28 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                 >
                   <span>{t("offerDetail.eneba.viewOnEpic")}</span>
@@ -848,12 +771,6 @@ export function OfferEnebaBanner({
                 if (dontShowAgain) {
                   dismissNonEpicNotice();
                 }
-                trackEnebaClick({
-                  offerId,
-                  namespace,
-                  listing: pendingListing,
-                  variant,
-                });
                 setPendingListing(null);
               }}
               className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#FAD318]/35 bg-[#FAD318]/14 px-3.5 text-xs font-semibold text-[#FDE68A] transition-[background-color,border-color,color] duration-150 hover:border-[#FAD318]/60 hover:bg-[#FAD318]/22 hover:text-[#FEF08A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAD318]/50"

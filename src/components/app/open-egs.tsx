@@ -7,13 +7,6 @@ import { useState, useEffect } from "react";
 const CREATOR_CODE = "EGDATA";
 const CREATOR_CODE_STORAGE_KEY = "egdata_creator_code_shown";
 
-function trackEvent(offer: SingleOffer) {
-  window.umami?.track("open-egs", {
-    id: offer.id,
-    namespace: offer.namespace,
-  });
-}
-
 export function OpenEgs({ offer }: { offer: SingleOffer }) {
   const [showPopover, setShowPopover] = useState(false);
   const [hasSeenPopover, setHasSeenPopover] = useState(true);
@@ -38,7 +31,6 @@ export function OpenEgs({ offer }: { offer: SingleOffer }) {
   }
 
   const handleClick = () => {
-    trackEvent(offer);
     if (!hasSeenPopover) {
       setShowPopover(true);
       localStorage.setItem(CREATOR_CODE_STORAGE_KEY, "true");

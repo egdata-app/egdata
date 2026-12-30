@@ -4,20 +4,8 @@ import { Button } from "@/components/ui/button";
 import type { SingleOffer } from "@/types/single-offer";
 import { EpicGamesIcon } from "../icons/epic";
 import { EGSIcon } from "../icons/egs";
-import consola from "consola";
 import { FabIcon } from "../icons/fab";
 import { useTranslation } from "@/lib/paraglide-react";
-
-function trackEvent(offer: SingleOffer) {
-  try {
-    window.umami?.track("open-egs", {
-      id: offer.id,
-      namespace: offer.namespace,
-    });
-  } catch (e) {
-    consola.error(e);
-  }
-}
 
 export function StoreDropdown({ offer }: { offer: SingleOffer }) {
   const { t } = useTranslation();
@@ -63,7 +51,6 @@ function OpenEgl({ offer }: { offer: SingleOffer }) {
     <DropdownMenuItem
       className="flex items-center gap-3 px-4 py-2 hover:bg-muted cursor-pointer"
       onAction={() => {
-        trackEvent(offer);
         open(
           `com.epicgames.launcher://store/${namespace}/${
             offer.prePurchase && url.endsWith("-pp") ? url.slice(0, -3) : url
@@ -101,7 +88,6 @@ function OpenEgs({ offer }: { offer: SingleOffer }) {
       href={storeUrl}
       rel="noopener noreferrer"
       target="_blank"
-      onAction={() => trackEvent(offer)}
       className="flex items-center gap-3 px-4 py-2 hover:bg-muted cursor-pointer"
     >
       <div className="flex items-center justify-center gap-2">
