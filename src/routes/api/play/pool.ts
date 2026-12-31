@@ -7,6 +7,7 @@ export const Route = createFileRoute("/api/play/pool")({
       GET: ({ request }) =>
         forwardPlayRequest(request, "/pool", {
           cacheControl: "public, max-age=300, stale-while-revalidate=600",
+          includeSession: false,
         }),
     },
   },

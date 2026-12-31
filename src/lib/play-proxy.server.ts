@@ -1,34 +1,32 @@
 import { mintWebEphemeralTokenFromRequest } from "@/lib/ephemeral-key.server";
-
-const BETTER_AUTH_COOKIE_NAMES = new Set([
-  "better-auth.session_token",
-  "__Secure-better-auth.session_token",
-  "better-auth.session_data",
-  "__Secure-better-auth.session_data",
-]);
+import { resolvePlaySessionCookies } from "@/lib/play-session-cookies";
 
 function resolveUpstreamBaseUrl(): string {
   const raw = process.env.API_ENDPOINT ?? process.env.VITE_API_ENDPOINT ?? "https://api.egdata.app";
   return raw.replace(/\/+$/, "");
 }
 
-function extractBetterAuthSessionCookies(cookieHeader: string | null): string | null {
-  if (!cookieHeader) return null;
-  const kept: string[] = [];
-  for (const part of cookieHeader.split(";")) {
-    const trimmed = part.trim();
-    if (!trimmed) continue;
-    const eqIndex = trimmed.indexOf("=");
-    if (eqIndex <= 0) continue;
-    const name = trimmed.slice(0, eqIndex).trim();
-    if (BETTER_AUTH_COOKIE_NAMES.has(name)) {
-      kept.push(trimmed);
-    }
+function readSetCookieHeaders(headers: Headers | null | undefined): string[] {
+  if (!headers) return [];
+  const withGetSetCookie = headers as Headers & { getSetCookie?: () => string[] };
+  if (typeof withGetSetCookie.getSetCookie === "function") {
+    return withGetSetCookie.getSetCookie();
   }
-  return kept.length > 0 ? kept.join("; ") : null;
+  const combined = headers.get("set-cookie");
+  return combined ? [combined] : [];
 }
 
-function buildAuthHeaders(requestHeaders: Headers): Headers {
+async function refreshBetterAuthSessionCookies(requestHeaders: Headers): Promise<string[]> {
+  const { auth } = await import("@/lib/auth");
+  const result = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableCookieCache: true },
+    returnHeaders: true,
+  });
+  return readSetCookieHeaders(result.headers);
+}
+
+function buildAuthHeaders(requestHeaders: Headers, sessionCookies?: string | null): Headers {
   const headers = new Headers();
   const apiKey = process.env.V1_API_KEY || process.env.VITE_V1_API_KEY || "";
 
@@ -50,7 +48,6 @@ function buildAuthHeaders(requestHeaders: Headers): Headers {
     }
   }
 
-  const sessionCookies = extractBetterAuthSessionCookies(requestHeaders.get("cookie"));
   if (sessionCookies) {
     headers.set("X-Play-Session", sessionCookies);
   }
@@ -66,13 +63,22 @@ function buildAuthHeaders(requestHeaders: Headers): Headers {
 export async function forwardPlayRequest(
   request: Request,
   upstreamPath: string,
-  options?: { cacheControl?: string },
+  options?: { cacheControl?: string; includeSession?: boolean },
 ): Promise<Response> {
   const url = new URL(request.url);
   const baseUrl = resolveUpstreamBaseUrl();
   const targetUrl = `${baseUrl}/v1/play${upstreamPath}${url.search}`;
   const method = request.method.toUpperCase();
-  const headers = buildAuthHeaders(request.headers);
+  const includeSession = options?.includeSession ?? true;
+
+  const session = includeSession
+    ? await resolvePlaySessionCookies({
+        cookieHeader: request.headers.get("cookie"),
+        refreshSession: () => refreshBetterAuthSessionCookies(request.headers),
+      })
+    : { cookieHeader: null, setCookies: [] };
+
+  const headers = buildAuthHeaders(request.headers, session.cookieHeader);
 
   let body: string | undefined;
   if (method === "POST") {
@@ -88,12 +94,16 @@ export async function forwardPlayRequest(
     });
     const text = await upstream.text();
     const contentType = upstream.headers.get("content-type") ?? "application/json; charset=utf-8";
+    const responseHeaders = new Headers({
+      "Content-Type": contentType,
+      "Cache-Control": options?.cacheControl ?? "private, no-store",
+    });
+    for (const cookie of session.setCookies) {
+      responseHeaders.append("Set-Cookie", cookie);
+    }
     return new Response(text, {
       status: upstream.status,
-      headers: {
-        "Content-Type": contentType,
-        "Cache-Control": options?.cacheControl ?? "private, no-store",
-      },
+      headers: responseHeaders,
     });
   } catch {
     return new Response(
@@ -116,9 +126,7 @@ export async function forwardPlayImageRequest(request: Request): Promise<Respons
   const url = new URL(request.url);
   const baseUrl = resolveUpstreamBaseUrl();
   const targetUrl = `${baseUrl}/v1/play/image${url.search}`;
-  const headers = buildAuthHeaders(request.headers);
-  // Strip session cookies so image requests stay anonymous and cache-friendly.
-  headers.delete("X-Play-Session");
+  const headers = buildAuthHeaders(request.headers, null);
 
   try {
     const upstream = await fetch(targetUrl, {

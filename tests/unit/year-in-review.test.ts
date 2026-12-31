@@ -6,8 +6,11 @@ import {
   canAccessYearInReview,
   formatBytes,
   formatCurrencyFromMinorUnits,
+  getYearInReviewBannerDismissedCookieName,
+  isYearInReviewBannerDismissedFromCookies,
   isYearInReviewBannerVisible,
   isYearInReviewPublic,
+  parseDismissedFromCookieHeader,
   parseSupportedYear,
 } from "../../src/lib/year-in-review.ts";
 import { YearInReviewSnapshotSchema } from "../../src/types/year-in-review.ts";
@@ -79,4 +82,23 @@ test("formatCurrencyFromMinorUnits respects zero-decimal currencies and formatBy
   assert.match(jpy, /209,023/);
   assert.equal(formatBytes(0), "0 B");
   assert.equal(formatBytes(1024 ** 3 * 120), "120 GB");
+});
+
+test("Year in Review banner dismissal reads cleanly from SSR cookie maps and document.cookie", () => {
+  const cookieName = getYearInReviewBannerDismissedCookieName(2026);
+  assert.equal(cookieName, "egdata_year_in_review_banner_dismissed_2026");
+
+  assert.equal(isYearInReviewBannerDismissedFromCookies(undefined, 2026), false);
+  assert.equal(isYearInReviewBannerDismissedFromCookies({}, 2026), false);
+  assert.equal(isYearInReviewBannerDismissedFromCookies({ [cookieName]: "0" }, 2026), false);
+  assert.equal(isYearInReviewBannerDismissedFromCookies({ [cookieName]: "1" }, 2026), true);
+  assert.equal(isYearInReviewBannerDismissedFromCookies({ [cookieName]: "1" }, 2025), false);
+
+  assert.equal(parseDismissedFromCookieHeader(null, 2026), false);
+  assert.equal(parseDismissedFromCookieHeader("EGDATA_COUNTRY=ES; foo=bar", 2026), false);
+  assert.equal(
+    parseDismissedFromCookieHeader(`EGDATA_COUNTRY=ES; ${cookieName}=1; theme=dark`, 2026),
+    true,
+  );
+  assert.equal(parseDismissedFromCookieHeader(`EGDATA_COUNTRY=ES; ${cookieName}=0`, 2026), false);
 });

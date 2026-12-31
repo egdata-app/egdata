@@ -31,6 +31,7 @@ import { useMemo } from "react";
 import { DateTime } from "luxon";
 import { getGiveawaysStats, GiveawaysStats } from "@/components/modules/giveaway-stats";
 import { YearInReviewPromoBanner } from "@/components/year-in-review/promo-banner";
+import { isYearInReviewBannerDismissedFromCookies } from "@/lib/year-in-review";
 import { cn } from "@/lib/utils";
 import { calculatePrice } from "@/lib/calculate-price";
 import { HoverCard, HoverCardTrigger } from "@/components/ui/hover-card";
@@ -490,6 +491,7 @@ function renderHoverCard(type: HoverCardType, id: string) {
 
 function RouteComponent() {
   const { t } = useTranslation();
+  const { cookies } = Route.useRouteContext();
   const { timezone, locale } = useLocale();
   const { country } = useCountry();
   const { setFocus } = useSearch();
@@ -681,7 +683,10 @@ function RouteComponent() {
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 space-y-12 py-6 px-4 sm:px-6 lg:px-8">
       <div className="space-y-6">
-        <YearInReviewPromoBanner year={2026} />
+        <YearInReviewPromoBanner
+          year={2026}
+          initialDismissed={isYearInReviewBannerDismissedFromCookies(cookies, 2026)}
+        />
         <SearchPulseHero
           onSearch={() => setFocus(true)}
           changes={liveChangelistQuery.data ?? []}

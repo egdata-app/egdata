@@ -5,6 +5,47 @@ export type SupportedReviewYear = (typeof SUPPORTED_YEAR_IN_REVIEW_YEARS)[number
 
 export const LATEST_YEAR_IN_REVIEW: SupportedReviewYear = 2026;
 
+export const YEAR_IN_REVIEW_BANNER_COOKIE_PREFIX = "egdata_year_in_review_banner_dismissed_";
+
+export function getYearInReviewBannerDismissedCookieName(year: number): string {
+  return `${YEAR_IN_REVIEW_BANNER_COOKIE_PREFIX}${year}`;
+}
+
+export function getYearInReviewBannerDismissedStorageKey(year: number): string {
+  return `egdata:year-in-review-banner-dismissed:${year}`;
+}
+
+export function isYearInReviewBannerDismissedFromCookies(
+  cookies: Record<string, string | undefined> | undefined,
+  year: number,
+): boolean {
+  if (!cookies) {
+    return false;
+  }
+  return cookies[getYearInReviewBannerDismissedCookieName(year)] === "1";
+}
+
+export function parseDismissedFromCookieHeader(
+  cookieHeader: string | null | undefined,
+  year: number,
+): boolean {
+  if (!cookieHeader) {
+    return false;
+  }
+  const targetName = getYearInReviewBannerDismissedCookieName(year);
+  for (const part of cookieHeader.split(";")) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const eqIdx = trimmed.indexOf("=");
+    if (eqIdx <= 0) continue;
+    const name = trimmed.slice(0, eqIdx).trim();
+    if (name !== targetName) continue;
+    const value = trimmed.slice(eqIdx + 1).trim();
+    return value === "1";
+  }
+  return false;
+}
+
 export const YEAR_IN_REVIEW_RELEASE_SCHEDULE: Record<
   SupportedReviewYear,
   { publicAt: string; bannerEndAt: string }

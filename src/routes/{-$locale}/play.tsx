@@ -31,6 +31,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import i18n, { useTranslation } from "@/lib/i18n";
+import { buildOgImageMetaTags } from "@/lib/og";
 import {
   isPlaySfxEnabled,
   playGuessSubmit,
@@ -72,13 +73,30 @@ import {
   type PlaySimpleGuessRow,
 } from "@/types/play";
 
+const PLAY_OG_IMAGE = {
+  url: "https://egdata.app/og-play.png",
+  contentType: "image/png",
+  width: 1200,
+  height: 630,
+} as const;
+
 export const Route = createFileRoute("/{-$locale}/play")({
   component: PlayPage,
   head() {
+    const title = i18n.t("play.meta.title");
+    const description = i18n.t("play.meta.description");
     return {
       meta: [
-        { title: i18n.t("play.meta.title") },
-        { name: "description", content: i18n.t("play.meta.description") },
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: "https://egdata.app/play" },
+        ...buildOgImageMetaTags(PLAY_OG_IMAGE, PLAY_OG_IMAGE.url, title),
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
       ],
     };
   },
@@ -517,7 +535,7 @@ function PlayPage() {
             <Skeleton className="h-12 w-full max-w-xl mx-auto rounded-xl" />
             <Skeleton className="h-64 w-full rounded-2xl" />
           </div>
-        ) : dailyQuery.isError || !daily || !modeStates ? (
+        ) : !daily || !modeStates ? (
           <Card className="mx-auto max-w-lg border-border/70">
             <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
               <Gamepad2Icon className="h-8 w-8 text-muted-foreground" />

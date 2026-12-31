@@ -1,48 +1,81 @@
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { ArrowRight, BarChart3, X } from "lucide-react";
 import { Link } from "@/components/app/localized-link";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/lib/i18n";
-import { isYearInReviewBannerVisible, LATEST_YEAR_IN_REVIEW } from "@/lib/year-in-review";
+import {
+  getYearInReviewBannerDismissedCookieName,
+  getYearInReviewBannerDismissedStorageKey,
+  isYearInReviewBannerVisible,
+  LATEST_YEAR_IN_REVIEW,
+  parseDismissedFromCookieHeader,
+} from "@/lib/year-in-review";
 
 export interface YearInReviewPromoBannerProps {
   year?: number;
+  initialDismissed?: boolean;
 }
 
-const BANNER_STORAGE_EVENT = "egdata:year-in-review-banner-storage";
+const BANNER_DISMISS_EVENT = "egdata:year-in-review-banner-dismissed";
+const BANNER_COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 
-function subscribeBannerStorage(callback: () => void): () => void {
+function writeDismissedCookie(year: number): void {
+  if (typeof document === "undefined") {
+    return;
+  }
+  const cookieName = getYearInReviewBannerDismissedCookieName(year);
+  const secureAttr =
+    typeof window !== "undefined" && window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${cookieName}=1; Path=/; Max-Age=${BANNER_COOKIE_MAX_AGE_SECONDS}; SameSite=Lax${secureAttr}`;
+}
+
+function subscribeBannerDismiss(callback: () => void): () => void {
   if (typeof window === "undefined") {
     return () => {};
   }
 
-  window.addEventListener("storage", callback);
-  window.addEventListener(BANNER_STORAGE_EVENT, callback);
+  window.addEventListener(BANNER_DISMISS_EVENT, callback);
 
   return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(BANNER_STORAGE_EVENT, callback);
+    window.removeEventListener(BANNER_DISMISS_EVENT, callback);
   };
 }
 
 export function YearInReviewPromoBanner({
   year = LATEST_YEAR_IN_REVIEW,
+  initialDismissed = false,
 }: YearInReviewPromoBannerProps) {
   const { t } = useTranslation();
-  const storageKey = `egdata:year-in-review-banner-dismissed:${year}`;
 
   const getDismissedSnapshot = useCallback(() => {
-    if (typeof window === "undefined") {
-      return false;
+    if (typeof document === "undefined") {
+      return initialDismissed;
     }
-    try {
-      return window.localStorage.getItem(storageKey) === "1";
-    } catch {
-      return false;
-    }
-  }, [storageKey]);
+    return parseDismissedFromCookieHeader(document.cookie, year);
+  }, [initialDismissed, year]);
 
-  const dismissed = useSyncExternalStore(subscribeBannerStorage, getDismissedSnapshot, () => false);
+  const dismissed = useSyncExternalStore(
+    subscribeBannerDismiss,
+    getDismissedSnapshot,
+    () => initialDismissed,
+  );
+
+  // One-time migration for visitors who dismissed the banner when it was stored in localStorage.
+  useEffect(() => {
+    if (dismissed || typeof window === "undefined") {
+      return;
+    }
+    const legacyKey = getYearInReviewBannerDismissedStorageKey(year);
+    try {
+      if (window.localStorage.getItem(legacyKey) === "1") {
+        writeDismissedCookie(year);
+        window.localStorage.removeItem(legacyKey);
+        window.dispatchEvent(new Event(BANNER_DISMISS_EVENT));
+      }
+    } catch {
+      // Ignore storage errors.
+    }
+  }, [dismissed, year]);
 
   if (!isYearInReviewBannerVisible(year) || dismissed) {
     return null;
@@ -52,12 +85,13 @@ export function YearInReviewPromoBanner({
     if (typeof window === "undefined") {
       return;
     }
+    writeDismissedCookie(year);
     try {
-      window.localStorage.setItem(storageKey, "1");
-      window.dispatchEvent(new Event(BANNER_STORAGE_EVENT));
+      window.localStorage.removeItem(getYearInReviewBannerDismissedStorageKey(year));
     } catch {
       // Ignore storage errors.
     }
+    window.dispatchEvent(new Event(BANNER_DISMISS_EVENT));
   };
 
   return (
